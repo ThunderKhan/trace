@@ -227,3 +227,24 @@ def test_serve_fails_closed_when_snapshot_verification_or_key_is_invalid(tmp_pat
     (state / KEY_FILE).unlink()
     assert main(["serve", "--state-dir", str(state)]) == 1
     assert len(calls) == 1
+
+
+def test_windows_acl_uses_native_executable_and_clean_module_path(tmp_path, monkeypatch):
+    from trace_clinical.state import _windows_acl
+
+    windows = tmp_path / "Windows"
+    monkeypatch.setenv("SystemRoot", str(windows))
+    monkeypatch.setenv("PSModulePath", "INCOMPATIBLE_SHELL_MODULE_CANARY")
+    calls = []
+
+    def execute(args, **kwargs):
+        calls.append((args, kwargs))
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr("trace_clinical.state.subprocess.run", execute)
+    _windows_acl(tmp_path, True)
+    args, options = calls[0]
+    assert args[0] == str(windows / "System32/WindowsPowerShell/v1.0/powershell.exe")
+    assert all(name.lower() != "psmodulepath" for name in options["env"])
+    assert options["env"]["TRACE_ACL_ROOT"] == str(tmp_path)
+    assert options["env"]["TRACE_ACL_NEW"] == "1"

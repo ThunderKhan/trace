@@ -79,10 +79,16 @@ foreach ($name in @('snapshot.duckdb', 'linkage.key', 'state.lock')) {
 
 
 def _windows_acl(state: Path, created: bool) -> None:
-    env = {**os.environ, "TRACE_ACL_ROOT": str(state), "TRACE_ACL_NEW": str(int(created))}
+    # PowerShell 7 can export a module path whose Security module is incompatible
+    # with the built-in Windows PowerShell. Let that native executable resolve its own modules.
+    env = {name: value for name, value in os.environ.items() if name.lower() != "psmodulepath"}
+    env.update(TRACE_ACL_ROOT=str(state), TRACE_ACL_NEW=str(int(created)))
+    executable = Path(os.environ.get("SystemRoot", "")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    if not executable.is_absolute():
+        raise StateError("native Windows ACL checker unavailable")
     try:
         result = subprocess.run(
-            ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", _WINDOWS_ACL],
+            [str(executable), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", _WINDOWS_ACL],
             env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, timeout=30, check=False,
         )
