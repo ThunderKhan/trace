@@ -269,3 +269,26 @@ def test_no_implicit_decimal_conversion_or_rounding(tmp_path, invalid):
     with pytest.raises(SnapshotError):
         publish(data, state, rows=streams)
     assert not (state / "snapshot.duckdb").exists()
+
+
+def test_decimal_with_insignificant_zeros_roundtrips_exactly(tmp_path):
+    data, state = tmp_path / "input", tmp_path / "state"
+    make_source(data)
+    streams = typed_rows(data)
+    trailing_zeroes = Decimal("12345678901234567890.1234567890123456780000")
+
+    def observations():
+        for row in read_rows(data, "observations"):
+            if isinstance(row, Audit):
+                yield row
+            else:
+                yield row, Outcome(Observation(PATIENT_KEY, "4548-4", DAY, "numeric",
+                                               trailing_zeroes, None, "%"))
+
+    streams["observations"] = observations()
+    path = publish(data, state, rows=streams)
+    with duckdb.connect(str(path), read_only=True) as db:
+        assert db.execute("SELECT numeric_value::VARCHAR FROM observations").fetchall() == [
+            ("12345678901234567890.123456789012345678",),
+            ("12345678901234567890.123456789012345678",),
+        ]

@@ -136,7 +136,9 @@ def _fold_capability(
     )
 
 
-def _validate_record(record: Patient | Condition | Medication | Observation) -> None:
+def _validated_record(
+    record: Patient | Condition | Medication | Observation,
+) -> Patient | Condition | Medication | Observation:
     if not isinstance(record.patient_key, str) or not re.fullmatch(r"[0-9a-f]{64}", record.patient_key):
         raise SnapshotError("invalid typed patient key")
     if isinstance(record, Patient):
@@ -146,11 +148,13 @@ def _validate_record(record: Patient | Condition | Medication | Observation) -> 
         if record.kind == "numeric":
             if not isinstance(record.numeric_value, Decimal):
                 raise SnapshotError("numeric record must contain an exact decimal")
-            exact_decimal(str(record.numeric_value))
+            # The appender can round decimals with excess insignificant trailing digits.
+            record = record._replace(numeric_value=exact_decimal(str(record.numeric_value)))
     else:
         days = (record.start_date,) if record.stop_date is None else (record.start_date, record.stop_date)
     if any(type(day) is not date for day in days):
         raise SnapshotError("record dates must be calendar dates")
+    return record
 
 
 def _write_source(
@@ -177,8 +181,7 @@ def _write_source(
                     raise SnapshotError("typed record does not match its source")
                 if source == "medications" and outcome.record.exposure_id != total:
                     raise SnapshotError("medication exposure does not match source ordinal")
-                _validate_record(outcome.record)
-                writer.add(source, outcome.record)
+                writer.add(source, _validated_record(outcome.record))
                 for ingredient in outcome.ingredients:
                     writer.add("medication_ingredients", ingredient)
                 accepted += 1
