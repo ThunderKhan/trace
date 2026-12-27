@@ -1,0 +1,126 @@
+"""Integration boundary for an owner-private state directory."""
+import os
+from pathlib import Path
+import stat
+import subprocess
+
+from .contracts import KEY_FILE, LOCK_FILE, SNAPSHOT_FILE
+
+
+class StateError(RuntimeError):
+    pass
+
+
+def _links(info: os.stat_result) -> bool:
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def _check_path(path: Path, *, directory: bool) -> None:
+    info = path.lstat()
+    if _links(info) or not (stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)):
+        raise StateError("state path must be a physical directory or regular file")
+    if not directory and info.st_nlink != 1:
+        raise StateError("state file must not have additional links")
+    if os.name == "posix" and (
+        info.st_uid != os.getuid() or (directory and info.st_mode & 0o077)
+    ):
+        raise StateError("state directory and files must be owner-private")
+
+
+# A newly created empty Windows directory gets a protected owner + SYSTEM DACL.
+# Existing paths are inspected, not modified; only known state files are inspected.
+_WINDOWS_ACL = r"""
+$ErrorActionPreference = 'Stop'
+$root = $env:TRACE_ACL_ROOT
+$sidType = [System.Security.Principal.SecurityIdentifier]
+$owner = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$system = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+$inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+$allow = [System.Security.AccessControl.AccessControlType]::Allow
+$full = [System.Security.AccessControl.FileSystemRights]::FullControl
+if ($env:TRACE_ACL_NEW -eq '1') {
+    $security = [System.Security.AccessControl.DirectorySecurity]::new()
+    $security.SetOwner($owner)
+    $security.SetAccessRuleProtection($true, $false)
+    foreach ($sid in @($owner, $system)) {
+        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+            $sid, $full, $inheritance,
+            [System.Security.AccessControl.PropagationFlags]::None, $allow)
+        $security.AddAccessRule($rule)
+    }
+    Set-Acl -LiteralPath $root -AclObject $security
+}
+function Assert-Private([string]$path, [bool]$directory) {
+    $acl = Get-Acl -LiteralPath $path
+    if ($acl.GetOwner($sidType).Value -ne $owner.Value) { throw 'owner' }
+    if ($directory -and -not $acl.AreAccessRulesProtected) { throw 'inheritance' }
+    $ownerRule = $false
+    foreach ($rule in $acl.GetAccessRules($true, $true, $sidType)) {
+        if ($rule.AccessControlType -ne $allow) { continue }
+        if ($rule.IdentityReference.Value -notin @($owner.Value, $system.Value)) {
+            throw 'unexpected access grant'
+        }
+        if ($rule.IdentityReference.Value -eq $owner.Value -and
+            ($rule.FileSystemRights -band $full) -eq $full -and
+            (-not $directory -or ($rule.InheritanceFlags -band $inheritance) -eq $inheritance)) {
+            $ownerRule = $true
+        }
+    }
+    if (-not $ownerRule) { throw 'owner access' }
+}
+Assert-Private $root $true
+foreach ($name in @('snapshot.duckdb', 'linkage.key', 'state.lock')) {
+    $path = Join-Path $root $name
+    if (Test-Path -LiteralPath $path) { Assert-Private $path $false }
+}
+"""
+
+
+def _windows_acl(state: Path, created: bool) -> None:
+    env = {**os.environ, "TRACE_ACL_ROOT": str(state), "TRACE_ACL_NEW": str(int(created))}
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", _WINDOWS_ACL],
+            env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, timeout=30, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        raise StateError("cannot verify private Windows state ACL") from None
+    if result.returncode != 0:
+        raise StateError("Windows state ACL is not owner-private")
+
+
+def prepare_state_directory(path: Path, *, create: bool, data_dir: Path | None = None) -> Path:
+    """Require disjoint input/state paths and private, non-Git state storage."""
+    try:
+        path = path.absolute()
+        if os.path.lexists(path):
+            _check_path(path, directory=True)
+        state = path.resolve()
+        if any((parent / ".git").exists() for parent in (state, *state.parents)):
+            raise StateError("state directory must be outside Git")
+        if data_dir is not None:
+            data = data_dir.resolve()
+            if state == data or state in data.parents or data in state.parents:
+                raise StateError("data and state directories must be disjoint")
+        created = False
+        if create and not state.exists():
+            try:
+                state.mkdir(mode=0o700, parents=True, exist_ok=False)
+                created = True
+            except FileExistsError:
+                pass
+        _check_path(state, directory=True)
+        for name in (SNAPSHOT_FILE, KEY_FILE, LOCK_FILE):
+            item = state / name
+            if os.path.lexists(item):
+                _check_path(item, directory=False)
+        if os.name == "nt":
+            _windows_acl(state, created)
+        return state
+    except (OSError, RuntimeError) as exc:
+        if isinstance(exc, StateError):
+            raise
+        raise StateError("private state directory unavailable") from None
