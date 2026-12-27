@@ -18,7 +18,7 @@ test = ["pytest==9.2.0", "httpx==0.28.1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-trace_clinical = ["schema.sql"]
+trace_clinical = ["schema.sql", "medication_vocabulary.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
