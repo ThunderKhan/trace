@@ -28,7 +28,7 @@ Six senior reviewers evaluated three options after a ≥5-minute primary-source 
 | B. Python + SQLite | Reliable fallback; query/index and exact scaled-number proof needed; no demonstrated advantage | 0 |
 | C. DataFrame/Polars or separate services/UI | More dependencies, duplicated representations, uncertain reject accounting; no measured need | 0 |
 
-Approved A. Python 3.12, tested/pinned DuckDB 2.0.1 appender, Pydantic, FastAPI/Uvicorn, pytest, locally served HTML/CSS/JS, no remote model or DB. Native reproducible CLI first; Docker optional later. Prefer one local process per invocation. Build candidate with one writer, publish only after checking; serve approved read-only snapshot on 127.0.0.1, no live rebuild. Use an import package `trace_clinical` (not stdlib `trace`), console script `trace`. Pin dependencies and wait to claim actual commands until implemented/tested. Dashboard is included as a separate frontend workbench, not a large admin product.
+Approved A. Python 3.12, tested/pinned DuckDB 2.0.1 appender, Pydantic, FastAPI/Uvicorn, pytest, locally served HTML/CSS/JS, no remote model or DB. Native reproducible CLI first; Docker optional later. Prefer one local process per invocation. Build candidate with one writer, publish only after checking; serve approved read-only snapshot on 127.0.0.1, no live rebuild. Use an import package `trace_clinical` (not stdlib `trace`), console script `trace`. Pin dependencies and wait to claim actual commands until implemented/tested. Functional web interface is included as a separate frontend workbench. The owner supplies the exact dashboard visual reference and supervises final UI design later; no final aesthetics or visual polish are approved now.
 
 ## Medication scope vote and dissent
 
