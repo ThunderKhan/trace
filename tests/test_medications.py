@@ -202,3 +202,46 @@ def test_shared_fixture_medication_accounting(tmp_path, target_conflict):
     assert (len(rows), accepted, len(rows) - accepted, 0) == labels.accounting["medications"]
     assert any(cap.target == "metformin" and cap.blocked
                for outcome in results for cap in outcome.capabilities) is target_conflict
+
+
+def test_declarative_vocabulary_every_alias_supports_alternate_combinations():
+    import json
+    from importlib.resources import files
+
+    vocabulary = json.loads(
+        files("trace_clinical").joinpath("medication_vocabulary.json").read_text(encoding="utf-8")
+    )
+    aliases = vocabulary["aliases"]
+    assert aliases["metformin hydrochloride"] == "metformin"
+    assert aliases["amiodarone hydrocholoride"] == "amiodarone"
+    for alias, generic in aliases.items():
+        left = classify_description(f"METFORMIN 500 MG / {alias} 1 MG Oral Tablet")
+        right = classify_description(f"{alias} 1 MG/ML / Metformin hydrochloride 500 MG/ML Injection")
+        expected = {"metformin", generic}
+        assert left.tier == right.tier == "explicit", alias
+        assert set(left.ingredients) == set(right.ingredients) == expected, alias
+
+
+def test_declarative_vocabulary_forms_are_supported():
+    import json
+    from importlib.resources import files
+
+    vocabulary = json.loads(
+        files("trace_clinical").joinpath("medication_vocabulary.json").read_text(encoding="utf-8")
+    )
+    for form in vocabulary["forms"]:
+        evidence = classify_description(f"metformin 500 mg {form}".strip())
+        assert evidence.tier == "explicit", form
+        assert evidence.ingredients == ("metformin",)
+
+
+@pytest.mark.parametrize("label", [
+    "metformin-500 mg oral tablet", "metformin_500 mg oral tablet",
+    "metformin500 mg oral tablet", "x-metformin 500 mg oral tablet",
+])
+def test_name_adjacent_punctuation_or_strength_blocks_earliest_target(label):
+    accepted, unresolved = process(row(METFORMIN, code="111", ordinal=1),
+                                   row(label, code="222", start="2017-01-01", ordinal=2))
+    assert accepted.record is not None
+    assert unresolved.reason == "partial_ingredient"
+    assert unresolved.capabilities == (Capability("ingredient", "metformin", "", True),)

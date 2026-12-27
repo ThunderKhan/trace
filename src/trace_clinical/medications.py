@@ -1,201 +1,28 @@
 """Source-derived medication identity, exposure and capability decisions."""
 
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
+from importlib.resources import files
 
 from .contracts import Capability, EvidenceTier, Ingredient, Medication, Outcome, Patient, Reason, Rule, SourceRow
 from .validation import opaque_id, written_day
 
 
-# Reviewed generic names and explicit aliases from the supplied description vocabulary.
-# See mappings/medications.md for the policy; these are not a code-to-drug lookup.
-_GENERIC_NAMES = """
-acetaminophen
-alfentanil
-albuterol
-alendronic acid
-allopurinol
-alteplase
-amiodarone
-amlodipine
-amoxicillin
-ampicillin
-aspirin
-astemizole
-atomoxetine
-atorvastatin
-atropine
-calcium carbonate
-canagliflozin
-captopril
-carbamazepine
-carvedilol
-cefaclor
-cefuroxime
-cetirizine
-chlorpheniramine
-cholecalciferol
-ciprofloxacin
-cisplatin
-clavulanate
-clonazepam
-clopidogrel
-colchicine
-cyclophosphamide
-cyclosporine
-desflurane
-dextromethorphan
-diazepam
-digoxin
-diphenhydramine
-docetaxel
-donepezil
-dornase alfa
-doxorubicin
-doxycycline
-doxylamine
-duloxetine
-epinephrine
-epirubicin
-epoetin alfa
-ethinyl estradiol
-etonogestrel
-etoposide
-exemestane
-fentanyl
-ferrous sulfate
-fexofenadine
-fluoxetine
-fluticasone propionate
-fulvestrant
-furosemide
-galantamine
-heparin
-hydrochlorothiazide
-hydrocodone
-hydrocortisone
-hyaluronidase-oysk
-ibuprofen
-insulin human isophane
-insulin lispro
-isoflurane
-letrozole
-leucovorin
-leuprolide
-levonorgestrel
-levothyroxine
-liraglutide
-lisinopril
-loratadine
-losartan
-memantine
-meperidine
-mestranol
-metformin
-methotrexate
-methylphenidate
-midazolam
-milnacipran
-naproxen
-neratinib
-nicotine
-nitrofurantoin
-nitroglycerin
-norelgestromin
-norethynodrel
-ondansetron
-oxaliplatin
-oxycodone
-paclitaxel
-palbociclib
-pancreatin
-penicillin g
-penicillin v
-phenazopyridine
-piperacillin
-prednisone
-pregabalin
-propofol
-regular insulin human
-remifentanil
-ribociclib
-rocuronium
-sacubitril
-salmeterol
-sertraline
-simvastatin
-sodium chloride
-sufentanil
-tacrine
-tamoxifen
-tazobactam
-terfenadine
-trastuzumab
-valsartan
-verapamil
-vitamin b12
-vitamin k
-warfarin
-zoledronic acid
-medroxyprogesterone acetate
-morphine
-""".strip().splitlines()
-
-_ALIASES = {name: name for name in _GENERIC_NAMES}
-_ALIASES.update({
-    "amiodarone hydrocholoride": "amiodarone",  # Exact misspelling in the source label.
-    "amiodarone hydrochloride": "amiodarone",
-    "atropine sulfate": "atropine",
-    "cetirizine hydrochloride": "cetirizine",
-    "chlorpheniramine maleate": "chlorpheniramine",
-    "cyclosporine modified": "cyclosporine",
-    "dextromethorphan hydrobromide": "dextromethorphan",
-    "diphenhydramine hydrochloride": "diphenhydramine",
-    "donepezil hydrochloride": "donepezil",
-    "doxorubicin hydrochloride": "doxorubicin",
-    "doxycycline monohydrate": "doxycycline",
-    "doxylamine succinate": "doxylamine",
-    "epirubicin hydrochloride": "epirubicin",
-    "fexofenadine hydrochloride": "fexofenadine",
-    "heparin sodium porcine": "heparin",
-    "hydrocodone bitartrate": "hydrocodone",
-    "leuprolide acetate": "leuprolide",
-    "levothyroxine sodium": "levothyroxine",
-    "losartan potassium": "losartan",
-    "memantine hydrochloride": "memantine",
-    "meperidine hydrochloride": "meperidine",
-    "metformin hydrochloride": "metformin",
-    "methylphenidate hydrochloride": "methylphenidate",
-    "milnacipran hydrochloride": "milnacipran",
-    "morphine sulfate": "morphine",
-    "naproxen sodium": "naproxen",
-    "nitrofurantoin macrocrystals": "nitrofurantoin",
-    "oxycodone hydrochloride": "oxycodone",
-    "penicillin v potassium": "penicillin v",
-    "phenazopyridine hydrochloride": "phenazopyridine",
-    "rocuronium bromide": "rocuronium",
-    "verapamil hydrochloride": "verapamil",
-    "vitamin b 12": "vitamin b12",
-    "warfarin sodium": "warfarin",
-})
+# Shared data facts only; Verify uses its own implementation of the grammar.
+_VOCABULARY = json.loads(files("trace_clinical").joinpath("medication_vocabulary.json").read_text(encoding="utf-8"))
+_ALIASES: dict[str, str] = _VOCABULARY["aliases"]
+_FORMS = frozenset(_VOCABULARY["forms"])
 
 _NAMES = "|".join(re.escape(alias) for alias in sorted(_ALIASES, key=lambda s: (-len(s), s)))
 _NAME = re.compile(rf"(?:{_NAMES})(?=$|[ /])")
-_LINKED_NAME = re.compile(rf"(?<![\w-])(?:{_NAMES})(?![\w-])")
+_LINKED_NAME = re.compile(rf"(?<![^\W\d_])(?:{_NAMES})(?![^\W\d_])")
 _CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.:-]{0,39}")
 _PREFIX = re.compile(r"(?:abuse-deterrent )?(?:nda[0-9]+ )?(?:[0-9]+(?:\.[0-9]+)? *(?:ml|hr|actuat) )?")
 _STRENGTH = re.compile(r"[0-9]+(?:\.[0-9]+)? *(?:mg|mcg|g|unt|units?|ml)(?: */ *(?:ml|hr|actuat))?(?=$|[ /])")
 _BRAND = re.compile(r" *\[[a-z0-9 .'-]{1,80}\]$")
-_FORMS = frozenset({
-    "", "tablet", "capsule", "oral tablet", "oral capsule", "oral solution", "oral suspension",
-    "chewable tablet", "extended release oral tablet", "extended release oral capsule",
-    "delayed release oral capsule", "injection", "injectable solution", "injectable suspension",
-    "prefilled syringe", "pen injector", "auto-injector", "topical cream", "drug implant",
-    "inhalation solution", "inhalant solution", "metered dose inhaler", "dry powder inhaler",
-    "transdermal system", "transdermal patch", "mucosal spray",
-})
 
 
 @dataclass(frozen=True, slots=True)
