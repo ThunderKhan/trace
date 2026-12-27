@@ -83,6 +83,7 @@ def main():
             expect(page.locator("#verify-status")).to_contain_text(quality["verification"], ignore_case=True)
             run.click()
             expect(result).to_have_text(expected_text(preset))
+            page.locator("#customize-query > summary").click()
             page.locator("#ingredient").fill("unknown ingredient")
             expect(result).to_have_text("Run a query to view its aggregate result.")
             run.click()

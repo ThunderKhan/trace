@@ -2,6 +2,7 @@
 
 const byId = (id) => document.getElementById(id);
 const form = byId("query-form");
+const customize = byId("customize-query");
 const fields = {
   includeDiagnosis: byId("include-diagnosis"),
   diagnosis: byId("diagnosis-code"),
@@ -15,11 +16,21 @@ const fields = {
   unit: byId("lab-unit"),
   timing: byId("lab-timing"),
 };
+const controlValues = () => Object.values(fields).map((field) =>
+  field.type === "checkbox" ? field.checked : field.value);
+const presetValues = Object.values(fields).map((field) => {
+  if (field.type === "checkbox") return field.defaultChecked;
+  if (field instanceof HTMLSelectElement) return [...field.options].find((option) => option.defaultSelected)?.value;
+  return field.defaultValue;
+});
+const presetSummary = byId("cohort-summary").textContent;
 const runButton = byId("run-query");
 const refreshButton = byId("refresh-status");
 const result = byId("query-result");
+const viewResult = byId("view-result");
 const queryVerification = byId("query-verification");
 const downloadButton = byId("download-receipt");
+const receiptStatus = byId("receipt-status");
 const formError = byId("form-error");
 const readiness = byId("readiness");
 const verifyStatus = byId("verify-status");
@@ -38,6 +49,30 @@ let queryGeneration = 0;
 let activeQuery = null;
 let capturedReceipt = null;
 
+function syncQuestion() {
+  const official = controlValues().every((value, i) => value === presetValues[i]);
+  byId("question-kind").textContent = official ? "Official research question" : "Custom research question";
+  byId("cohort-title").textContent = official ? "Metformin and HbA1c" : "Selected clinical criteria";
+  if (official) {
+    byId("cohort-summary").textContent = presetSummary;
+    return;
+  }
+  const criteria = [];
+  if (fields.includeDiagnosis.checked) criteria.push("diagnosis code " + (fields.diagnosis.value || "not set") + " (any date)");
+  if (fields.includeMedication.checked) {
+    let medication = "medication " + (fields.ingredient.value.toLowerCase() || "not set");
+    if (fields.age.value) medication += ", minimum age " + fields.age.value + " at first use";
+    criteria.push(medication);
+  }
+  if (fields.includeLab.checked) {
+    const timing = {any: "on any date", before: "on a strictly earlier calendar day than first use", after: "on a strictly later calendar day than first use"};
+    criteria.push("lab " + (fields.labCode.value || "not set") + " " + fields.operator.value + " "
+      + (fields.threshold.value || "not set") + " " + (fields.unit.value || "unit not set")
+      + " " + timing[fields.timing.value]);
+  }
+  byId("cohort-summary").textContent = criteria.length ? "Count distinct patients with " + criteria.join("; ") + "." : "No criteria selected.";
+}
+
 function syncControls() {
   fields.diagnosis.disabled = !fields.includeDiagnosis.checked;
   fields.ingredient.disabled = fields.age.disabled = !fields.includeMedication.checked;
@@ -50,6 +85,7 @@ function syncControls() {
   if (activeQuery) runButton.setAttribute("aria-disabled", "true");
   else runButton.removeAttribute("aria-disabled");
   downloadButton.disabled = capturedReceipt === null;
+  syncQuestion();
 }
 
 function clearFormError() {
@@ -63,6 +99,7 @@ function clearFormError() {
 function showFormError(message, field) {
   formError.textContent = message;
   if (field) {
+    customize.open = true;
     field.setAttribute("aria-invalid", "true");
     field.setAttribute("aria-describedby", "form-error");
     field.focus();
@@ -70,13 +107,38 @@ function showFormError(message, field) {
   return null;
 }
 
+function setResult(message, state = "idle", count = null) {
+  result.dataset.state = state;
+  viewResult.hidden = state === "idle" || state === "running";
+  if (count === null) {
+    result.textContent = message;
+    return;
+  }
+  const leading = document.createElement("span");
+  leading.className = "result-leading";
+  leading.textContent = "Released: ";
+  const value = document.createElement("strong");
+  value.className = "result-count";
+  value.textContent = String(count);
+  const description = document.createElement("span");
+  description.className = "result-description";
+  description.textContent = " distinct patients.";
+  result.replaceChildren(leading, value, description);
+}
+
+function setStatus(element, message, state) {
+  element.textContent = message;
+  element.dataset.state = state;
+}
+
 function invalidateQuery() {
   queryGeneration += 1;
   if (activeQuery) activeQuery.abort();
   activeQuery = null;
   clearFormError();
-  result.textContent = EMPTY_RESULT;
+  setResult(EMPTY_RESULT);
   queryVerification.textContent = "";
+  receiptStatus.textContent = "";
   capturedReceipt = null;
   syncControls();
 }
@@ -134,6 +196,7 @@ function downloadReceipt() {
   link.download = "trace-research-receipt.json";
   link.click();
   URL.revokeObjectURL(url);
+  receiptStatus.textContent = "Receipt download requested.";
 }
 
 function buildQuery() {
@@ -183,7 +246,7 @@ async function runQuery(event) {
   activeQuery = controller;
   const timeout = setTimeout(() => controller.abort(), 20000);
   syncControls();
-  result.textContent = "Running query…";
+  setResult("Running query…", "running");
   try {
     const response = await fetch("/query/verified", {
       method: "POST",
@@ -194,24 +257,24 @@ async function runQuery(event) {
     });
     if (generation !== queryGeneration) return;
     if (!response.ok) {
-      result.textContent = response.status === 422 ? "Query invalid. Review the criteria and try again." : UNAVAILABLE;
+      setResult(response.status === 422 ? "Query invalid. Review the criteria and try again." : UNAVAILABLE, "unavailable");
       return;
     }
     const data = await response.json();
     if (generation !== queryGeneration) return;
     if (data?.status === "withheld") {
-      result.textContent = WITHHELD;
+      setResult(WITHHELD, "withheld");
     } else {
       capturedReceipt = verifiedReceipt(data, query);
       if (capturedReceipt !== null) {
-        result.textContent = "Released: " + data.count + " distinct patients.";
+        setResult("", "released", data.count);
         queryVerification.textContent = "Verified: independent membership comparison agrees for this query on the accepted snapshot.";
       } else {
-        result.textContent = UNAVAILABLE;
+        setResult(UNAVAILABLE, "unavailable");
       }
     }
   } catch {
-    if (generation === queryGeneration) result.textContent = UNAVAILABLE;
+    if (generation === queryGeneration) setResult(UNAVAILABLE, "unavailable");
   } finally {
     clearTimeout(timeout);
     if (generation === queryGeneration) {
@@ -229,16 +292,16 @@ async function refreshStatus() {
   refreshButton.setAttribute("aria-disabled", "true");
   ready = false;
   invalidateQuery();
-  readiness.textContent = "Checking dataset status…";
-  verifyStatus.textContent = "Official preset verification: checking…";
+  setStatus(readiness, "Checking dataset status…", "checking");
+  setStatus(verifyStatus, "Official preset verification: checking…", "checking");
   try {
     const health = await fetch("/health", {cache: "no-store", signal: controller.signal});
     const healthData = health.ok ? await health.json() : null;
     if (refreshController !== controller) return;
     ready = healthData?.status === "ready";
-    readiness.textContent = ready ? "Dataset ready." : "Dataset not ready. Run the local ingestion command, then refresh.";
+    setStatus(readiness, ready ? "Dataset ready." : "Dataset not ready. Run the local ingestion command, then refresh.", ready ? "ready" : "unavailable");
     if (!ready) {
-      verifyStatus.textContent = "Official preset verification: not available.";
+      setStatus(verifyStatus, "Official preset verification: not available.", "unavailable");
       return;
     }
     syncControls();
@@ -249,14 +312,14 @@ async function refreshStatus() {
       if (refreshController !== controller) return;
       const states = {passed: "Passed", failed: "Failed", not_run: "Not run", withheld: "Withheld"};
       if (data?.scope !== scope || data.preset !== PRESET_ID || !Object.hasOwn(states, data.verification)) throw new Error();
-      verifyStatus.textContent = "Official preset verification: " + states[data.verification] + ".";
+      setStatus(verifyStatus, "Official preset verification: " + states[data.verification] + ".", data.verification);
     } catch {
-      if (refreshController === controller) verifyStatus.textContent = "Official preset verification: unavailable.";
+      if (refreshController === controller) setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
     }
   } catch {
     if (refreshController === controller) {
-      readiness.textContent = "Dataset status unavailable. Refresh to try again.";
-      verifyStatus.textContent = "Official preset verification: unavailable.";
+      setStatus(readiness, "Dataset status unavailable. Refresh to try again.", "unavailable");
+      setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
     }
   } finally {
     clearTimeout(timeout);
@@ -274,8 +337,17 @@ function handleOffline() {
   refreshButton.removeAttribute("aria-disabled");
   ready = false;
   invalidateQuery();
-  readiness.textContent = "Connection unavailable. Refresh dataset status to try again.";
-  verifyStatus.textContent = "Official preset verification: unavailable.";
+  setStatus(readiness, "Connection unavailable. Refresh dataset status to try again.", "unavailable");
+  setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
+}
+
+function syncNavigation() {
+  const links = document.querySelectorAll("nav a");
+  const active = [...links].find((link) => link.hash === window.location.hash) || links[0];
+  for (const link of links) {
+    if (link === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
 }
 
 form.addEventListener("submit", runQuery);
@@ -287,4 +359,9 @@ byId("reset-query").addEventListener("click", () => {
 refreshButton.addEventListener("click", refreshStatus);
 downloadButton.addEventListener("click", downloadReceipt);
 window.addEventListener("offline", handleOffline);
+window.addEventListener("hashchange", syncNavigation);
+syncNavigation();
+refreshButton.disabled = false;
+byId("reset-query").disabled = false;
+byId("js-notice").hidden = true;
 refreshStatus();

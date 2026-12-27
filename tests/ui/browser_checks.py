@@ -157,10 +157,18 @@ class BrowserChecks(unittest.TestCase):
         self.assertEqual(self.errors, [])
         self.assertEqual(self.external, [])
 
-    def ready(self):
+    def ready(self, customize=True):
         self.page.goto(self.origin)
         expect(self.page.get_by_role("button", name="Run query")).to_be_enabled()
         expect(self.page.get_by_text(SCOPE, exact=True)).to_be_visible()
+        if customize:
+            self.open_customization()
+
+    def open_customization(self):
+        detail = self.page.locator("#customize-query")
+        if not detail.evaluate("el => el.open"):
+            detail.locator("summary").click()
+        expect(self.page.get_by_label("Diagnosis code")).to_be_visible()
 
     def run_query(self):
         self.page.get_by_role("button", name="Run query").click()
@@ -383,6 +391,157 @@ class BrowserChecks(unittest.TestCase):
             expect(self.page.get_by_label(name)).to_have_count(1)
         self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
 
+
+    def test_dashboard_navigation_and_reflow(self):
+        self.ready(customize=False)
+        self.assertFalse(self.page.locator("#customize-query").evaluate("el => el.open"))
+        self.open_customization()
+        for width, height in ((320, 720), (390, 844), (768, 1024), (1024, 768),
+                              (1280, 800), (1440, 900), (1920, 1080)):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"),
+                            f"horizontal overflow at {width}")
+            for selector in ("button", "input:not([type=checkbox])", "select", ".check", "nav a", "summary"):
+                self.assertTrue(self.page.locator(selector).evaluate_all(
+                    "els => els.filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().height >= 44)"
+                ), (width, selector))
+            self.assertTrue(self.page.locator("input, select, button").evaluate_all(
+                "els => els.every(e => { const r=e.getBoundingClientRect(); "
+                "return r.left >= 0 && r.right <= innerWidth + 1; })"
+            ), width)
+        self.page.set_viewport_size({"width": 1280, "height": 800})
+        self.page.locator("#customize-query > summary").click()
+        self.page.evaluate("window.scrollTo(0, 0)")
+        self.assertLessEqual(self.page.locator("#run-query").bounding_box()["y"] +
+                             self.page.locator("#run-query").bounding_box()["height"], 800)
+        for name, target in (("Data quality", "quality"), ("Research", "research")):
+            link = self.page.get_by_role("link", name=name, exact=True)
+            link.focus()
+            self.page.keyboard.press("Enter")
+            expect(link).to_have_attribute("aria-current", "location")
+            self.assertTrue(self.page.url.endswith("#" + target))
+            self.assertEqual(self.page.locator("nav a[aria-current=location]").count(), 1)
+        self.page.locator("#demo > summary").click()
+        expect(self.page.locator("#demo code")).to_have_text("uv run --locked python -m trace_clinical.demo")
+        expect(self.page.locator("#demo")).to_contain_text("Not run or reported by this browser")
+        self.assertNotIn("Passed", self.page.locator("#demo").inner_text())
+
+    def test_dashboard_proof_state_never_invents_count_or_source_status(self):
+        self.fixture.quality_status = "failed"
+        self.ready()
+        expect(self.page.locator("#verify-status")).to_have_attribute("data-state", "failed")
+        self.assertEqual(self.page.locator(".result-count").count(), 0)
+        expect(self.result()).to_have_attribute("data-state", "idle")
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 12 distinct patients.")
+        expect(self.page.locator(".result-count")).to_have_text("12")
+        expect(self.result()).to_have_attribute("data-state", "released")
+        expect(self.page.locator("#query-verification")).to_contain_text("accepted snapshot")
+        expect(self.page.locator("#verify-status")).to_contain_text("Failed")
+        self.download_receipt()
+        expect(self.page.locator("#receipt-status")).to_have_text("Receipt download requested.")
+        self.page.get_by_label("Lab threshold").fill("6.5")
+        self.assertEqual(self.page.locator(".result-count").count(), 0)
+        expect(self.page.locator("#receipt-status")).to_be_empty()
+        expect(self.page.locator("#query-verification")).to_be_empty()
+        self.fixture.query_response = {"status": "withheld", "count": 3, "reason": "PRIVATE_CANARY"}
+        self.run_query()
+        expect(self.result()).to_have_text("Withheld. No count is available.")
+        expect(self.result()).to_have_attribute("data-state", "withheld")
+        self.assertEqual(self.page.locator(".result-count").count(), 0)
+        expect(self.receipt_button()).to_be_disabled()
+        self.assertNotIn("PRIVATE_CANARY", self.page.content())
+        expect(self.page.locator("#scope")).to_have_text(SCOPE)
+
+    def test_dashboard_reduced_motion_enlarged_text_and_no_script(self):
+        self.ready()
+        self.page.emulate_media(reduced_motion="reduce")
+        self.assertTrue(self.page.locator("button, nav a").evaluate_all(
+            "els => els.every(e => getComputedStyle(e).transitionDuration.split(',').every(d => parseFloat(d) === 0))"
+        ))
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.evaluate("""() => {
+            document.documentElement.style.fontSize = '200%';
+            document.body.style.lineHeight = '1.5';
+            document.body.style.letterSpacing = '.12em';
+            document.body.style.wordSpacing = '.16em';
+        }""")
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.assertTrue(self.page.locator("input, select, button").evaluate_all(
+            "els => els.every(e => { const r=e.getBoundingClientRect(); "
+            "return r.left >= 0 && r.right <= innerWidth + 1; })"
+        ))
+        no_script = self.browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+        try:
+            no_script.goto(self.origin)
+            expect(no_script.locator("#js-notice")).to_be_visible()
+            expect(no_script.locator("#readiness")).to_have_text("Dataset status not checked.")
+            no_script.locator("#customize-query > summary").click()
+            for name in ("Run query", "Reset to official preset", "Refresh dataset status", "Download research receipt"):
+                expect(no_script.get_by_role("button", name=name)).to_be_disabled()
+            self.assertEqual(no_script.locator(".result-count").count(), 0)
+            self.assertEqual(self.fixture.requests, [])
+        finally:
+            no_script.close()
+
+    def test_question_first_customize_and_collapsed_validation(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.ready(customize=False)
+        detail = self.page.locator("#customize-query")
+        expect(self.page.locator("#question-kind")).to_have_text("Official research question")
+        expect(self.page.locator("#cohort-summary")).to_contain_text("strictly later calendar day")
+        expect(self.page.get_by_label("Diagnosis code")).not_to_be_visible()
+        self.assertEqual(self.fixture.requests, [])
+        self.assertLess(self.page.locator("#run-query").bounding_box()["y"], 844)
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 12 distinct patients.")
+        expect(self.page.locator("#view-result")).to_be_visible()
+        self.page.locator("#view-result").focus()
+        self.page.keyboard.press("Enter")
+        self.assertTrue(self.page.url.endswith("#result-panel"))
+        receipt = self.download_receipt()
+        self.assertEqual(receipt, self.fixture.last_receipt)
+        self.open_customization()
+        expect(self.receipt_button()).to_be_enabled()
+        self.assertEqual(self.fixture.requests, [PRESET])
+        expect(self.page.locator("#query-verification")).to_contain_text("Verified")
+        self.page.get_by_label("Lab threshold").fill("6.25")
+        expect(self.page.locator("#question-kind")).to_have_text("Custom research question")
+        expect(self.page.locator("#cohort-summary")).to_contain_text("6.25")
+        expect(self.receipt_button()).to_be_disabled()
+        expect(self.page.locator("#view-result")).not_to_be_visible()
+        detail.locator("summary").click()
+        self.assertFalse(detail.evaluate("el => el.open"))
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 12 distinct patients.")
+        self.assertEqual(self.fixture.requests[-1]["lab"]["threshold"], "6.25")
+        self.open_customization()
+        self.page.get_by_label("Lab threshold").fill("NaN")
+        detail.locator("summary").click()
+        self.assertFalse(detail.evaluate("el => el.open"))
+        count = len(self.fixture.requests)
+        self.run_query()
+        self.assertTrue(detail.evaluate("el => el.open"))
+        expect(self.page.get_by_label("Lab threshold")).to_be_focused()
+        expect(self.page.locator("#form-error")).not_to_be_empty()
+        self.assertEqual(len(self.fixture.requests), count)
+        self.page.get_by_role("button", name="Reset to official preset").click()
+        expect(self.page.locator("#question-kind")).to_have_text("Official research question")
+        expect(self.page.get_by_label("Lab threshold")).to_have_value("5.7")
+        expect(self.receipt_button()).to_be_disabled()
+
+    def test_question_summary_uses_markup_defaults_not_restored_live_values(self):
+        def restore_before_startup(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=
+                'document.getElementById("lab-threshold").value = "6.25";\n' + response.text())
+        self.page.route("**/static/app.js", restore_before_startup)
+        self.ready(customize=False)
+        expect(self.page.locator("#question-kind")).to_have_text("Custom research question")
+        expect(self.page.locator("#cohort-summary")).to_contain_text("6.25")
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 12 distinct patients.")
+        self.assertEqual(self.fixture.requests[-1]["lab"]["threshold"], "6.25")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

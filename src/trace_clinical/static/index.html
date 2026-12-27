@@ -4,93 +4,177 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <title>TRACE — Research workbench</title>
+  <title>TRACE — Clinical cohorts</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <a href="#research">Skip to research</a>
-    <h1>TRACE</h1>
-    <p>Transparent Research Analytics and Cohort Evaluation</p>
-    <nav aria-label="Workbench">
-      <a href="#research">Research</a>
-      <a href="#quality">Data quality</a>
-    </nav>
-    <p id="readiness" role="status">Checking dataset status…</p>
-    <button id="refresh-status" type="button">Refresh dataset status</button>
+  <a class="skip-link" href="#research">Skip to research</a>
+  <header class="workspace-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#research" aria-label="TRACE, research">
+        <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <path d="M7 8h8l9 10h5M7 28h8l9-10M7 8v20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="7" cy="8" r="2.8" fill="currentColor"/><circle cx="7" cy="28" r="2.8" fill="currentColor"/><circle cx="29" cy="18" r="2.8" fill="currentColor"/>
+        </svg>
+        <span>TRACE</span>
+      </a>
+      <nav aria-label="Workbench">
+        <a href="#research" aria-current="location">Research</a>
+        <a href="#quality">Data quality</a>
+      </nav>
+      <div class="dataset-toolbar">
+        <p id="readiness" data-state="checking" role="status">Dataset status not checked.</p>
+        <button id="refresh-status" class="text-button" type="button" aria-label="Refresh dataset status" disabled>Refresh</button>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section id="research" aria-labelledby="research-heading">
-      <h2 id="research-heading">Research</h2>
-      <p>Count distinct patients meeting every selected criterion. The default is the official metformin and HbA1c question.</p>
-      <noscript><p>Enable JavaScript to run local aggregate queries.</p></noscript>
-      <form id="query-form" autocomplete="off" novalidate>
-        <fieldset>
-          <legend>Diagnosis</legend>
-          <label class="check"><input id="include-diagnosis" type="checkbox" checked> Include diagnosis</label>
-          <label for="diagnosis-code">Diagnosis code</label>
-          <input id="diagnosis-code" name="diagnosisCode" value="44054006" maxlength="40" spellcheck="false">
-          <p>Diagnosis may occur on any date.</p>
-        </fieldset>
-        <fieldset>
-          <legend>Medication</legend>
-          <label class="check"><input id="include-medication" type="checkbox" checked> Include medication</label>
-          <label for="ingredient">Medication ingredient</label>
-          <input id="ingredient" name="ingredient" value="metformin" maxlength="96" spellcheck="false">
-          <label for="min-age">Minimum age at first medication (optional)</label>
-          <input id="min-age" name="minAgeAtFirstUse" type="number" inputmode="numeric" min="0" max="150" step="1" value="18">
-          <p>Age is calculated at the earliest accepted start of the selected ingredient.</p>
-        </fieldset>
-        <fieldset>
-          <legend>Laboratory result</legend>
-          <label class="check"><input id="include-lab" type="checkbox" checked> Include lab</label>
-          <label for="lab-code">Lab code</label>
-          <input id="lab-code" name="labCode" value="4548-4" maxlength="40" spellcheck="false">
-          <label for="lab-operator">Lab comparison</label>
-          <select id="lab-operator" name="labOperator">
-            <option value="&lt;">Less than (&lt;)</option>
-            <option value="&lt;=">At most (&lt;=)</option>
-            <option value="=">Equal (=)</option>
-            <option value="&gt;=">At least (&gt;=)</option>
-            <option value="&gt;" selected>Greater than (&gt;)</option>
-          </select>
-          <label for="lab-threshold">Lab threshold</label>
-          <input id="lab-threshold" name="labThreshold" inputmode="decimal" value="5.7" maxlength="128" spellcheck="false">
-          <label for="lab-unit">Lab unit</label>
-          <input id="lab-unit" name="labUnit" value="%" maxlength="64" spellcheck="false">
-          <label for="lab-timing">Lab timing</label>
-          <select id="lab-timing" name="labTiming">
-            <option value="any">Any date</option>
-            <option value="before">Before first medication day</option>
-            <option value="after" selected>After first medication day</option>
-          </select>
-          <p>Before and after use strict calendar days, and the same lab event must satisfy all selected lab conditions.</p>
-        </fieldset>
-        <p id="form-error" role="alert"></p>
-        <div class="actions">
-          <button id="run-query" type="submit" disabled>Run query</button>
-          <button id="reset-query" type="button">Reset to official preset</button>
+    <p id="js-notice" class="notice">Enable JavaScript to check dataset status and run local aggregate queries. No result is available yet.</p>
+    <section id="research" aria-labelledby="research-heading" tabindex="-1">
+      <h1 id="research-heading">Count patients</h1>
+      <div class="research-grid">
+        <form id="query-form" class="query-sheet" autocomplete="off" novalidate aria-labelledby="cohort-title">
+          <div class="question">
+            <p id="question-kind" class="question-kind">Official research question</p>
+            <h2 id="cohort-title">Metformin and HbA1c</h2>
+            <p id="cohort-summary">How many distinct patients had type 2 diabetes on any date, were at least 18 at first metformin start, and had HbA1c above 5.7% on a strictly later calendar day?</p>
+          </div>
+
+          <details id="customize-query" class="customize">
+            <summary>Customize query</summary>
+            <div class="customize-content">
+            <fieldset class="criterion">
+              <legend class="visually-hidden">Diagnosis</legend>
+              <div class="criterion-header">
+                <span class="criterion-title" aria-hidden="true">Diagnosis</span>
+                <label class="check"><input id="include-diagnosis" type="checkbox" checked> Include diagnosis</label>
+              </div>
+              <div class="field">
+                <label for="diagnosis-code">Diagnosis code</label>
+                <input id="diagnosis-code" class="clinical-code" name="diagnosisCode" value="44054006" maxlength="40" spellcheck="false">
+              </div>
+              <p class="field-help">Diagnosis may occur on any date.</p>
+            </fieldset>
+
+            <fieldset class="criterion">
+              <legend class="visually-hidden">Medication</legend>
+              <div class="criterion-header">
+                <span class="criterion-title" aria-hidden="true">Medication</span>
+                <label class="check"><input id="include-medication" type="checkbox" checked> Include medication</label>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="ingredient">Medication ingredient</label>
+                  <input id="ingredient" name="ingredient" value="metformin" maxlength="96" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="min-age">Minimum age at first medication <span class="optional">(optional)</span></label>
+                  <input id="min-age" name="minAgeAtFirstUse" type="number" inputmode="numeric" min="0" max="150" step="1" value="18">
+                </div>
+              </div>
+              <p class="field-help">Age is calculated at the earliest accepted start.</p>
+            </fieldset>
+
+            <fieldset class="criterion">
+              <legend class="visually-hidden">Laboratory result</legend>
+              <div class="criterion-header">
+                <span class="criterion-title" aria-hidden="true">Laboratory result</span>
+                <label class="check"><input id="include-lab" type="checkbox" checked> Include lab</label>
+              </div>
+              <div class="lab-grid">
+                <div class="field">
+                  <label for="lab-code">Lab code</label>
+                  <input id="lab-code" class="clinical-code" name="labCode" value="4548-4" maxlength="40" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="lab-operator">Lab comparison</label>
+                  <select id="lab-operator" name="labOperator">
+                    <option value="&lt;">Less than (&lt;)</option>
+                    <option value="&lt;=">At most (&lt;=)</option>
+                    <option value="=">Equal (=)</option>
+                    <option value="&gt;=">At least (&gt;=)</option>
+                    <option value="&gt;" selected>Greater than (&gt;)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="lab-threshold">Lab threshold</label>
+                  <input id="lab-threshold" class="numeric" name="labThreshold" inputmode="decimal" value="5.7" maxlength="128" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="lab-unit">Lab unit</label>
+                  <input id="lab-unit" name="labUnit" value="%" maxlength="64" spellcheck="false">
+                </div>
+                <div class="field timing-field">
+                  <label for="lab-timing">Lab timing</label>
+                  <select id="lab-timing" name="labTiming">
+                    <option value="any">Any date</option>
+                    <option value="before">Before first medication</option>
+                    <option value="after" selected>After first medication</option>
+                  </select>
+                </div>
+              </div>
+              <p class="field-help">Before and after mean strictly earlier or later calendar days. One lab event must meet every lab condition.</p>
+            </fieldset>
+
+              <button id="reset-query" class="text-button reset" type="button" disabled>Reset to official preset</button>
+            </div>
+          </details>
+          <p id="form-error" role="alert"></p>
+          <div class="query-actions">
+            <button id="run-query" class="button primary" type="submit" disabled>Run query</button>
+            <a id="view-result" class="result-jump" href="#result-panel" hidden>View result</a>
+          </div>
+        </form>
+
+        <section id="result-panel" class="result-panel" aria-labelledby="result-heading" tabindex="-1">
+          <div class="result-header">
+            <h2 id="result-heading">Query result</h2>
+            <svg class="proof-mark" viewBox="0 0 58 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h12l12 9M4 25h12l12-9M43 16h11"/>
+              <circle cx="35" cy="16" r="7"/><path d="M32 14h6m-6 4h6"/>
+              <circle cx="4" cy="7" r="2"/><circle cx="4" cy="25" r="2"/>
+            </svg>
+          </div>
+          <p id="query-result" class="result-value" data-state="idle" role="status" aria-atomic="true">Run a query to view its aggregate result.</p>
+          <p id="query-verification" class="query-verification" role="status" aria-atomic="true"></p>
+          <button id="download-receipt" class="button receipt" type="button" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6.5 9.5l3.5 3.5 3.5-3.5M4 14v2h12v-2"/></svg>
+            <span>Download research receipt (JSON)</span>
+          </button>
+          <p id="receipt-status" role="status" aria-atomic="true"></p>
+          <p id="scope" class="scope">Count from accepted, normalized records. Excluded or unresolved source records are not included. This result does not establish completeness of the original patient histories.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="quality" class="evidence" aria-labelledby="quality-heading" tabindex="-1">
+      <div class="evidence-heading">
+        <h2 id="quality-heading">Data quality</h2>
+        <p id="verify-status" data-state="checking" role="status" aria-atomic="true">Official preset verification: not yet available.</p>
+      </div>
+      <details class="evidence-detail">
+        <summary>About data and verification</summary>
+        <div class="evidence-content">
+          <p>The raw-source Verify applies only to the official preset and current approved snapshot. Each released query also checks that SQL and independent Python agree on exact membership in the accepted snapshot.</p>
+          <p><strong>Expected input files</strong></p>
+          <ul class="input-types">
+            <li>patients.csv</li><li>conditions.csv</li><li>medications.csv</li><li>observations.csv</li>
+          </ul>
+          <p>Small counts, unsupported criteria and unresolved target evidence use the same withheld response. Individual records and detailed row accounting remain private. Repeated aggregate queries can still pose a disclosure risk.</p>
         </div>
-      </form>
-
-      <section aria-labelledby="result-heading">
-        <h3 id="result-heading">Query result</h3>
-        <p id="query-result" role="status" aria-atomic="true">Run a query to view its aggregate result.</p>
-        <p id="query-verification" role="status" aria-atomic="true"></p>
-        <button id="download-receipt" type="button" disabled>Download research receipt (JSON)</button>
-        <p id="scope">Count from accepted, normalized records. Excluded or unresolved source records are not included. This result does not establish completeness of the original patient histories.</p>
-        <p>Small counts, unsupported criteria and unresolved target evidence use the same withheld response. No individual records are available.</p>
-      </section>
+      </details>
+      <details id="demo" class="evidence-detail">
+        <summary>Run the corruption demo</summary>
+        <div class="evidence-content">
+          <p>Generated fixtures check invalid dates, orphan references, unsupported units, target-linked ambiguity and deliberately wrong membership without altering the approved dataset.</p>
+          <code>uv run --locked python -m trace_clinical.demo</code>
+          <p>Run in your terminal. Not run or reported by this browser.</p>
+        </div>
+      </details>
     </section>
-
-    <section id="quality" aria-labelledby="quality-heading">
-      <h2 id="quality-heading">Data quality and verification</h2>
-      <p id="verify-status" role="status" aria-atomic="true">Official preset verification: not yet available.</p>
-      <p>The raw-source Verify reported here applies only to the official preset and current approved snapshot. Query verification in the result panel separately checks accepted-snapshot membership for that query.</p>
-      <p>Detailed row accounting and diagnostics remain private. Repeated aggregate queries can still pose a disclosure risk.</p>
-    </section>
+    <footer>Transparent Research Analytics and Cohort Evaluation</footer>
   </main>
 </body>
 </html>

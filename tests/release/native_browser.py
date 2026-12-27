@@ -150,6 +150,7 @@ def main():
 
             run_and_download(preset)
             assert preset["receipt"] == expected_receipt
+            page.locator("#customize-query > summary").click()
             page.locator("#ingredient").fill("unrecognized")
             expect(result).to_have_text("Run a query to view its aggregate result.")
             expect(download_button).to_be_disabled()
