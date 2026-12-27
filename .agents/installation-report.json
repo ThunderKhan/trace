@@ -2345,6 +2345,20 @@
       "license": "MIT",
       "license_path": ".agents/skills/22-agent-workflows/writing-skills/LICENSE",
       "distribution": "Static text and relevant Markdown references only; omit executable/runner configuration, binary assets, examples/eval fixtures and unrelated automation."
+    },
+    {
+      "category": "05-ui-ux",
+      "skill": "web-design-guidelines",
+      "path": ".agents/skills/05-ui-ux/web-design-guidelines/",
+      "source": "vercel-labs/web-interface-guidelines",
+      "source_path": "command.md",
+      "commit": "434b7f91364665f2f733b310ec54809bf8f37937",
+      "license": "MIT",
+      "license_path": ".agents/skills/05-ui-ux/web-design-guidelines/LICENSE",
+      "distribution": "Exact pinned MIT guideline text and license with a TRACE-authored static review wrapper; no copied Dua-private material, executables, automatic fetch, runner configuration, scripts or third-party tool installs.",
+      "source_blob": "3eb3a212b7b89493922ea418489d4c6f67ae8bd5",
+      "source_sha256": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234",
+      "license_blob": "b3575a3c1358eac4b9ee36a4c851872d81417760"
     }
   ],
   "expansion": {
@@ -2362,5 +2376,10 @@
         "reason": "non-commercial or unclear license"
       }
     ]
+  },
+  "supplementalImports": {
+    "additionalSkills": 1,
+    "currentTotalSkills": 214,
+    "scope": "T013 dashboard review: one directly sourced, MIT-verified guideline with local static wrapper. The original 213-of-256 Dua inventory screen is retained above as a historical record; do not claim the full Dua library was copied or a byte-identical wrapper import."
   }
 }

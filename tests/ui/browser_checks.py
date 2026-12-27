@@ -85,7 +85,10 @@ class Fixture:
                                        "preset": "metformin-hba1c-v1"})
                 else:
                     paths = {"/": ("index.html", "text/html"), "/static/app.js": ("app.js", "application/javascript"),
-                             "/static/styles.css": ("styles.css", "text/css")}
+                             "/static/styles.css": ("styles.css", "text/css"),
+                             "/static/credits.html": ("credits.html", "text/html"),
+                             "/static/geist.woff2": ("geist.woff2", "font/woff2"),
+                             "/static/geist-OFL.txt": ("geist-OFL.txt", "text/plain")}
                     name, mime = paths.get(self.path, ("", "text/plain"))
                     if not name or not (STATIC / name).is_file():
                         self.send_error(404)
@@ -426,6 +429,28 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#demo")).to_contain_text("Not run or reported by this browser")
         self.assertNotIn("Passed", self.page.locator("#demo").inner_text())
 
+    def test_dashboard_local_typeface_and_expanded_result_link(self):
+        self.page.set_viewport_size({"width": 1440, "height": 900})
+        self.ready()
+        self.assertTrue(self.page.evaluate("""async () => {
+            await document.fonts.ready;
+            return Array.from(document.fonts).some(font =>
+                font.family.includes('Geist') && font.status === 'loaded');
+        }"""))
+        self.assertTrue(self.page.evaluate("""() =>
+            performance.getEntriesByName(location.origin + '/static/geist.woff2').length > 0
+        """))
+        label = self.page.get_by_role("link",name="Data quality",exact=True).locator("span")
+        self.assertTrue(label.evaluate("""el =>
+            el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1
+        """))
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 12 distinct patients.")
+        expect(self.page.locator("#view-result")).to_be_visible()
+        self.page.locator("#view-result").focus()
+        self.page.keyboard.press("Enter")
+        self.assertTrue(self.page.url.endswith("#result-panel"))
+
     def test_dashboard_proof_state_never_invents_count_or_source_status(self):
         self.fixture.quality_status = "failed"
         self.ready()
@@ -437,7 +462,8 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator(".result-count")).to_have_text("12")
         expect(self.result()).to_have_attribute("data-state", "released")
         expect(self.page.locator("#query-verification")).to_contain_text("accepted snapshot")
-        expect(self.page.locator("#verify-status")).to_contain_text("Failed")
+        expect(self.page.locator("#query-verification")).to_contain_text("SQL + independent Python")
+        expect(self.page.locator("#verify-status")).to_have_text("Official preset raw-source verification: Failed.")
         self.download_receipt()
         expect(self.page.locator("#receipt-status")).to_have_text("Receipt download requested.")
         self.page.get_by_label("Lab threshold").fill("6.5")
@@ -471,6 +497,17 @@ class BrowserChecks(unittest.TestCase):
             "els => els.every(e => { const r=e.getBoundingClientRect(); "
             "return r.left >= 0 && r.right <= innerWidth + 1; })"
         ))
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        self.page.locator("#customize-query > summary").click()
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.run_query()
+        expect(self.result()).to_contain_text("12")
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.assertTrue(self.page.locator(".result-panel").evaluate(
+            """el => { const p=el.getBoundingClientRect(); return [...el.querySelectorAll('p,button,svg')].every(e=>{
+                const r=e.getBoundingClientRect(); return r.left>=p.left-1 && r.right<=p.right+1;
+            }) }"""
+        ))
         no_script = self.browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
         try:
             no_script.goto(self.origin)
@@ -480,7 +517,7 @@ class BrowserChecks(unittest.TestCase):
             for name in ("Run query", "Reset to official preset", "Refresh dataset status", "Download research receipt"):
                 expect(no_script.get_by_role("button", name=name)).to_be_disabled()
             self.assertEqual(no_script.locator(".result-count").count(), 0)
-            self.assertEqual(self.fixture.requests, [])
+            self.assertEqual(len(self.fixture.requests), 1)
         finally:
             no_script.close()
 
@@ -542,6 +579,83 @@ class BrowserChecks(unittest.TestCase):
         self.run_query()
         expect(self.result()).to_have_text("Released: 12 distinct patients.")
         self.assertEqual(self.fixture.requests[-1]["lab"]["threshold"], "6.25")
+
+    def test_dot_tiles_released_value_geometry_and_text_fallback(self):
+        self.ready(customize=False)
+        # Published Dot Tiles glyph geometry for two hand-picked exact results.
+        expected_glyphs = {
+            "0": [".XXX.", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
+            "1": ["..X..", ".XX..", "X.X..", "..X..", "..X..", "..X..", "XXXXX"],
+            "6": ["..XX.", ".X...", "X....", "X.XX.", "XX..X", "X...X", ".XXX."],
+        }
+        self.assertEqual(self.page.locator(".dot-count-svg").count(), 0)
+        for count in (10, 66):
+            self.fixture.query_response = {"status": "released", "count": count}
+            self.run_query()
+            expect(self.result()).to_have_text(f"Released: {count} distinct patients.")
+            svg = self.page.locator(".dot-count-svg")
+            expect(svg).to_be_visible()
+            expect(svg).to_have_attribute("aria-hidden", "true")
+            expect(svg).to_have_attribute("viewBox", "0 0 11 7")
+            expected = {(index * 6 + col + .5, row + .5)
+                        for index, digit in enumerate(str(count))
+                        for row, pixels in enumerate(expected_glyphs[digit])
+                        for col, pixel in enumerate(pixels) if pixel == "X"}
+            actual = {tuple(point) for point in svg.locator("circle").evaluate_all(
+                "els => els.map(e => [Number(e.getAttribute('cx')), Number(e.getAttribute('cy'))])")}
+            self.assertEqual(actual, expected)
+            self.assertTrue(svg.locator("circle").evaluate_all(
+                "els => els.every(e => Math.abs(Number(e.getAttribute('r')) - 3.08 / 7.35) < .000001)"
+            ))
+            expect(self.page.locator(".result-count")).to_have_text(str(count))
+            self.assertIn(str(count), self.result().aria_snapshot())
+        self.page.emulate_media(forced_colors="active")
+        expect(self.page.locator(".dot-count-svg")).not_to_be_visible()
+        self.assertGreater(self.page.locator(".result-count").bounding_box()["width"], 1)
+        self.page.emulate_media(forced_colors="none")
+        self.fixture.query_response = {"status": "released", "count": 198}
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 198 distinct patients.")
+        expect(self.page.locator(".dot-count-svg")).to_be_visible()
+        self.fixture.query_response = {"status": "released", "count": 9007199254740991}
+        self.run_query()
+        expect(self.result()).to_have_text("Released: 9007199254740991 distinct patients.")
+        self.assertEqual(self.page.locator(".dot-count-svg").count(), 0)
+        self.assertGreater(self.page.locator(".result-count").bounding_box()["width"], 1)
+        self.fixture.query_response = {"status": "released", "count": 66}
+        self.run_query()
+        expect(self.page.locator(".dot-count-svg")).to_be_visible()
+        self.open_customization()
+        self.page.get_by_label("Lab threshold").fill("6.25")
+        self.assertEqual(self.page.locator(".dot-count-svg").count(), 0)
+        self.assertEqual(self.page.locator(".result-count").count(), 0)
+        expect(self.receipt_button()).to_be_disabled()
+        self.fixture.query_response = {"status": "withheld", "count": 3, "reason": "PRIVATE_CANARY"}
+        self.run_query()
+        expect(self.result()).to_have_text("Withheld. No count is available.")
+        self.assertEqual(self.page.locator(".dot-count-svg").count(), 0)
+        self.assertNotIn("PRIVATE_CANARY", self.page.content())
+
+    def test_local_design_credits_preserve_full_attribution(self):
+        self.ready(customize=False)
+        self.page.locator("#quality .evidence-detail > summary").first.click()
+        credit = self.page.get_by_role("link", name="Design credits and licenses")
+        expect(credit).to_be_visible()
+        expect(credit).to_have_attribute("href", "/static/credits.html")
+        with self.page.expect_popup() as popup:
+            credit.click()
+        page = popup.value
+        try:
+            expect(page.get_by_role("heading", name="Design component credits")).to_be_visible()
+            expect(page.get_by_text("Copyright (c) 2026 Ingot UI", exact=False).first).to_be_visible()
+            expect(page.get_by_text("Copyright (c) Louis Studios", exact=False)).to_be_visible()
+            self.assertEqual(page.locator("pre").count(), 2)
+            for notice in page.locator("pre").all():
+                expect(notice).to_contain_text("Permission is hereby granted")
+                expect(notice).to_contain_text('THE SOFTWARE IS PROVIDED "AS IS"')
+            self.assertTrue(page.url.startswith(self.origin + "/"))
+        finally:
+            page.close()
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

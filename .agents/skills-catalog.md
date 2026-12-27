@@ -216,4 +216,6 @@ The repository preserves a broad, license-verified static skill library for reus
 - `.agents/skills/22-agent-workflows/subagent-driven-development/SKILL.md` — MIT; [pinned upstream](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/subagent-driven-development).
 - `.agents/skills/22-agent-workflows/writing-skills/SKILL.md` — MIT; [pinned upstream](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-skills).
 
+- `.agents/skills/05-ui-ux/web-design-guidelines/SKILL.md` — MIT; [pinned upstream guideline](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md), exact text and full license, TRACE-authored local-only review wrapper. T013 supplemental import; 214 total skill roots. The earlier 213-of-256 Dua inventory screen remains historical, not complete Dua equivalence.
+
 Each included folder includes its pinned provenance and full applicable upstream license. Executables, runner config, non-text assets, unrelated examples/evals, some language-specific or nonportable references are excluded. If a guide refers to omitted material, inspect the pinned upstream read-only if needed; do not install or execute it automatically. The root repository license does not supersede individual third-party skill licenses.

@@ -43,6 +43,68 @@ const EMPTY_RESULT = "Run a query to view its aggregate result.";
 const WITHHELD = "Withheld. No count is available.";
 const UNAVAILABLE = "Query unavailable. Check dataset status and try again.";
 
+// Numeric glyphs and geometry from Dot Tiles by Louis Studios (MIT).
+// Source and full notice: static/credits.html. Adapted to static, verified counts only.
+const GLYPHS = {
+  "0": [".XXX.", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
+  "1": ["..X..", ".XX..", "X.X..", "..X..", "..X..", "..X..", "XXXXX"],
+  "2": [".XXX.", "X...X", "....X", "..XX.", ".X...", "X....", "XXXXX"],
+  "3": ["XXXXX", "....X", "...X.", "..XX.", "....X", "X...X", ".XXX."],
+  "4": ["...X", "..XX", ".X.X", "X..X", "XXXX", "...X", "...X"],
+  "5": ["XXXXX", "X....", "X.XX.", "XX..X", "....X", "X...X", ".XXX."],
+  "6": ["..XX.", ".X...", "X....", "X.XX.", "XX..X", "X...X", ".XXX."],
+  "7": ["XXXXX", "....X", "...X.", "...X.", "..X..", ".X...", ".X..."],
+  "8": [".XXX.", "X...X", "X...X", ".XXX.", "X...X", "X...X", ".XXX."],
+  "9": [".XXX.", "X...X", "X..XX", ".XX.X", "....X", "...X.", ".XX.."],
+};
+const PITCH = 7.35;
+const DOT_R = 3.08;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Preserve Dot Tiles' one-column spacing, using coordinates instead of a fixed stride.
+function layoutText(text) {
+  const points = [];
+  let cols = 0;
+  let first = true;
+  for (const ch of text) {
+    if (!first) cols += 1;
+    first = false;
+    const glyph = GLYPHS[ch];
+    const width = glyph[0].length;
+    for (let row = 0; row < 7; row++) {
+      for (let col = 0; col < width; col++) {
+        if (glyph[row][col] === "X") points.push([cols + col + .5, row + .5]);
+      }
+    }
+    cols += width;
+  }
+  return {cols, points};
+}
+
+function dotCount(count) {
+  const text = String(count);
+  // Long safe integers retain the readable text treatment even on a small screen.
+  if (!Number.isSafeInteger(count) || count < 10 || text.length > 4) return null;
+  const {cols, points} = layoutText(text);
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "dot-count-svg");
+  svg.setAttribute("viewBox", "0 0 " + cols + " 7");
+  svg.setAttribute("width", String(cols * 10));
+  svg.setAttribute("height", "70");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const [x, y] of points) {
+    const circle = document.createElementNS(SVG_NS, "circle");
+    circle.setAttribute("cx", String(x));
+    circle.setAttribute("cy", String(y));
+    circle.setAttribute("r", String(DOT_R / PITCH));
+    circle.setAttribute("fill", "currentColor");
+    svg.append(circle);
+  }
+  return svg;
+}
+
+
 let ready = false;
 let refreshController = null;
 let queryGeneration = 0;
@@ -123,7 +185,23 @@ function setResult(message, state = "idle", count = null) {
   const description = document.createElement("span");
   description.className = "result-description";
   description.textContent = " distinct patients.";
-  result.replaceChildren(leading, value, description);
+  const dots = dotCount(count);
+  if (dots) {
+    value.classList.add("dot-value");
+    result.replaceChildren(leading, value, dots, description);
+  } else {
+    result.replaceChildren(leading, value, description);
+  }
+}
+
+function showVerifiedMembership() {
+  const methods = document.createElement("span");
+  methods.className = "proof-methods";
+  methods.textContent = "SQL + independent Python";
+  const verdict = document.createElement("span");
+  verdict.className = "proof-verdict";
+  verdict.textContent = "Verified: independent membership comparison agrees exactly on the accepted snapshot.";
+  queryVerification.replaceChildren(methods, verdict);
 }
 
 function setStatus(element, message, state) {
@@ -268,7 +346,7 @@ async function runQuery(event) {
       capturedReceipt = verifiedReceipt(data, query);
       if (capturedReceipt !== null) {
         setResult("", "released", data.count);
-        queryVerification.textContent = "Verified: independent membership comparison agrees for this query on the accepted snapshot.";
+        showVerifiedMembership();
       } else {
         setResult(UNAVAILABLE, "unavailable");
       }
@@ -293,7 +371,7 @@ async function refreshStatus() {
   ready = false;
   invalidateQuery();
   setStatus(readiness, "Checking dataset status…", "checking");
-  setStatus(verifyStatus, "Official preset verification: checking…", "checking");
+  setStatus(verifyStatus, "Official preset raw-source verification: checking…", "checking");
   try {
     const health = await fetch("/health", {cache: "no-store", signal: controller.signal});
     const healthData = health.ok ? await health.json() : null;
@@ -301,7 +379,7 @@ async function refreshStatus() {
     ready = healthData?.status === "ready";
     setStatus(readiness, ready ? "Dataset ready." : "Dataset not ready. Run the local ingestion command, then refresh.", ready ? "ready" : "unavailable");
     if (!ready) {
-      setStatus(verifyStatus, "Official preset verification: not available.", "unavailable");
+      setStatus(verifyStatus, "Official preset raw-source verification: not available.", "unavailable");
       return;
     }
     syncControls();
@@ -312,14 +390,14 @@ async function refreshStatus() {
       if (refreshController !== controller) return;
       const states = {passed: "Passed", failed: "Failed", not_run: "Not run", withheld: "Withheld"};
       if (data?.scope !== scope || data.preset !== PRESET_ID || !Object.hasOwn(states, data.verification)) throw new Error();
-      setStatus(verifyStatus, "Official preset verification: " + states[data.verification] + ".", data.verification);
+      setStatus(verifyStatus, "Official preset raw-source verification: " + states[data.verification] + ".", data.verification);
     } catch {
-      if (refreshController === controller) setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
+      if (refreshController === controller) setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
     }
   } catch {
     if (refreshController === controller) {
       setStatus(readiness, "Dataset status unavailable. Refresh to try again.", "unavailable");
-      setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
+      setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
     }
   } finally {
     clearTimeout(timeout);
@@ -338,7 +416,7 @@ function handleOffline() {
   ready = false;
   invalidateQuery();
   setStatus(readiness, "Connection unavailable. Refresh dataset status to try again.", "unavailable");
-  setStatus(verifyStatus, "Official preset verification: unavailable.", "unavailable");
+  setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
 }
 
 function syncNavigation() {
