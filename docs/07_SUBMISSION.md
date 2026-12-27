@@ -3,7 +3,7 @@
 Event: Dumroo Hackathon 2026 Problem 3. Start Dec 27 at 7 PM IST; suggested code freeze Dec 28 at 3 PM IST; deadline Dec 28 at 7 PM IST. Tracking website is the only submission route. Top ten internship opportunity is per organizer announcement, not a guaranteed offer. Do not include the private tracking link in public repository.
 
 - [ ] Correct public GitHub repo and README with verified setup and one-command run using a compatible folder; no source dataset, dumped store, credentials, personal CV or raw patient data committed.
-- [ ] Complete mandatory ingestion, normalization, privacy and aggregate query API; required research question computed; ≥3 deliberate bad input cases exercised.
+- [ ] Complete mandatory ingestion, normalization, privacy and aggregate query API; required research question computed over accepted-source snapshot with explicit limitation; ≥3 deliberate bad input cases exercised.
 - [ ] Full tests and verification; reproduce from clean install; real demo captures; confirm small cohort suppression.
 - [ ] Short demo video link: run preset, explain clinical criteria, demonstrate alternate query, bad inputs, privacy suppression and Verify. No fabricated result.
 - [ ] One-page proposal: problem, actual design, rationale, tests and measured result, limitations, omitted features and why, AI log (what tools helped, mistakes, corrections/rejected suggestions), upstream reuse attribution.
