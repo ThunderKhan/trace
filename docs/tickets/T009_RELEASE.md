@@ -4,13 +4,13 @@
 | --- | --- |
 | ID | T009 |
 | Type | Release integration |
-| Status | BLOCKED |
+| Status | IN_REVIEW |
 | Priority | P0 |
 | Proposed owner | Release owner / project owner (unassigned) |
 | Reviewer | Fresh independent reviewer, unassigned |
 | Branch / worktree | ticket/t009 (proposed) |
 | Parallel wave | Release |
-| Blocked by | T008 complete with real result and verification evidence |
+| Blocked by | T000–T008 and T010–T012 completed; exact release review and hosted CI pending |
 | Spec references | PR-08/09; submission checklist; CI spec; organizer deadline |
 
 ## Goal
@@ -29,10 +29,10 @@ Release depends on real integration; no earlier workers own shared packaging. Us
 
 ## Acceptance criteria
 
-- [ ] Clean installation, actual one-command configurable pipeline, documented serve route, real smoke and tests on exact release candidate; reproducibility on alternate folder demonstrated.
-- [ ] Git-tracked files and relevant history/CI/output scanned for dataset/key/private artifacts; only licensed materials and safe fixture files; MITRE attribution and upstream notices preserved.
-- [ ] Lighthouse if implemented runs actual local page not placeholder, local derived fixture, no external report uploads; record results or honest limitation. No optional deployment needed.
-- [ ] Proposal covers design/limits/omissions/AI log; demo demonstrates actual release-gated result or honest withheld limitation, bad inputs, independent verification. No invented metrics or fake 66.
+- [x] Clean installed wheel, one-command actual pipeline, documented serve and real exact-source Linux/Windows fixture tests; alternate folder demonstrated.
+- [x] Git-tracked files and relevant history scanned for dataset/key/private artifacts; zero source/pseudonym/key matches or sensitive artifact paths; MITRE and upstream notices preserved. Hosted CI uses generated fixtures only.
+- [x] Lighthouse explicitly deferred (no score claimed); real native-browser verification completed. No deployment.
+- [x] Proposal, AI log, actual native 8-check demo, final real result/receipt browser proof and recording runbook prepared with verified limitations. Owner records the video.
 - [ ] Final exact commit, link, demo and private resume ready; project owner reviews/submits using tracker before hard 7 PM IST.
 
 ## Verification plan
@@ -41,10 +41,10 @@ Clean native wheel/lock install in isolated workspace, integration checks, CI fi
 
 ## Handoff
 
-- Implementation commit / changed paths: Pending
-- Actual commands and results: Pending
-- Independent reviewer/verdict: Pending
-- Remaining risks and limitations: Pending
-- Integration state: Pending
+- Final source baseline: 91a40ec (all implementation and enhancement tickets merged); T009 changes documentation/CI/release checks only.
+- Actual commands and results: [release evidence](../RELEASE_EVIDENCE.md), 322 Linux, 319 native Windows + 3 POSIX skips, full supplied-data count 66 and independent Verify passed, 8/8 demo, actual browser receipts.
+- Independent reviewer/verdict and hosted CI: awaiting final release PR checks.
+- Remaining owner steps: final supervised visual design if desired, recording/link, private resume and actual tracker submission. No deployment.
+- Final limitations: accepted-source scope, differencing, no full-data Windows performance or massive alternate-input resource guarantee.
 
 Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md). Do not claim unrun proof.

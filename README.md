@@ -1,1 +1,106 @@
-# trace
+# TRACE
+
+**Transparent Research Analytics and Cohort Evaluation**
+
+A local, privacy-gated clinical data pipeline for Dumroo Hackathon 2026, Problem 3. TRACE turns the organizer's four synthetic CSV files into a validated, pseudonymized DuckDB snapshot and a small browser-based aggregate research workbench. It uses Python, SQL and independent deterministic verification, not a trained model or external clinical API.
+
+## Run locally
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.12. The committed `uv.lock` pins the dependency resolution.
+
+Clone this repository and run from its root:
+
+```bash
+uv sync --locked
+```
+
+Extract **only the organizer-supplied dataset** into a folder containing exactly these source files:
+
+| File | Purpose |
+|---|---|
+| `patients.csv` | Patient linkage and birth date |
+| `conditions.csv` | Diagnosis codes and dates |
+| `medications.csv` | Medication exposure and ingredient evidence |
+| `observations.csv` | Numeric or categorical observations and units |
+
+Headers follow the organizer's CSV schema. Records may be reordered, there may be extra or missing valid observations, and the folder may contain different patients; the reference row totals are not acceptance constants.
+
+Choose a separate, owner-private **state directory outside Git and outside the input folder**. TRACE creates a new private directory itself and refuses unsafe existing ACLs, conflicting keys or concurrent access. Do not precreate it with broad permissions or share it, and keep the original dataset unchanged.
+
+### Windows (PowerShell)
+
+```powershell
+uv run --locked trace ingest --data-dir "D:\Dataset CSV" --state-dir "$env:LOCALAPPDATA\TRACE-private"
+uv run --locked trace serve --state-dir "$env:LOCALAPPDATA\TRACE-private"
+```
+
+### Linux (POSIX shell syntax)
+
+```bash
+uv run --locked trace ingest --data-dir "$HOME/trace-input" --state-dir "$HOME/.local/share/trace-private"
+uv run --locked trace serve --state-dir "$HOME/.local/share/trace-private"
+```
+
+The ingest command performs the complete pipeline once, including private verification and atomic publication. The server binds to loopback only. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser, run the official preset or select custom research criteria. Stop the server before rebuilding. A failed rebuild does not replace the previous approved snapshot. If you need another local port, use `trace serve --state-dir ... --port 8001`.
+
+For a previously downloaded locked environment, add `--offline` to `uv sync --locked` / `uv run --locked`. With standard pip you may install `python -m pip install -e .` and run `python -m trace_clinical ...`; the direct dependencies are pinned, but uv is the recommended reproducible transitive lock path.
+
+## What the pipeline does
+
+1. Read exact CSV records; account for every accepted, rejected or exact duplicate row.
+2. Validate identifiers, dates, diagnosis/drug evidence and numeric units. Keep distinct same-day measurements. Convert only documented, equivalent units.
+3. Replace source patient IDs with stable, keyed HMAC pseudonyms and discard identifying demographics unnecessary for research. Retain an operator-private audit of rejected/removed row ordinals and safe reasons.
+4. Build a new embedded DuckDB snapshot in protected private staging. Independently verify cohort membership and publish the candidate atomically only when checks pass.
+5. Serve read-only aggregate research queries. Independently compare exact accepted-snapshot membership for every supported query before release; unsupported, blocked, disagreeing, or counts under ten use the same count-free withheld response.
+
+**Official cohort:** count distinct patients with diabetes diagnosis code `44054006` at any date, at least 18 years old at their first accepted metformin start, and an HbA1c observation `4548-4` strictly greater than `5.7%` on a strictly later calendar day. The earliest medication date is determined before the age filter; the lab's value, unit and date must refer to one event. No fixed count is embedded in the query.
+
+See the [architecture decision](docs/10_ARCHITECTURE_DECISION.md), [exact contract](docs/contract.md) and [verification plan](docs/06_VERIFICATION.md).
+
+## API
+
+All routes are local and read only with respect to the approved snapshot.
+
+- `GET /health` — readiness
+- `GET /quality` — fixed accepted-source caveat and official preset verification status
+- `POST /query` — bounded, independently verified aggregate research query
+- `POST /query/verified` — the same verified release, with a reproducible research receipt only for a released count
+
+Example request body:
+
+```json
+{
+  "diagnosisCode": "44054006",
+  "ingredient": "metformin",
+  "minAgeAtFirstUse": 18,
+  "lab": {"code":"4548-4","unit":"%","operator":">","threshold":"5.7","timing":"after"}
+}
+```
+
+An independently verified supported query with at least ten members returns `{"status":"released","count":10}` (illustrative count). Other valid queries return `{"status":"withheld"}`; malformed requests use a generic error. The receipt-bearing route adds a closed JSON artifact: canonical query, count, fixed scope, rule/version and random local snapshot reference, and the accepted-snapshot equivalence method. It never includes source identifiers, member sets or suppression reasons; it is not a cryptographic signature. The browser can download the exact captured receipt for a released query. There is no patient-level endpoint, public audit dump, raw SQL execution or external model call.
+
+## Verification and limits
+
+TRACE has two different verification boundaries. The official preset's ingestion-time independent raw-source evaluator compares exact private membership with SQL and binds its result to the approved snapshot. All supported research queries also compare SQL and independent Python membership on the **same accepted snapshot** before release; that verifies query equivalence, not completeness of source histories or terminology.
+
+Run the real, generated-data-only corruption demonstration:
+
+```bash
+uv run --locked python -m trace_clinical.demo
+```
+
+It runs eight checks through actual ingestion and independent verification: invalid calendar day, orphan reference, unsupported lab unit, target-linked ambiguity, a deliberately wrong threshold comparator, same-size wrong cohort, hand-labeled baseline and restored result. It accepts no input/state paths, prints only named safe PASS/FAIL evidence and never changes the supplied dataset.
+
+`uv sync --locked --extra test` installs the test environment. Run `uv run --locked --extra test python -m pytest -q`. The tests use hand-labeled generated cases, not included patient files. `uv build --wheel` builds the native package, and `uv run --locked python tests/release/check_wheel.py dist` checks the application resources.
+
+The final clean, installed-wheel run released **66** patients from the supplied synthetic dataset. The raw-source preset Verify passed and the accepted-snapshot query evaluator independently agreed. All **1,891,032** logical input rows reconciled and the input fingerprint was unchanged. The supplied-data native Linux run took 641.45 s with peak RSS 1,242,236 KiB (~1.18 GiB) under concurrent local load; seven measured receipt-bearing API query shapes had median/max latency 1,897.55/2,478.0 ms. These are measured release results, not hardcoded criteria or a performance guarantee.
+
+Final source tests: **322 passed on Linux**, **319 passed with three POSIX-specific skips on native Windows** (one upstream test dependency deprecation warning). The installed generated-data corruption command passed all eight checks. Real Chromium on the installed actual-data server verified released receipts, exact keyboard download, alternate questions, suppression, stale/error states and mobile reflow. See [release evidence](docs/RELEASE_EVIDENCE.md), [one-page proposal](docs/PROPOSAL.md) and [demo runbook](docs/DEMO_RUNBOOK.md). Hosted test status is available in [GitHub Actions](https://github.com/ThunderKhan/trace/actions); do not infer a hosted pass from the existence of the workflow.
+
+The result describes **accepted, normalized records**, not a complete clinical history. Unresolved medicine identity or incompatible numeric units are excluded; credible target-linked ambiguity blocks affected comparisons. No external terminology dataset was used. A stable pseudonym is not anonymization; a small-count threshold does not prevent differencing across repeated queries. TRACE is a local synthetic-data research demonstration, not a clinical decision system or a production multiuser service. Larger incompatible inputs and full-data Windows performance have not been established.
+
+## Attribution and license
+
+Source data: the organizer supplied a four-file subset matching the Synthea Coherent Data Set managed by [The MITRE Corporation, Registry of Open Data on AWS](https://registry.opendata.aws/synthea-coherent-data/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); source registry checked 27 December 2026). Walonoski et al., *The “Coherent Data Set”: Combining Patient Data and Imaging in a Comprehensive Synthetic Health Record*, Electronics 2022, 11(8), 1199. [DOI](https://doi.org/10.3390/electronics11081199). TRACE processes and normalizes the supplied subset locally; no patient dataset or generated private snapshot is redistributed here.
+
+TRACE code is [MIT-licensed](LICENSE). The adapted pstack engineering guidance and imported portable skill library retain their original [notices](ENGINEERING.md) and [license provenance](.agents/skills-catalog.md). These are tooling and documentation references, not prebuilt TRACE application code. See the [AI usage log](docs/08_AI_LOG.md) and [submission evidence checklist](docs/07_SUBMISSION.md).

@@ -1,0 +1,40 @@
+name: TRACE tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          python-version: "3.12"
+          enable-cache: false
+      - name: Verify locked environment
+        run: uv lock --check
+      - name: Install pinned dependencies
+        run: uv sync --locked --extra test
+      - name: Generated-fixture tests
+        run: uv run --locked --extra test python -m pytest -q
+      - name: Native command
+        run: uv run --locked trace --help
+      - name: Build wheel
+        run: uv build --wheel
+      - name: Verify wheel resources
+        run: uv run --locked python tests/release/check_wheel.py dist
