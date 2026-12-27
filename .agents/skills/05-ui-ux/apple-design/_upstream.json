@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "source_path": "skills/apple-design",
+  "source_skill_sha": "01ef389f3c0b7c437598873d268ccde3654a1494",
+  "category": "05-ui-ux",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/apple-design/SKILL.md",
+    "LICENSE"
+  ]
+}

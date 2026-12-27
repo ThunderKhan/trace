@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/kinantid/skills",
+  "commit": "9e2f6f9c586653e90ed29f1a715f555d97005aeb",
+  "source_path": "skills/ux-writing",
+  "category": "21-product",
+  "third_party_licenses": [
+    {
+      "repository": "https://github.com/content-designer/ux-writing-skill",
+      "commit": "98cacde4ba2dd10ed28df43a8d53eef1e321c539",
+      "source_path": "LICENSE",
+      "local_path": "LICENSE.content-designer"
+    }
+  ]
+}
