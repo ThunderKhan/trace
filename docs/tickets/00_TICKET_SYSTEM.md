@@ -1,6 +1,6 @@
 # TRACE Ticket System
 
-Status: framework only. Research and architecture decisions come before creating the actual implementation backlog. No implementation tickets are defined yet.
+Status: approved framework and backlog. Research and architecture decision recorded in ../10_ARCHITECTURE_DECISION.md; ticket links in ../11_IMPLEMENTATION_PLAN.md. No implementation yet.
 
 This process is adapted from the user's Manware video reference (research → implementation → independent testing) and the project's [engineering guidelines](../../ENGINEERING.md). Use local Markdown tickets in this directory. Do not automatically create GitHub issues.
 
@@ -37,7 +37,7 @@ Statuses: DRAFT → READY → IN_PROGRESS → IN_REVIEW → DONE; BLOCKED when a
 
 ## 5. Git worktrees and parallel ownership
 
-Example only, run once real tickets exist:
+Example only, run after T000 and approval using the agreed baseline:
 
 ```sh
 git worktree add -b ticket/T001 ../trace-T001 main
@@ -49,4 +49,4 @@ Each checkout is another local directory of the same repo, with its own working 
 
 ## 6. Evidence and handoffs
 
-A handoff includes scope, owner, actual branch/commit, changed files, verification commands/results, pending review, and any blocker/decision. Scope boundaries and the assigned acceptance criteria matter more than verbose progress narratives. Keep the ledger current with evidence, not guesses. Final end-to-end verification on the supplied synthetic dataset must follow the project verification plan and privacy policy. Do not submit data or secrets. No ticket creation or implementation until the research step is complete and the backlog is agreed.
+A handoff includes scope, owner, actual branch/commit, changed files, verification commands/results, pending review, and any blocker/decision. Scope boundaries and the assigned acceptance criteria matter more than verbose progress narratives. Keep the ledger current with evidence, not guesses. Final end-to-end verification on the supplied synthetic dataset must follow the project verification plan and privacy policy. Do not submit data or secrets. Execute only approved, assigned tickets after prerequisites are verified; no implementation without owner direction.
