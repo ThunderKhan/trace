@@ -11,6 +11,9 @@ dependencies = [
     "duckdb==2.0.1", "fastapi==0.141.1", "pydantic==2.13.4", "uvicorn==0.52.1",
 ]
 
+[project.scripts]
+trace = "trace_clinical.cli:main"
+
 [project.optional-dependencies]
 test = ["pytest==9.2.0", "httpx==0.28.1"]
 
@@ -18,7 +21,7 @@ test = ["pytest==9.2.0", "httpx==0.28.1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-trace_clinical = ["schema.sql", "medication_vocabulary.json"]
+trace_clinical = ["schema.sql", "medication_vocabulary.json", "static/*.html", "static/*.css", "static/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

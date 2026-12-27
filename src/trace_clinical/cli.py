@@ -1,0 +1,75 @@
+"""Local native commands; private diagnostics never enter the console."""
+import argparse
+from importlib.resources import files
+from pathlib import Path
+import sys
+
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+import uvicorn
+
+from .api import create_app
+from .compose import ingest, private_key
+from .intake import IntakeError
+from .snapshot import SnapshotError, state_lock
+from .state import StateError, prepare_state_directory
+
+
+def research_app(state: Path):
+    app = create_app(state)
+    static = Path(str(files("trace_clinical").joinpath("static")))
+
+    @app.get("/")
+    async def index():
+        return FileResponse(static / "index.html")
+
+    app.mount("/static", StaticFiles(directory=static), name="static")
+    return app
+
+
+def serve(state_dir: Path, port: int) -> None:
+    state = prepare_state_directory(state_dir, create=False)
+    with state_lock(state):
+        private_key(state, required=True)
+        uvicorn.run(
+            research_app(state), host="127.0.0.1", port=port, workers=1,
+            access_log=False, log_level="critical", server_header=False,
+        )
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise StateError("invalid command or options; use --help")
+
+
+def _port(value: str) -> int:
+    port = int(value)
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError("invalid port")
+    return port
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _Parser(prog="trace", description="Local, private cohort research")
+    commands = parser.add_subparsers(dest="command", required=True)
+    build = commands.add_parser("ingest", help="Build and atomically approve a verified snapshot")
+    build.add_argument("--data-dir", type=Path, required=True)
+    build.add_argument("--state-dir", type=Path, required=True)
+    server = commands.add_parser("serve", help="Serve the approved snapshot on loopback")
+    server.add_argument("--state-dir", type=Path, required=True)
+    server.add_argument("--port", type=_port, default=8000)
+    try:
+        args = parser.parse_args(argv)
+        if args.command == "ingest":
+            ingest(args.data_dir, args.state_dir)
+            print("TRACE: snapshot published.")
+        else:
+            serve(args.state_dir, args.port)
+        return 0
+    except (StateError, IntakeError, SnapshotError) as exc:
+        print(f"TRACE: {exc}.", file=sys.stderr)
+    except KeyboardInterrupt:
+        print("TRACE: interrupted.", file=sys.stderr)
+    except Exception:
+        print("TRACE: command failed. No private diagnostics are displayed.", file=sys.stderr)
+    return 1
