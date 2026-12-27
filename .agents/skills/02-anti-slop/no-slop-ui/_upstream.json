@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/LeoStehlik/no-slop-ui",
+  "commit": "50a6a729f009597b3d1b992af475c455bec777ba",
+  "source_path": ".",
+  "source_skill_sha": "6905417e5c89dbeea1e1e49a14bd3695450069aa",
+  "category": "02-anti-slop",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "SKILL.md",
+    "LICENSE",
+    "references/banned-patterns.md",
+    "references/colour-palettes.md",
+    "references/stack-recipes.md",
+    "examples/review-checklist.md"
+  ]
+}

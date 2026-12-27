@@ -1,0 +1,271 @@
+{
+  "purpose": "TRACE hackathon documentation-only skill references",
+  "source": "Pinned upstream sources recorded per retained skill",
+  "scope": "Do not execute third-party scripts or publish external actions without explicit authorization.",
+  "skills": [
+    {
+      "category": "01-design",
+      "skill": "frontend-design",
+      "path": ".agents/skills/01-design/frontend-design/",
+      "source": "anthropics/skills",
+      "source_path": "skills/frontend-design",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "license": "Apache-2.0",
+      "license_path": ".agents/skills/01-design/frontend-design/LICENSE.txt",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "02-anti-slop",
+      "skill": "charles-unslop",
+      "path": ".agents/skills/02-anti-slop/charles-unslop/",
+      "source": "LemonFace0309/charles-skills",
+      "source_path": "skills/design/charles-unslop",
+      "commit": "57c7e3eaea74081cc0ec53e9dd13c1cbb4b7b908",
+      "license": "MIT",
+      "license_path": ".agents/skills/02-anti-slop/charles-unslop/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "07-backend",
+      "skill": "api-design-principles",
+      "path": ".agents/skills/07-backend/api-design-principles/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/backend-development/skills/api-design-principles",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/07-backend/api-design-principles/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "07-backend",
+      "skill": "python-code-style",
+      "path": ".agents/skills/07-backend/python-code-style/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/python-development/skills/python-code-style",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/07-backend/python-code-style/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "07-backend",
+      "skill": "python-type-safety",
+      "path": ".agents/skills/07-backend/python-type-safety/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/python-development/skills/python-type-safety",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/07-backend/python-type-safety/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "07-backend",
+      "skill": "python-error-handling",
+      "path": ".agents/skills/07-backend/python-error-handling/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/python-development/skills/python-error-handling",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/07-backend/python-error-handling/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "08-architecture",
+      "skill": "architecture-patterns",
+      "path": ".agents/skills/08-architecture/architecture-patterns/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/backend-development/skills/architecture-patterns",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/08-architecture/architecture-patterns/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "10-testing",
+      "skill": "python-testing-patterns",
+      "path": ".agents/skills/10-testing/python-testing-patterns/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/python-development/skills/python-testing-patterns",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/10-testing/python-testing-patterns/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "16-accessibility",
+      "skill": "accessibility-compliance",
+      "path": ".agents/skills/16-accessibility/accessibility-compliance/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/ui-design/skills/accessibility-compliance",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/16-accessibility/accessibility-compliance/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "19-observability",
+      "skill": "python-observability",
+      "path": ".agents/skills/19-observability/python-observability/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/python-development/skills/python-observability",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "license_path": ".agents/skills/19-observability/python-observability/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "09-engineering",
+      "skill": "to-spec",
+      "path": ".agents/skills/09-engineering/to-spec/",
+      "source": "mattpocock/skills",
+      "source_path": "skills/engineering/to-spec",
+      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
+      "license": "MIT",
+      "license_path": ".agents/skills/09-engineering/to-spec/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "09-engineering",
+      "skill": "to-tickets",
+      "path": ".agents/skills/09-engineering/to-tickets/",
+      "source": "mattpocock/skills",
+      "source_path": "skills/engineering/to-tickets",
+      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
+      "license": "MIT",
+      "license_path": ".agents/skills/09-engineering/to-tickets/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "10-testing",
+      "skill": "tdd",
+      "path": ".agents/skills/10-testing/tdd/",
+      "source": "mattpocock/skills",
+      "source_path": "skills/engineering/tdd",
+      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
+      "license": "MIT",
+      "license_path": ".agents/skills/10-testing/tdd/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "12-code-review",
+      "skill": "code-review",
+      "path": ".agents/skills/12-code-review/code-review/",
+      "source": "mattpocock/skills",
+      "source_path": "skills/engineering/code-review",
+      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
+      "license": "MIT",
+      "license_path": ".agents/skills/12-code-review/code-review/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "09-engineering",
+      "skill": "verification-before-completion",
+      "path": ".agents/skills/09-engineering/verification-before-completion/",
+      "source": "obra/superpowers",
+      "source_path": "skills/verification-before-completion",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "license_path": ".agents/skills/09-engineering/verification-before-completion/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "11-debugging",
+      "skill": "systematic-debugging",
+      "path": ".agents/skills/11-debugging/systematic-debugging/",
+      "source": "obra/superpowers",
+      "source_path": "skills/systematic-debugging",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "license_path": ".agents/skills/11-debugging/systematic-debugging/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "13-security",
+      "skill": "security-best-practices",
+      "path": ".agents/skills/13-security/security-best-practices/",
+      "source": "openai/skills",
+      "source_path": "skills/.curated/security-best-practices",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "Apache-2.0",
+      "license_path": ".agents/skills/13-security/security-best-practices/LICENSE.txt",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "13-security",
+      "skill": "security-threat-model",
+      "path": ".agents/skills/13-security/security-threat-model/",
+      "source": "openai/skills",
+      "source_path": "skills/.curated/security-threat-model",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "Apache-2.0",
+      "license_path": ".agents/skills/13-security/security-threat-model/LICENSE.txt",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "10-testing",
+      "skill": "property-based-testing",
+      "path": ".agents/skills/10-testing/property-based-testing/",
+      "source": "trailofbits/skills",
+      "source_path": "plugins/property-based-testing/skills/property-based-testing",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "license_path": ".agents/skills/10-testing/property-based-testing/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "12-code-review",
+      "skill": "differential-review",
+      "path": ".agents/skills/12-code-review/differential-review/",
+      "source": "trailofbits/skills",
+      "source_path": "plugins/differential-review/skills/differential-review",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "license_path": ".agents/skills/12-code-review/differential-review/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "13-security",
+      "skill": "audit-context-building",
+      "path": ".agents/skills/13-security/audit-context-building/",
+      "source": "trailofbits/skills",
+      "source_path": "plugins/audit-context-building/skills/audit-context-building",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "license_path": ".agents/skills/13-security/audit-context-building/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "13-security",
+      "skill": "sharp-edges",
+      "path": ".agents/skills/13-security/sharp-edges/",
+      "source": "trailofbits/skills",
+      "source_path": "plugins/sharp-edges/skills/sharp-edges",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "license_path": ".agents/skills/13-security/sharp-edges/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "06-frontend",
+      "skill": "responsive-design",
+      "path": ".agents/skills/06-frontend/responsive-design/",
+      "source": "wshobson/agents",
+      "source_path": "plugins/ui-design/skills/responsive-design",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "license_path": ".agents/skills/06-frontend/responsive-design/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    },
+    {
+      "category": "02-anti-slop",
+      "skill": "no-slop-ui",
+      "path": ".agents/skills/02-anti-slop/no-slop-ui/",
+      "source": "LeoStehlik/no-slop-ui",
+      "source_path": ".",
+      "commit": "50a6a729f009597b3d1b992af475c455bec777ba",
+      "license": "MIT",
+      "license_path": ".agents/skills/02-anti-slop/no-slop-ui/LICENSE",
+      "distribution": "Static textual guidance only; upstream metadata retained, non-text examples, executable files, runner configuration and eval fixtures excluded."
+    }
+  ]
+}
