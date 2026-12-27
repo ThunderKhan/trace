@@ -1,1 +1,22 @@
 # TRACE — Transparent Research Analytics and Cohort Evaluation
+
+## Documentation index
+
+| Document | Purpose |
+|---|---|
+| [01_INDEX.md](01_INDEX.md) | Navigation and specification order |
+| [02_PRD.md](02_PRD.md) | Product requirements, users, judging priorities, acceptance |
+| [03_MVP.md](03_MVP.md) | Scope, dependency-ordered stages, release gates |
+| [04_TRD.md](04_TRD.md) | Technical architecture, data, clinical rules, API |
+| [05_UI_UX.md](05_UI_UX.md) | Research workbench, visual design, interactions and states |
+| [06_VERIFICATION.md](06_VERIFICATION.md) | Test fixtures, independent verification, privacy and evidence |
+| [07_SUBMISSION.md](07_SUBMISSION.md) | Hackathon deliverables, deadline and final checklist |
+| [08_AI_LOG.md](08_AI_LOG.md) | AI usage, engineering decisions and attribution |
+
+## Root guidance
+
+- [AGENTS.md](../AGENTS.md) — entry point for coding agents and contributors.
+- [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
+- [.agents/skills](../.agents/skills) — imported portable agent skills once present; use the relevant skill only.
+
+These are implementation specifications, not claims of completed code. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
