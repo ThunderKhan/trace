@@ -5,9 +5,11 @@ import duckdb
 
 from .contracts import PRESET, PRESET_ID, Quality, QuerySpec, Withheld
 from .release import release_query
+from .snapshot_verify import AcceptedSnapshotOracle
 
 
-def snapshot_quality(db: duckdb.DuckDBPyConnection, metadata: Mapping[str, str]) -> Quality:
+def snapshot_quality(db: duckdb.DuckDBPyConnection, metadata: Mapping[str, str], *,
+                     oracle: AcceptedSnapshotOracle | None = None) -> Quality:
     verification = metadata.get("verification")
     if (
         verification not in ("passed", "failed", "withheld")
@@ -15,6 +17,6 @@ def snapshot_quality(db: duckdb.DuckDBPyConnection, metadata: Mapping[str, str])
         or metadata.get("verification_snapshot") != metadata.get("snapshot_id")
     ):
         return Quality(verification="not_run")
-    if isinstance(release_query(db, QuerySpec.model_validate(PRESET)), Withheld):
+    if isinstance(release_query(db, QuerySpec.model_validate(PRESET), oracle=oracle), Withheld):
         return Quality(verification="withheld")
     return Quality(verification=verification)

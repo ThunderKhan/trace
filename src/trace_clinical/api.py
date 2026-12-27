@@ -15,6 +15,7 @@ from starlette.responses import JSONResponse
 from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
 from .quality import snapshot_quality
 from .release import release_query
+from .snapshot_verify import AcceptedSnapshotOracle
 
 _MAX_QUERY_BYTES = 4096
 
@@ -23,6 +24,7 @@ _MAX_QUERY_BYTES = 4096
 class _Snapshot:
     db: duckdb.DuckDBPyConnection
     quality: Quality
+    oracle: AcceptedSnapshotOracle
 
 
 def _open_snapshot(state_dir: Path) -> _Snapshot:
@@ -53,7 +55,8 @@ def _open_snapshot(state_dir: Path) -> _Snapshot:
             "SELECT kind, target, unit, blocked FROM capabilities LIMIT 0",
         ):
             db.execute(statement).fetchall()
-        return _Snapshot(db, snapshot_quality(db, metadata))
+        oracle = AcceptedSnapshotOracle.from_db(db)
+        return _Snapshot(db, snapshot_quality(db, metadata, oracle=oracle), oracle)
     except Exception:
         db.close()
         raise
@@ -132,7 +135,7 @@ def create_app(state_dir: Path) -> FastAPI:
                 if snapshot is None:
                     return _unavailable()
                 try:
-                    return _response(release_query(snapshot.db, spec))
+                    return _response(release_query(snapshot.db, spec, oracle=snapshot.oracle))
                 except Exception:
                     return _unavailable()
 

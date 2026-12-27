@@ -119,3 +119,37 @@ def test_demo_temp_inside_git_falls_back_without_touching_existing_files(tmp_pat
     assert {file.name for file in git_temp.iterdir()} == {".git", sentinel.name}
     assert sentinel.read_text(encoding="utf-8") == "PRIVATE_CANARY"
     assert "TRACE-DEMO-PRIVATE-CANARY" not in out + err
+
+
+def test_generated_fixture_custom_release_requires_exact_membership_agreement(tmp_path, monkeypatch):
+    from trace_clinical.contracts import QuerySpec
+    from trace_clinical.query import qualifying_membership
+    from trace_clinical.release import release_query
+    from trace_clinical.snapshot_verify import AcceptedSnapshotOracle
+
+    spec = QuerySpec.model_validate({"diagnosisCode": "44054006"})
+    with demo._candidate(tmp_path / "custom") as (fixture, _data_dir, _key, db):
+        # Every hand-labeled generated patient has this diagnosis. This is a
+        # different supported query, not a second raw-source verification claim.
+        expected = frozenset(row[0] for row in db.execute("SELECT patient_key FROM patients").fetchall())
+        assert len(expected) == fixture.totals["patients"]
+        assert qualifying_membership(db, spec) == expected
+        released = {"status": "released", "count": len(expected)}
+        assert release_query(db, spec).model_dump() == released
+
+        original_membership = AcceptedSnapshotOracle.membership
+
+        def wrong_member(oracle, query):
+            members = original_membership(oracle, query)
+            assert members
+            replacement = "0" * 64
+            assert replacement not in members
+            mutated = (members - {min(members)}) | {replacement}
+            assert len(mutated) == len(members)
+            return mutated
+
+        with monkeypatch.context() as patched:
+            patched.setattr(AcceptedSnapshotOracle, "membership", wrong_member)
+            assert release_query(db, spec).model_dump() == {"status": "withheld"}
+
+        assert release_query(db, spec).model_dump() == released
