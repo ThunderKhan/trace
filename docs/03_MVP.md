@@ -1,6 +1,6 @@
 # Minimum Viable Product
 
-The MVP earns the mandatory rubric first. Every gate below is a deliverable with a repeatable check, not a promise of current implementation.
+The MVP earns the mandatory rubric first. Every gate below is a deliverable with a repeatable check, not a promise of current implementation. [Approved implementation plan](11_IMPLEMENTATION_PLAN.md) specifies independent parallel slices after T000; this is a milestone checklist, not a sequential dependency chain.
 
 | Sequence | Work | Exit criteria |
 |---|---|---|
@@ -8,7 +8,7 @@ The MVP earns the mandatory rubric first. Every gate below is a deliverable with
 | 2 | Atomic ingestion & normalization | Row dispositions balance; duplicates, orphan refs, invalid dates, nulls and unit/medication mappings auditable; stable pseudonyms; no raw identities released |
 | 3 | Aggregate query engine | Diagnosis, medication, numeric lab and bounded combinations; official cohort uses same query path; strict age/date/value logic; 0–9 withheld |
 | 4 | Verify and regression | SQL and independent Python membership agree internally; hand-labeled fixture validates actual ingest/API; deliberate wrong rule fails; at least three bad inputs tested |
-| 5 | Minimal API and research UI | Research form + quality/Verify view; clear states; no patient-level access or suppressed counts; actual end-to-end check |
+| 5 | Minimal API and functional web interface | Research form + quality/Verify view (final visuals under owner supervision later); clear states; no patient-level access or suppressed counts; actual end-to-end check |
 | 6 | Release pack | Clean install, one-command execution, public repo sanitized, demo and one-page proposal with real AI log, resume ready |
 
 ## Priorities
