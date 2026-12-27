@@ -1,24 +1,25 @@
 # TRACE — Development State
 
-**Current phase: research and architecture alignment.** This ledger is the first handoff read for every agent. It records observed state, not a claim of implementation.
+**Current phase: approved architecture and backlog.** No application implementation started. Read this first.
 
-## Repository state
-- Documentation and engineering guidance are on `docs/documentation`. Main is not merged into.
-- [Documentation index](docs/01_INDEX.md), [engineering contract](ENGINEERING.md), [agent instructions](AGENTS.md), curated [.agents skill catalog](.agents/skills-catalog.md) are prepared.
-- Ticket framework: [guide](docs/tickets/00_TICKET_SYSTEM.md) and [template](docs/tickets/01_TEMPLATE.md).
-- No implementation tickets, app code, CI/Lighthouse action, or clinical result yet. The proposed stack in the TRD is subject to research and architecture alignment.
+- Documentation, ENGINEERING.md, AGENTS.md and 213 licensed skills are on `docs/documentation`; main is not merged into.
+- [Index](docs/01_INDEX.md), [approved architecture](docs/10_ARCHITECTURE_DECISION.md), [plan](docs/11_IMPLEMENTATION_PLAN.md), [ticket system](docs/tickets/00_TICKET_SYSTEM.md).
+- Six reviewers completed research and debate; architecture approved 6–0, accepted-record scope approved 5–1 with dissent preserved. Owner approved this scope. No external vocabulary mapping imported; organizer clarification pending. Preliminary 66 is research evidence only. Final dashboard visual design is **deferred for owner-provided reference and supervision**; functional web shell is planned.
+- Must not begin implementation or merge until owner directs. No code, dataset, CI/Lighthouse result or final answer exists yet.
 
-## Ticket ledger
-
-| ID | Capability | Status | Owner | Branch / worktree | Independent verification | Integration |
+| ID | Capability | Status | Owner | Worktree | Verification | Integration |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | Backlog not yet created | DRAFT | — | — | — | — |
+| T000 | Contract foundation | READY (await execution instruction) | Unassigned | — | Not run | — |
+| T001 | Intake / snapshot | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T002 | Identity / diagnoses | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T003 | Medication normalization | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T004 | Observations / units | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T005 | Research / release API | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T006 | Independent Verify | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T007 | Functional frontend shell, visuals deferred | BLOCKED: T000 | Unassigned | — | Not run | — |
+| T008 | Integration / full dataset proof | BLOCKED: T001–T007 | Unassigned | — | Not run | — |
+| T009 | Packaging / submission evidence | BLOCKED: T008 | Unassigned | — | Not run | — |
 
-Do not infer tickets from this placeholder or start development. After research, record accepted architecture/contracts, approve a lean set of vertical slices with independent ownership, and populate the ledger. Mark only genuinely unavoidable blockers. Each implementation worker operates in its own checkout; designated integration owner reconciles this file from ticket evidence.
+After T000’s approved, independently tested contract, T001–T007 can start simultaneously in isolated worktrees without dependencies on another implementation ticket. No shared file edits except designated owner. Actual integration/release naturally have prerequisites. Final visual refinements occur only with user direction, without holding backend work.
 
-## Next step
-Research comparable implementations and the actual supplied data, settle the architecture and shared contracts, then propose and approve the ticket breakdown. Keep critical path small and maximize genuinely independent parallel work. The submission deadline is Dec 28, 7 PM IST; suggested freeze is 3 PM IST.
-
-## Handoff record
-- Ticket framework created from the user's video and independence requirements; no exact tickets authored.
-- Work remaining: research, architecture, agreed interfaces, ticket definitions, implementation and independent verification.
+Next: review/merge docs if authorized; implement T000 on separate branch, verify minimal contract, then parallel slices. Preserve owner approval gates and real verification. Deadline Dec 28, 7 PM IST, suggested freeze 3 PM IST.
