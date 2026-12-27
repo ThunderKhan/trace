@@ -12,9 +12,10 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse
 
-from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
+from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, Released, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
 from .quality import snapshot_quality
 from .release import release_query
+from .receipt import ReceiptContext, VerifiedReleased, build_receipt
 from .snapshot_verify import AcceptedSnapshotOracle
 
 _MAX_QUERY_BYTES = 4096
@@ -25,6 +26,7 @@ class _Snapshot:
     db: duckdb.DuckDBPyConnection
     quality: Quality
     oracle: AcceptedSnapshotOracle
+    receipt_context: ReceiptContext | None
 
 
 def _open_snapshot(state_dir: Path) -> _Snapshot:
@@ -56,14 +58,18 @@ def _open_snapshot(state_dir: Path) -> _Snapshot:
         ):
             db.execute(statement).fetchall()
         oracle = AcceptedSnapshotOracle.from_db(db)
-        return _Snapshot(db, snapshot_quality(db, metadata, oracle=oracle), oracle)
+        try:
+            receipt_context = ReceiptContext.from_metadata(metadata)
+        except ValueError:
+            receipt_context = None
+        return _Snapshot(db, snapshot_quality(db, metadata, oracle=oracle), oracle, receipt_context)
     except Exception:
         db.close()
         raise
 
 
 def _response(model: WireModel, code: int = 200) -> JSONResponse:
-    return JSONResponse(model.model_dump(), status_code=code)
+    return JSONResponse(model.model_dump(mode="json", exclude_none=True), status_code=code)
 
 
 def _invalid() -> JSONResponse:
@@ -123,8 +129,7 @@ def create_app(state_dir: Path) -> FastAPI:
     async def quality():
         return _response(snapshot.quality) if snapshot is not None else _unavailable()
 
-    @app.post("/query")
-    async def query(request: Request):
+    async def evaluate(request: Request, *, with_receipt: bool):
         try:
             spec = await _read_query(request)
         except (ValidationError, ValueError, ClientDisconnect):
@@ -134,11 +139,27 @@ def create_app(state_dir: Path) -> FastAPI:
             with lock:
                 if snapshot is None:
                     return _unavailable()
+                context = snapshot.receipt_context if with_receipt else None
+                if with_receipt and context is None:
+                    return _unavailable()
                 try:
-                    return _response(release_query(snapshot.db, spec, oracle=snapshot.oracle))
+                    result = release_query(snapshot.db, spec, oracle=snapshot.oracle)
+                    if context is not None and isinstance(result, Released):
+                        result = VerifiedReleased(
+                            count=result.count, receipt=build_receipt(spec, result.count, context),
+                        )
+                    return _response(result)
                 except Exception:
                     return _unavailable()
 
         return await run_in_threadpool(execute_query)
+
+    @app.post("/query")
+    async def query(request: Request):
+        return await evaluate(request, with_receipt=False)
+
+    @app.post("/query/verified")
+    async def verified_query(request: Request):
+        return await evaluate(request, with_receipt=True)
 
     return app
