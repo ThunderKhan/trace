@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "source_path": "skills/interrupt-ui",
+  "source_skill_sha": "73f66c569ad8f1ff52940cbba3cdfac103f4d318",
+  "category": "04-motion",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/interrupt-ui/SKILL.md",
+    "LICENSE"
+  ]
+}

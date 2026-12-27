@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "source_path": "skills/ui-research",
+  "source_skill_sha": "ee9cc4a64f24a5483612857d3a10127826e0987f",
+  "category": "05-ui-ux",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/ui-research/SKILL.md",
+    "LICENSE"
+  ]
+}

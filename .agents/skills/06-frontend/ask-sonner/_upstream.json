@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "source_path": "skills/ask-sonner",
+  "source_skill_sha": "53d70df1b8c7071f83996e95d980781372b474ae",
+  "category": "06-frontend",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/ask-sonner/SKILL.md",
+    "LICENSE",
+    "skills/ask-sonner/API.md"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "source_path": "skills/learn-taste",
+  "source_skill_sha": "cb56740877a0242aa7c8e5d42f6ff8160d3a47cd",
+  "category": "22-agent-workflows",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md.",
+    "Removed private transcript-store directive."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/learn-taste/SKILL.md",
+    "LICENSE"
+  ]
+}

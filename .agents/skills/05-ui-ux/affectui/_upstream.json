@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/flohoeller/affectui",
+  "commit": "64f1fbe481f0584f4844852c01b8ec84bfe54caa",
+  "source_path": "skills/affectui",
+  "source_skill_sha": "4163173c0687eba470c661a30c01e06813576969",
+  "category": "05-ui-ux",
+  "license": "MIT",
+  "license_source_path": "LICENSE",
+  "distribution": "partial-static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md.",
+    "Removed actionable Pro credential and skill installation instructions."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/affectui/SKILL.md",
+    "LICENSE",
+    "skills/affectui/checklist.md",
+    "skills/affectui/example-agent-run.md",
+    "skills/affectui/example-ai-chat.md",
+    "skills/affectui/example-approvals.md",
+    "skills/affectui/theming.md",
+    "skills/affectui/references/catalog.md"
+  ]
+}

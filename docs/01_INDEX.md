@@ -1,0 +1,32 @@
+# TRACE — Transparent Research Analytics and Cohort Evaluation
+
+## Documentation index
+
+| Document | Purpose |
+|---|---|
+| [01_INDEX.md](01_INDEX.md) | Navigation and specification order |
+| [02_PRD.md](02_PRD.md) | Product requirements, users, judging priorities, acceptance |
+| [03_MVP.md](03_MVP.md) | Scope, dependency-ordered stages, release gates |
+| [04_TRD.md](04_TRD.md) | Technical architecture, data, clinical rules, API |
+| [05_UI_UX.md](05_UI_UX.md) | Research workbench, visual design, interactions and states |
+| [06_VERIFICATION.md](06_VERIFICATION.md) | Test fixtures, independent verification, privacy and evidence |
+| [07_SUBMISSION.md](07_SUBMISSION.md) | Hackathon deliverables, deadline and final checklist |
+| [08_AI_LOG.md](08_AI_LOG.md) | AI usage, engineering decisions and attribution |
+| [09_CI.md](09_CI.md) | Build checks, Lighthouse action and release gates |
+| [10_ARCHITECTURE_DECISION.md](10_ARCHITECTURE_DECISION.md) | Approved research review, votes, dissent and contract decisions |
+| [11_IMPLEMENTATION_PLAN.md](11_IMPLEMENTATION_PLAN.md) | Ten numbered tickets, parallel ownership and integration path |
+
+## Ticket framework
+
+- [00_TICKET_SYSTEM.md](tickets/00_TICKET_SYSTEM.md) — vertical slicing, independence, workflow and ownership.
+- [01_TEMPLATE.md](tickets/01_TEMPLATE.md) — structured ticket template.
+- [Implementation backlog](11_IMPLEMENTATION_PLAN.md#ticket-ledger) — approved T000–T009, one file per ticket.
+
+## Root guidance
+
+- [STATE.md](../STATE.md) — current phase, ticket ledger and agent handoffs. Read first.
+- [AGENTS.md](../AGENTS.md) — entry point for coding agents and contributors.
+- [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
+- [.agents/skills](../.agents/skills) — imported portable agent skills; use the relevant skill only.
+
+Architecture and scoped counts were approved after review; these are implementation specifications, not claims of completed code. Final dashboard appearance requires the owner's later design direction. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.

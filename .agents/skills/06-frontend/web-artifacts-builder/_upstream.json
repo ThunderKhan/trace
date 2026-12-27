@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/anthropics/skills",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "source_path": "skills/web-artifacts-builder",
+  "source_skill_sha": "8b39b19f259b4216ecb07574741dd8eaa9863a07",
+  "category": "06-frontend",
+  "license": "Apache-2.0",
+  "license_source_path": "skills/web-artifacts-builder/LICENSE.txt",
+  "distribution": "partial-static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/web-artifacts-builder/SKILL.md",
+    "skills/web-artifacts-builder/LICENSE.txt"
+  ]
+}

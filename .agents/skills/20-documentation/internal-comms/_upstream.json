@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/anthropics/skills",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "source_path": "skills/internal-comms",
+  "source_skill_sha": "56ea935b74f371bfeb4c7d3c19d5139df866e73b",
+  "category": "20-documentation",
+  "license": "Apache-2.0",
+  "license_source_path": "skills/internal-comms/LICENSE.txt",
+  "distribution": "static-reference",
+  "local_adaptations": [
+    "Manual invocation flag and repository-local safety notice added to SKILL.md."
+  ],
+  "excluded": "Executable scripts, hooks, plugins, package installs, external components, binaries and global settings were not imported or executed. See local note; any required omitted helpers make the guide partial where marked.",
+  "source_files": [
+    "skills/internal-comms/SKILL.md",
+    "skills/internal-comms/LICENSE.txt",
+    "skills/internal-comms/examples/3p-updates.md",
+    "skills/internal-comms/examples/company-newsletter.md",
+    "skills/internal-comms/examples/faq-answers.md",
+    "skills/internal-comms/examples/general-comms.md"
+  ]
+}
