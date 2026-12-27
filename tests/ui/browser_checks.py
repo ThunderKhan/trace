@@ -3,6 +3,8 @@
 Run: python tests/ui/browser_checks.py (Playwright and Chromium required).
 Set TRACE_CHROMIUM_PATH to use an installed compatible headless Chromium.
 """
+from copy import deepcopy
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -19,6 +21,23 @@ PRESET = {"diagnosisCode": "44054006", "ingredient": "metformin", "minAgeAtFirst
           "lab": {"code": "4548-4", "unit": "%", "operator": ">", "threshold": "5.7", "timing": "after"}}
 
 
+def verified_response(payload, count):
+    canonical = deepcopy(payload)
+    if "lab" in canonical:
+        number = Decimal(canonical["lab"]["threshold"])
+        threshold = format(number, "f")
+        if "." in threshold:
+            threshold = threshold.rstrip("0").rstrip(".")
+        canonical["lab"]["threshold"] = threshold if number else "0"
+        canonical["lab"].setdefault("timing", "any")
+    return {"status": "released", "count": count, "receipt": {
+        "receiptVersion": "1", "snapshotRef": "0123456789ab4cde8f0123456789abcd",
+        "rulesVersion": "trace-v1", "query": canonical, "count": count,
+        "scope": SCOPE, "verification": {"status": "passed",
+            "method": "accepted-snapshot-query-equivalence-v1"},
+    }}
+
+
 class Fixture:
     def __init__(self):
         self.ready = True
@@ -26,6 +45,8 @@ class Fixture:
         self.query_status = 200
         self.query_response = {"status": "released", "count": 12}
         self.requests = []
+        self.last_receipt = None
+        self.raw_response = False
         self.delay_first = False
         self.health_requests = 0
         self.delay_health = False
@@ -77,7 +98,7 @@ class Fixture:
                     self.wfile.write(raw)
 
             def do_POST(self):
-                if self.path != "/query":
+                if self.path != "/query/verified":
                     self.send_error(404)
                     return
                 payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -85,9 +106,15 @@ class Fixture:
                 if state.delay_first and len(state.requests) == 1:
                     state.first_started.set()
                     state.release_first.wait(timeout=5)
-                    self.respond(200, {"status": "released", "count": 99})
+                    self.respond(200, verified_response(payload, 99))
                     return
-                self.respond(state.query_status, state.query_response)
+                outgoing = state.query_response
+                if (state.query_status == 200 and outgoing.get("status") == "released"
+                        and isinstance(outgoing.get("count"), int) and outgoing["count"] >= 10
+                        and "receipt" not in outgoing and not state.raw_response):
+                    outgoing = verified_response(payload, outgoing["count"])
+                state.last_receipt = outgoing.get("receipt")
+                self.respond(state.query_status, outgoing)
 
         return Handler
 
@@ -220,6 +247,10 @@ class BrowserChecks(unittest.TestCase):
         self.fixture.release_first.set()
         self.page.wait_for_timeout(350)
         expect(self.result()).not_to_contain_text("99")
+        expect(self.receipt_button()).to_be_enabled()
+        receipt = self.download_receipt()
+        self.assertEqual(receipt["count"], 12)
+        self.assertEqual(receipt["query"]["lab"]["threshold"], "6.2")
         self.assertEqual(len(self.fixture.requests), 2)
 
     def test_missing_dataset_refresh_and_api_errors(self):
@@ -238,6 +269,82 @@ class BrowserChecks(unittest.TestCase):
             self.run_query()
             expect(self.result()).to_contain_text("invalid" if status == 422 else "unavailable")
             self.assertNotIn("PRIVATE_CANARY", self.page.locator("body").inner_text())
+
+    def receipt_button(self):
+        return self.page.get_by_role("button", name="Download research receipt")
+
+    def download_receipt(self):
+        self.receipt_button().focus()
+        with self.page.expect_download() as pending:
+            self.page.keyboard.press("Enter")
+        download = pending.value
+        self.assertEqual(download.suggested_filename, "trace-research-receipt.json")
+        return json.loads(Path(download.path()).read_text("utf-8"))
+
+    def test_receipt_download_is_exact_captured_response_and_edit_invalidates(self):
+        self.ready()
+        expect(self.receipt_button()).to_be_disabled()
+        self.page.get_by_label("Lab threshold").fill("+5.7000e0")
+        self.run_query()
+        expect(self.receipt_button()).to_be_enabled()
+        expect(self.page.locator("#query-verification")).to_contain_text("Verified")
+        expected = deepcopy(self.fixture.last_receipt)
+        self.assertEqual(expected["query"]["lab"]["threshold"], "5.7")
+        self.assertEqual(self.download_receipt(), expected)
+        expect(self.receipt_button()).to_be_focused()
+        self.fixture.query_status = 503
+        self.run_query()
+        expect(self.result()).to_contain_text("unavailable")
+        expect(self.receipt_button()).to_be_disabled()
+        expect(self.page.locator("#query-verification")).not_to_contain_text("Verified")
+        self.fixture.query_status = 200
+        self.run_query()
+        expect(self.receipt_button()).to_be_enabled()
+        self.page.get_by_label("Lab threshold").fill("7")
+        expect(self.receipt_button()).to_be_disabled()
+        expect(self.page.locator("#query-verification")).not_to_contain_text("Verified")
+        self.page.get_by_role("button", name="Reset to official preset").click()
+        expect(self.receipt_button()).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
+
+    def test_malformed_or_mismatched_receipt_is_fail_closed(self):
+        self.ready()
+        valid = verified_response(PRESET, 12)
+        examples = []
+        for key, value in (("count", 13), ("scope", "wrong"), ("snapshotRef", "not-a-uuid"),
+                           ("verification", {"status":"passed","method":"wrong"}),
+                           ("query", {"diagnosisCode":"99999"})):
+            invalid = deepcopy(valid)
+            invalid["receipt"][key] = value
+            examples.append(invalid)
+        invalid = deepcopy(valid)
+        invalid["receipt"]["privatePatient"] = "PRIVATE_CANARY"
+        examples.append(invalid)
+        examples.append({"status": "released", "count": 12})
+        self.fixture.raw_response = True
+        for response in examples:
+            self.fixture.query_response = response
+            self.run_query()
+            expect(self.result()).to_contain_text("unavailable")
+            expect(self.receipt_button()).to_be_disabled()
+            expect(self.page.locator("#query-verification")).not_to_contain_text("Verified")
+            self.assertNotIn("PRIVATE_CANARY", self.page.locator("body").inner_text())
+
+    def test_offline_and_withheld_clear_receipt(self):
+        self.ready()
+        self.run_query()
+        expect(self.receipt_button()).to_be_enabled()
+        self.page.context.set_offline(True)
+        expect(self.receipt_button()).to_be_disabled()
+        expect(self.result()).not_to_contain_text("12")
+        expect(self.page.get_by_role("button",name="Run query")).to_be_disabled()
+        self.page.context.set_offline(False)
+        self.page.get_by_role("button",name="Refresh dataset status").click()
+        expect(self.page.get_by_role("button",name="Run query")).to_be_enabled()
+        self.fixture.query_response={"status":"withheld"}
+        self.run_query()
+        expect(self.result()).to_contain_text("Withheld")
+        expect(self.receipt_button()).to_be_disabled()
 
     def test_refresh_keyboard_preserves_focus_and_ignores_repeat_activation(self):
         self.ready()
