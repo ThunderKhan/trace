@@ -2,7 +2,7 @@
 
 **TRACE — Transparent Research Analytics and Cohort Evaluation**
 
-This is the engineering contract for every human or coding agent contributing to TRACE. Read it before changing code. The goal is trustworthy, reproducible clinical research counts with no disclosure of individual patient records. The organizer's Problem 3 brief is authoritative; requirements outrank preferences in this guide. Work within the hackathon window, use only the supplied synthetic dataset and derived test data, and disclose AI assistance and upstream reuse.
+This is the engineering contract for every human or coding agent contributing to TRACE. Read it before changing code. The goal is trustworthy, reproducible clinical research counts with no disclosure of individual patient records. The organizer's Problem 3 brief is authoritative; requirements outrank preferences in this guide. The owner-approved [architecture decision](docs/10_ARCHITECTURE_DECISION.md) resolves earlier proposals; [implementation plan](docs/11_IMPLEMENTATION_PLAN.md) defines ownership. Work within the hackathon window, use only the supplied synthetic dataset and derived test data, and disclose AI assistance and upstream reuse.
 
 Adapted from Lauren Tan (@poteto)'s [pstack engineering principles and playbooks](https://github.com/cursor/plugins/tree/main/pstack), distributed under MIT. The original copyright and license are reproduced below. These rules are harness-agnostic: they work with ChatGPT/Codex, Grok Bot, or a human engineer. No Cursor-specific commands, paid model prescriptions, autonomous external actions, or platform-dependent workflow machinery are required.
 
@@ -54,7 +54,7 @@ Adapted from Lauren Tan (@poteto)'s [pstack engineering principles and playbooks
 - Explicitly parse schema, date formats, numeric values, codes and units; do not trust CSV type inference blindly. Use the calendar dates as written.
 - Every input row must be accounted for exactly once: accepted + rejected + removed duplicates = input rows. Record transformation counts separately so they do not double-count disposition.
 - Remove only genuinely identical repeated records under a documented rule. Same patient, test and date alone do not prove duplication. All accepted clinical events must reference an accepted patient.
-- Normalization must be explicit and explainable. Use defensible generic medication mappings including supported combination ingredients; handle unknown or ambiguous data without inventing equivalence. Convert units only when clinically justified; do not treat body-surface-area-adjusted and unadjusted values as interchangeable. Missing units for categorical values are not automatically invalid.
+- Normalization must be explicit and explainable. Use source-derived generic medication mappings including supported combination ingredients; no external runtime terminology dataset without organizer permission; handle unknown or ambiguous data without inventing equivalence. Convert units only when clinically justified; do not treat body-surface-area-adjusted and unadjusted values as interchangeable. Missing units for categorical values are not automatically invalid.
 - Audit every rejected or removed row using safe source ordinals, reason codes and action. Retain parser raw lines only transiently if required to process them; never expose raw patient details in logs, reports or API responses. Count each failed row once even when it has multiple errors.
 - Publish an atomic, complete database snapshot. A failed ingestion must not replace the last valid snapshot. A repeat run over identical input and the same pseudonymization key produces equivalent analytical results.
 
@@ -64,7 +64,7 @@ The required count is distinct patients with a diagnosis of type 2 diabetes (SNO
 
 - Determine first metformin exposure **before** applying the age condition. A later adult refill cannot erase a first exposure before 18.
 - Compute age by actual calendar birthdays, not the difference between year numbers or the count of January boundaries. Specify treatment of leap birthdays if encountered.
-- A same-day lab is excluded regardless of timestamp. An HbA1c of exactly 5.7 is excluded. Count each qualifying patient once irrespective of multiple diagnoses or measurements.
+- A same-day lab is excluded regardless of timestamp. An HbA1c of exactly 5.7 is excluded. Count each qualifying patient once irrespective of multiple diagnoses or measurements. The approved estimand is accepted, source-derived normalized records, with fixed scope caveat; credible target-linked ambiguous evidence withholds the target globally, not per selected subgroup. Do not claim complete raw clinical histories.
 - Input order, equivalent supported normalization, and exact duplicates must not change the result. Do not add an unsupported diagnosis-before-medication constraint.
 - Query definitions use validated fields, explicit comparison operators and supported temporal relationships. Incompatible combinations must fail clearly rather than silently changing meaning.
 - New compatible inputs and questions must work without editing source code or inserting patient IDs.
@@ -73,7 +73,7 @@ The required count is distinct patients with a diagnosis of type 2 diabetes (SNO
 
 - Replace identifiers with stable pseudonyms using an appropriate keyed cryptographic mapping, with collision checks and externally managed secrets. Do not carry names, addresses, government IDs or unnecessary identifying fields into the analytical output.
 - The public interface only releases authorized aggregate information. No raw patient rows, patient lookup, per-person membership lists, arbitrary SQL, identifiers, row-level debugging data or sensitive exception payloads.
-- Refuse counts below 10, including 0 and 9; exactly 10 is eligible. Apply the same policy to every public count, including intermediate cohort stages and any related quality breakdown that could expose individual information.
+- Refuse counts below 10, including 0 and 9; exactly 10 is eligible if target capability allows. Valid unsupported/incomplete and small counts share one count-free `withheld` response. Apply the same policy to every public count, including intermediate cohort stages and any related quality breakdown that could expose individual information.
 - Small-count suppression is not sufficient against differencing across multiple queries. Explain the residual risk and practical mitigations in the proposal; do not claim complete privacy or legal compliance from pseudonymization alone.
 - Do not send dataset contents or identifying rows to external tools, agents or services. Use only safe summaries and derived non-identifying fixtures. Use the supplied synthetic data under event rules.
 - If date shifting is pursued, apply one consistent offset per patient to every relevant date; explicitly test that age and temporal semantics preserve the required cohort. Defer if correctness cannot be demonstrated.
