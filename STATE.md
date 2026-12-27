@@ -11,12 +11,12 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | T000 | Contract foundation | DONE | Foundation | ticket/t000 | 23 passed; independent review approved | [PR #2](https://github.com/ThunderKhan/trace/pull/2) merged |
 | T001 | Intake / snapshot | IN PROGRESS | Intake | ticket/t001 | Pending | — |
-| T002 | Identity / diagnoses | IN PROGRESS | Identity | ticket/t002 | Pending | — |
+| T002 | Identity / diagnoses | DONE | Identity | ticket/t002 | 66 passed, independently rerun | [PR #3](https://github.com/ThunderKhan/trace/pull/3) merged |
 | T003 | Medication normalization | IN PROGRESS | Medications | ticket/t003 | Pending | — |
-| T004 | Observations / units | IN PROGRESS | Observations | ticket/t004 | Pending | — |
-| T005 | Research / release API | IN PROGRESS | API | ticket/t005 | Pending | — |
+| T004 | Observations / units | DONE | Observations | ticket/t004 | 63 passed, independently rerun | [PR #4](https://github.com/ThunderKhan/trace/pull/4) merged |
+| T005 | Research / release API | DONE | API | ticket/t005 | 48 passed; independent review approved | [PR #6](https://github.com/ThunderKhan/trace/pull/6) merged |
 | T006 | Independent Verify | IN PROGRESS | Verify | ticket/t006 | Pending | — |
-| T007 | Functional frontend shell, visuals deferred | READY | Next available worker | ticket/t007 | Not run | — |
+| T007 | Functional frontend shell, visuals deferred | IN PROGRESS | Frontend | ticket/t007 | Pending | — |
 | T008 | Integration / full dataset proof | BLOCKED: T001–T007 | Unassigned | — | Not run | — |
 | T009 | Packaging / submission evidence | BLOCKED: T008 | Unassigned | — | Not run | — |
 

@@ -6,11 +6,13 @@ Its only public-facing result is a verification status, never member IDs.
 import csv
 import hashlib
 import hmac
+import json
 import re
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation, localcontext
+from importlib.resources import files
 from pathlib import Path
 from typing import Literal
 
@@ -29,27 +31,22 @@ _DAY = re.compile(
     r"(?:Z|[+-]([0-9]{2}):([0-9]{2}))?)?"
 )
 _NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?")
-_TARGET = re.compile(r"\bmetformin\b")
-# Narrow target-specific proof. Each companion is independently reviewed as a
-# generic name explicitly present in the supplied descriptions, not inferred
-# from a product-code vocabulary or a brand name.
-_COMPANIONS = (
-    "acetaminophen", "aspirin", "lisinopril", "ibuprofen", "amlodipine",
-    "hydrochlorothiazide", "hydrocodone bitartrate", "hydrocodone",
-    "clavulanate", "amoxicillin",
-)
-_NAMES = ("metformin hydrochloride", "metformin", *_COMPANIONS)
-_COMPONENT = re.compile(
-    r"(" + "|".join(re.escape(name) for name in _NAMES) + r")"
-    r"(?: [0-9]+(?:\.[0-9]+)? (?:mg|mcg|g)(?:/(?:ml|hr))?)?"
-    r"(?: (?:extended release |delayed release |film coated |chewable )?(?:oral )?"
-    r"(?:tablet|capsule|solution|suspension))?"
-)
+# The only shared normalization input is the source-reviewed vocabulary
+# declaration: names and permitted forms, never parser behavior.
+_VOCABULARY = json.loads(files("trace_clinical").joinpath("medication_vocabulary.json").read_text(encoding="utf-8"))
+_ALIASES = _VOCABULARY["aliases"]
+_NAME_TEXT = "|".join(re.escape(name) for name in sorted(_ALIASES, key=len, reverse=True))
+_MENTIONS = re.compile(rf"(?<![^\W\d_])(?:{_NAME_TEXT})(?![^\W\d_])")
+_FORMS = "|".join(re.escape(form) for form in sorted(_VOCABULARY["forms"], key=len, reverse=True) if form)
+_PACKAGE = r"(?:abuse-deterrent )?(?:nda[0-9]+ )?(?:[0-9]+(?:\.[0-9]+)? *(?:ml|hr|actuat) )?"
+_DOSE = r"[0-9]+(?:\.[0-9]+)? *(?:mg|mcg|g|unt|units?|ml)(?: */ *(?:ml|hr|actuat))?"
+_COMPONENT = rf"(?:{_NAME_TEXT})(?: +{_DOSE})?"
+_EXPLICIT_LABEL = re.compile(rf"{_PACKAGE}{_COMPONENT}(?: */ *{_COMPONENT})*(?: +(?:{_FORMS}))?")
+_TRAILING_ANNOTATION = re.compile(r" *\[[a-z0-9 .'-]{1,80}\]$")
 _DIABETES = "44054006"
 _HBA1C = "4548-4"
 
 Verification = Literal["passed", "failed", "withheld"]
-TargetSignature = frozenset[str] | None
 
 
 class ReferenceError(RuntimeError):
@@ -154,35 +151,53 @@ def _diagnoses(directory: Path, birthdays: dict[str, date]) -> tuple[set[str], b
     return diagnosed, blocked
 
 
-def _metformin_signature(description: str) -> TargetSignature:
-    label = " ".join(description.casefold().split())
-    if not _TARGET.search(label):
-        return None  # No explicit target; opaque names do not establish any ingredient.
-    label = re.sub(r" \[.*?\]$", "", label)
-    label = re.sub(r"^[0-9]+(?:\.[0-9]+)? (?:hr|ml|actuat) ", "", label)
-    # Slashes within a dose denominator are not ingredient separators.
-    components = re.split(r"\s*\+\s*|\s*/(?!\s*(?:ml|hr|actuat)\b)\s*", label)
-    names = set()
-    for component in components:
-        match = _COMPONENT.fullmatch(component.strip())
-        if match is None:
-            return frozenset()  # Target-linked, but the full ingredient claim is not proven.
-        name = match.group(1)
-        names.add(name.removesuffix(" hydrochloride").removesuffix(" bitartrate"))
-    return frozenset(names) if "metformin" in names else frozenset()
+@dataclass(frozen=True, slots=True)
+class _LabelEvidence:
+    explicit: frozenset[str] | None
+    linked: frozenset[str]
+
+
+def _mentions(label: str) -> frozenset[str]:
+    return frozenset(_ALIASES[word.group()] for word in _MENTIONS.finditer(label))
+
+
+def _describe_medication(description: str) -> _LabelEvidence:
+    label = " ".join(description.lower().split())
+    linked = _mentions(label)
+    if not label.isascii() or len(label) > 512 or not description.isprintable():
+        return _LabelEvidence(None, linked)
+    core = _TRAILING_ANNOTATION.sub("", label)
+    if label == "pulmozyme (dornase alfa)":
+        return _LabelEvidence(frozenset({"dornase alfa"}), linked)
+    # A complete independent grammar match is required, not just a known token.
+    # Brand annotations never add a generic claim, even when linked words occur.
+    if _EXPLICIT_LABEL.fullmatch(core):
+        named = _mentions(core)
+        if named and named == linked:
+            return _LabelEvidence(named, linked)
+    return _LabelEvidence(None, linked)
 
 
 def _first_exposures(directory: Path, birthdays: dict[str, date]) -> tuple[dict[str, date], bool]:
-    # Profile all product labels separately from patient eligibility. A reused
-    # code cannot switch ingredient identities depending on which row is seen.
-    labels: dict[str, set[TargetSignature]] = {}
-    signatures: dict[str, TargetSignature] = {}
+    labels_by_code: dict[str, set[_LabelEvidence]] = {}
+    evidence_by_label: dict[str, _LabelEvidence] = {}
     for row in _rows(directory, "medications"):
-        name = row["DESCRIPTION"]
-        if name not in signatures:
-            signatures[name] = _metformin_signature(name)
-        if _CODE.fullmatch(row["CODE"]):
-            labels.setdefault(row["CODE"], set()).add(signatures[name])
+        description, code = row["DESCRIPTION"], row["CODE"]
+        if description not in evidence_by_label:
+            evidence_by_label[description] = _describe_medication(description)
+        if _CODE.fullmatch(code):
+            labels_by_code.setdefault(code, set()).add(evidence_by_label[description])
+
+    linked_metformin: set[str] = set()
+    conflicting: set[str] = set()
+    for code, evidence in labels_by_code.items():
+        if any("metformin" in label.linked for label in evidence):
+            linked_metformin.add(code)
+        complete_sets = {label.explicit for label in evidence if label.explicit is not None}
+        if len(complete_sets) > 1 or (
+            code == "833036" and any("captopril" in names for names in complete_sets)
+        ):
+            conflicting.add(code)
 
     first: dict[str, date] = {}
     blocked = False
@@ -190,19 +205,18 @@ def _first_exposures(directory: Path, birthdays: dict[str, date]) -> tuple[dict[
         identifier, code = row["PATIENT"], row["CODE"]
         if identifier not in birthdays:
             continue
-        signature = signatures[row["DESCRIPTION"]]
-        possible = labels.get(code, set())
-        linked = signature is not None or any(label is not None for label in possible)
+        evidence = evidence_by_label.get(row["DESCRIPTION"])
+        if evidence is None:
+            raise ReferenceError("source changed during reference scan")
+        linked = "metformin" in evidence.linked or code in linked_metformin
         if not linked:
             continue
         start = _calendar(row["START"])
-        supports_target = (
-            _CODE.fullmatch(code) is not None and bool(signature)
-            and len(possible) == 1
-            and start is not None and start >= birthdays[identifier]
-        )
-        if not supports_target:
+        if (_CODE.fullmatch(code) is None or start is None or start < birthdays[identifier]
+                or code in conflicting or evidence.explicit is None):
             blocked = True
+            continue
+        if "metformin" not in evidence.explicit:
             continue
         # A malformed optional STOP must not erase the first start.
         previous = first.get(identifier)

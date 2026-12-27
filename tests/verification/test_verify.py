@@ -5,6 +5,8 @@ Every fixture record is invented from the documented source schema.
 import csv
 import hashlib
 import hmac
+import json
+from importlib.resources import files
 import random
 from pathlib import Path
 
@@ -197,3 +199,83 @@ def test_controlled_predicate_mutations(tmp_path):
                 claimed.add(identifier)
         assert claimed-labels.qualifying_ids == {false_positive}
         assert compare_membership(reference, {pseudo(i) for i in claimed}) == "failed"
+
+
+def test_all_declared_generic_aliases_and_product_forms_are_supported_independently(tmp_path):
+    source = tmp_path/"input"
+    labels = build_fixture(source)
+    vocabulary = json.loads(files("trace_clinical").joinpath("medication_vocabulary.json").read_text())
+    products = [f"METFORMIN HYDROCHLORIDE 500 MG / {alias} 50 MG Oral Tablet"
+                for alias in vocabulary["aliases"]]
+    products += [f"metformin 500 mg / amlodipine 5 mg {form}".strip()
+                 for form in vocabulary["forms"]]
+    products += [
+        "abuse-deterrent NDA12345 24HR Metformin hydrochloride 5MG / Hydrocodone bitartrate 2.5 MG/ML Oral Solution [KnownBrand]",
+        "10 ML metformin 5 MG / ML / losartan potassium 3MG/HR injectable solution",
+        "5 ACTUAT metformin 500 MG/ACTUAT / insulin human isophane 10 UNT/ML Pen Injector",
+        "5 ML metformin 5 MG/ML oral solution [metformin]",
+    ]
+    assert len(products) > 100
+
+    def append_products(headers, rows):
+        for i, name in enumerate(products):
+            fields = {"PATIENT":"fixture-01","START":"2018-01-01","CODE":str(9123450+i),
+                      "DESCRIPTION": name}
+            rows.append([fields.get(header, "") for header in headers])
+        return headers, rows
+
+    edit_rows(source/"medications.csv", append_products)
+    expected = frozenset(pseudo(i) for i in labels.qualifying_ids-{"fixture-01"})
+    assert reference_preset(source, TEST_KEY).members == expected
+
+
+@pytest.mark.parametrize("name", [
+    "metformin-500 mg oral tablet",
+    "metformin500 mg oral tablet",
+    "metformin_500 mg oral tablet",
+    "metformin + aspirin",
+    "metformin 500 MG [aspirin]",
+    "metformin 500 MG / unidentified",
+    "metformin 500 MG unknown form",
+])
+def test_target_mentions_without_complete_supported_grammar_block(tmp_path, name):
+    source = tmp_path/"input"
+    build_fixture(source)
+    add(source/"medications.csv", {"PATIENT":"fixture-early","CODE":"99999991",
+        "START":"2019-01-01","DESCRIPTION":name})
+    assert reference_preset(source, TEST_KEY).members is None
+
+
+def test_profile_reordered_combination_and_salt_variant_not_conflict(tmp_path):
+    source = tmp_path/"input"
+    labels = build_fixture(source)
+    for name in (
+        "metformin hydrochloride 500 mg / losartan potassium 5 mg Oral Tablet",
+        "losartan 5 mg / METFORMIN 500 MG Extended Release Oral Tablet",
+    ):
+        add(source/"medications.csv", {"PATIENT":"fixture-01","CODE":"99999992",
+            "START":"2018-01-01","DESCRIPTION":name})
+    expected = frozenset(pseudo(i) for i in labels.qualifying_ids-{"fixture-01"})
+    assert reference_preset(source, TEST_KEY).members == expected
+
+
+def test_profile_different_complete_combination_binds_metformin_globally(tmp_path):
+    source = tmp_path/"input"
+    build_fixture(source)
+    for partner in ("losartan", "carbamazepine"):
+        add(source/"medications.csv", {"PATIENT":"fixture-early","CODE":"99999992",
+            "START":"2019-01-01","DESCRIPTION":f"metformin 500 MG / {partner} 5 MG Oral Tablet"})
+    assert reference_preset(source, TEST_KEY).members is None
+
+
+def test_opaque_orphan_same_code_does_not_gate_valid_explicit_row(tmp_path):
+    source = tmp_path/"input"
+    labels = build_fixture(source)
+    add(source/"medications.csv", {"PATIENT":"no-parent","CODE":"860975",
+        "START":"bad-date","DESCRIPTION":"OpaqueBrand"})
+    add(source/"medications.csv", {"PATIENT":"fixture-01","CODE":"99999991",
+        "START":"2018-01-01","DESCRIPTION":"metforminx"})
+    add(source/"medications.csv", {"PATIENT":"fixture-01","CODE":"99999992",
+        "START":"2018-01-01","DESCRIPTION":"methylmetforminin"})
+    expected = frozenset(pseudo(i) for i in labels.qualifying_ids)
+    assert reference_preset(source, TEST_KEY).members == expected
