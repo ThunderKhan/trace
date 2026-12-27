@@ -145,8 +145,13 @@ def test_calendar_leap_birthday_and_single_event_unit(normalized):
 def test_unsupported_capability_short_circuits_query(normalized, monkeypatch):
     db, _ = normalized
 
-    def must_not_count(*args):
-        raise AssertionError("count called for an unsupported target")
+    calls = []
 
-    monkeypatch.setattr("trace_clinical.release.qualifying_count", must_not_count)
+    def must_not_query(*args):
+        calls.append("invoked")
+        raise AssertionError("membership called for an unsupported target")
+
+    monkeypatch.setattr("trace_clinical.release.qualifying_membership", must_not_query)
+    monkeypatch.setattr("trace_clinical.release.AcceptedSnapshotOracle.from_db", must_not_query)
     assert release_query(db,query(ingredient="not present")).model_dump() == {"status":"withheld"}
+    assert not calls
