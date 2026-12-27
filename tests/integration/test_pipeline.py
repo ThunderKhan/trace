@@ -248,3 +248,4 @@ def test_windows_acl_uses_native_executable_and_clean_module_path(tmp_path, monk
     assert all(name.lower() != "psmodulepath" for name in options["env"])
     assert options["env"]["TRACE_ACL_ROOT"] == str(tmp_path)
     assert options["env"]["TRACE_ACL_NEW"] == "1"
+    assert "[System.IO.Directory]::SetAccessControl($root, $security)" in args[-1]

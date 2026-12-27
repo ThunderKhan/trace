@@ -50,7 +50,8 @@ if ($env:TRACE_ACL_NEW -eq '1') {
             [System.Security.AccessControl.PropagationFlags]::None, $allow)
         $security.AddAccessRule($rule)
     }
-    Set-Acl -LiteralPath $root -AclObject $security
+    # Apply modified owner/DACL only; Set-Acl can request audit/SACL privileges.
+    [System.IO.Directory]::SetAccessControl($root, $security)
 }
 function Assert-Private([string]$path, [bool]$directory) {
     $acl = Get-Acl -LiteralPath $path
