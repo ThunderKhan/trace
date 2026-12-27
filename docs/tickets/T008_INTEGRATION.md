@@ -15,7 +15,7 @@
 
 ## Goal
 
-Run the full configurable pipeline in one actual command; publish only a complete verified private snapshot; demonstrate research question and bad inputs through functioning API/dashboard.
+Run the full configurable pipeline in one actual command; publish only a complete verified private snapshot; demonstrate research question and bad inputs through functioning API and plain frontend. Final dashboard appearance deferred for owner-supervised design.
 
 ## Scope and explicit non-goals
 
@@ -33,7 +33,7 @@ Integration legitimately depends on completed slices, not parallel code developm
 - [ ] Verified private membership SQL/reference agrees within declared scope; hand-labeled fixture actual CLI→API reproduces expected counts and mutation disagreement; no 66 hardcode.
 - [ ] At least three deliberate bad-input cases demonstrated. Whole-run failure leaves previous approved snapshot unchanged; no stale publish; locked file, missing key and alternate folder behavior tested.
 - [ ] API actual responses 0/1/9 withheld identical, 10/11 eligible, target-linked ambiguity and all unsupported states withheld; no raw, pseudo-ID or small-count leaks in output/audit/log/browser. Read-only quality and Verify bound to actual snapshot.
-- [ ] Real dashboard loads actual API, query preset and alternate questions, stale/error states. Record measured full ingest runtime/RSS, limits and exact commit honestly.
+- [ ] Real functional browser interface loads actual API, query preset and alternate questions, stale/error states. Record measured full ingest runtime/RSS, limits and exact commit honestly.
 
 ## Verification plan
 
