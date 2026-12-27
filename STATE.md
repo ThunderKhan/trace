@@ -1,6 +1,6 @@
 # TRACE — Development State
 
-**Current phase: parallel implementation.** T000 is merged and independently verified. Read this first.
+**Current phase: integration.** T000–T007 are merged and independently verified. Read this first.
 
 - Documentation, ENGINEERING.md, AGENTS.md, 213 licensed skills and T000 executable contracts are merged into `main`.
 - [Index](docs/01_INDEX.md), [approved architecture](docs/10_ARCHITECTURE_DECISION.md), [plan](docs/11_IMPLEMENTATION_PLAN.md), [ticket system](docs/tickets/00_TICKET_SYSTEM.md).
@@ -15,11 +15,11 @@
 | T003 | Medication normalization | DONE | Medications | ticket/t003 | 70 passed; independently rerun, installed resource verified | [PR #8](https://github.com/ThunderKhan/trace/pull/8) merged |
 | T004 | Observations / units | DONE | Observations | ticket/t004 | 63 passed, independently rerun | [PR #4](https://github.com/ThunderKhan/trace/pull/4) merged |
 | T005 | Research / release API | DONE | API | ticket/t005 | 48 passed; independent review approved | [PR #6](https://github.com/ThunderKhan/trace/pull/6) merged |
-| T006 | Independent Verify | IN PROGRESS | Verify | ticket/t006 | Pending | — |
-| T007 | Functional frontend shell, visuals deferred | IN PROGRESS | Frontend | ticket/t007 | Pending | — |
-| T008 | Integration / full dataset proof | BLOCKED: T001–T007 | Unassigned | — | Not run | — |
+| T006 | Independent Verify | DONE | Verify | ticket/t006 | 217 combined; 39 independent; conflict regression | [PR #5](https://github.com/ThunderKhan/trace/pull/5) merged |
+| T007 | Functional frontend shell, visuals deferred | DONE | Frontend | ticket/t007 | 8 Chromium + independent focus/race tests | [PR #9](https://github.com/ThunderKhan/trace/pull/9) merged |
+| T008 | Integration / full dataset proof | IN PROGRESS | Integration | ticket/t008 | Pending | — |
 | T009 | Packaging / submission evidence | BLOCKED: T008 | Unassigned | — | Not run | — |
 
 After T000’s approved, independently tested contract, T001–T007 can start simultaneously in isolated worktrees without dependencies on another implementation ticket. No shared file edits except designated owner. Actual integration/release naturally have prerequisites. Final visual refinements occur only with user direction, without holding backend work.
 
-Next: complete and independently review T001–T007, then integrate T008 and package T009. Preserve final dashboard design and submission approval gates and real verification. Deadline Dec 28, 7 PM IST, suggested freeze 3 PM IST.
+Next: integrate T008, independently verify actual supplied and alternate inputs through CLI/API/browser, then package T009. Preserve final dashboard design and submission approval gates and real verification. Deadline Dec 28, 7 PM IST, suggested freeze 3 PM IST.
