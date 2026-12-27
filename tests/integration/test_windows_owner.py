@@ -124,7 +124,7 @@ def test_native_new_state_owner_and_existing_acl(tmp_path):
     existing.write_bytes(b"generated test")
     env = {k: v for k, v in os.environ.items() if k.lower() != "psmodulepath"}
     env["TRACE_EXISTING_FILE"] = str(existing)
-    powershell = Path(env["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
 
     def existing_acl():
         result = subprocess.run(
