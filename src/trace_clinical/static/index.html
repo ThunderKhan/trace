@@ -78,6 +78,8 @@
       <section aria-labelledby="result-heading">
         <h3 id="result-heading">Query result</h3>
         <p id="query-result" role="status" aria-atomic="true">Run a query to view its aggregate result.</p>
+        <p id="query-verification" role="status" aria-atomic="true"></p>
+        <button id="download-receipt" type="button" disabled>Download research receipt (JSON)</button>
         <p id="scope">Count from accepted, normalized records. Excluded or unresolved source records are not included. This result does not establish completeness of the original patient histories.</p>
         <p>Small counts, unsupported criteria and unresolved target evidence use the same withheld response. No individual records are available.</p>
       </section>
@@ -86,7 +88,7 @@
     <section id="quality" aria-labelledby="quality-heading">
       <h2 id="quality-heading">Data quality and verification</h2>
       <p id="verify-status" role="status" aria-atomic="true">Official preset verification: not yet available.</p>
-      <p>Independent Verify applies only to the official preset and current approved snapshot, not arbitrary custom queries.</p>
+      <p>The raw-source Verify reported here applies only to the official preset and current approved snapshot. Query verification in the result panel separately checks accepted-snapshot membership for that query.</p>
       <p>Detailed row accounting and diagnostics remain private. Repeated aggregate queries can still pose a disclosure risk.</p>
     </section>
   </main>
