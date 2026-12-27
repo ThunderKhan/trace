@@ -14,8 +14,14 @@
 | [08_AI_LOG.md](08_AI_LOG.md) | AI usage, engineering decisions and attribution |
 | [09_CI.md](09_CI.md) | Build checks, Lighthouse action and release gates |
 
+## Ticket framework
+
+- [00_TICKET_SYSTEM.md](tickets/00_TICKET_SYSTEM.md) — vertical slicing, independence, workflow and ownership.
+- [01_TEMPLATE.md](tickets/01_TEMPLATE.md) — structured ticket template. No actual tickets yet; research and architecture first.
+
 ## Root guidance
 
+- [STATE.md](../STATE.md) — current phase, ticket ledger and agent handoffs. Read first.
 - [AGENTS.md](../AGENTS.md) — entry point for coding agents and contributors.
 - [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
 - [.agents/skills](../.agents/skills) — imported portable agent skills; use the relevant skill only.
