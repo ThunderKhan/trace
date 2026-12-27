@@ -4,11 +4,11 @@
 | --- | --- |
 | ID | T006 |
 | Type | Verification vertical slice |
-| Status | BLOCKED |
+| Status | IN_REVIEW |
 | Priority | P0 |
-| Proposed owner | Independent reference worker (unassigned) |
+| Implementation owner | Independent reference worker, coordinated by JARVIS |
 | Reviewer | Fresh independent reviewer, unassigned |
-| Branch / worktree | ticket/t006 (proposed) |
+| Branch / worktree | ticket/t006 |
 | Parallel wave | Independent implementation |
 | Blocked by | T000 only |
 | Spec references | PR-07/08; ADR Verify and scope; official PDF |
@@ -41,10 +41,11 @@ Run independent Python tests, hand labels, mutation tests and controlled members
 
 ## Handoff
 
-- Implementation commit / changed paths: Pending
-- Actual commands and results: Pending
-- Independent reviewer/verdict: Pending
-- Remaining risks and limitations: Pending
-- Integration state: Pending
+- Branch: `ticket/t006`. [verify.py](../../src/trace_clinical/verify.py) implements the independent private oracle; tests are under `tests/verification`. It imports no production date, lexical, mapping, SQL or query helper.
+- T008 passes the candidate's **unthresholded private distinct membership set** (or None if any required target capability is blocked or missing) and the same local 32-byte key to `verify_preset(data_dir,key,candidate_members)`. It returns only passed/failed/withheld. Compare exact private sets even below the threshold, but successful low-count or both-unsupported agreement is withheld, never a public PASS. A discrepancy or unreadable source is failed. Bind status to the exact snapshot, preset and source fingerprint. Do not persist the returned private membership of `reference_preset`, and verify that source fingerprints remain stable across ingest and independent rescan.
+- Hand-labeled fixture/variant tests cover birthday, written day/offset, leap birthday, repeated and shuffled source records and header order, both threshold boundaries, partial or conflicting target, alternate code and explicit compound start, and sanitized invalid framing. Explicit controlled wrong predicates (adult-only first start, inclusive day/value, independently satisfied lab predicates) each fail comparison. A same-count different-member claim fails.
+- Limitation: the oracle independently checks the required metformin evidence, not arbitrary ingredients or custom queries. Its conservative target-specific lexical proof accepts explicit metformin and independently checked generic companions found in the supplied descriptions (e.g. aspirin, acetaminophen); a target mixture outside that proof is not silently certified. A production mapping may support more terms than this verifier can independently establish; any discrepancy fails comparison. This is accepted-source verification, not an exhaustive raw-history or clinical identity claim. Structural orphan events do not establish a link to an accepted patient.
+- Evidence: fresh locked Python 3.12 environment; `uv run --locked --extra test python -m pytest -q` passed all 48 then-current tests (23 contract + 25 oracle cases). A standalone private source scan completed with the required target supported; it did not print the membership or resulting count, and it is not the independent SQL-vs-source proof. Integrated proof, user-machine test, and independent review remain pending.
+- AI-assisted: generated independent reader and domain rules, hand-labeled tests and deliberate mutants; checked actual tests. Fixed initial pytest package import and made canonical unit/type normalization consistent with the written agreed policy; did not reuse implementation helpers.
 
-Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md). Do not claim unrun proof.
+Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md).
