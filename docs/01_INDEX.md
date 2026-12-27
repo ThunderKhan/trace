@@ -12,11 +12,12 @@
 | [06_VERIFICATION.md](06_VERIFICATION.md) | Test fixtures, independent verification, privacy and evidence |
 | [07_SUBMISSION.md](07_SUBMISSION.md) | Hackathon deliverables, deadline and final checklist |
 | [08_AI_LOG.md](08_AI_LOG.md) | AI usage, engineering decisions and attribution |
+| [09_CI.md](09_CI.md) | Build checks, Lighthouse action and release gates |
 
 ## Root guidance
 
 - [AGENTS.md](../AGENTS.md) — entry point for coding agents and contributors.
 - [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
-- [.agents/skills](../.agents/skills) — imported portable agent skills once present; use the relevant skill only.
+- [.agents/skills](../.agents/skills) — imported portable agent skills; use the relevant skill only.
 
 These are implementation specifications, not claims of completed code. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
