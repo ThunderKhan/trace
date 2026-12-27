@@ -1,0 +1,36 @@
+/* Functional layout only; the final design is deferred. */
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #111;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+nav, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+nav a, header > a { display: inline-flex; align-items: center; min-height: 44px; }
+section { margin-block: 1.5rem; }
+fieldset { min-inline-size: 0; margin-block: 1rem; padding: 1rem; }
+label { display: block; margin-top: .5rem; }
+.check { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+input:not([type="checkbox"]), select {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 44px;
+  padding: .5rem;
+  border: 1px solid #555;
+}
+input, select, button { font: inherit; }
+button { min-height: 44px; max-width: 100%; padding: .5rem 1rem; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+[aria-invalid="true"] { border: 2px solid #a00000; }
+#form-error { color: #a00000; }
+button[aria-disabled="true"] { cursor: wait; }
