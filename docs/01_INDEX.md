@@ -14,13 +14,15 @@
 | [08_AI_LOG.md](08_AI_LOG.md) | AI usage, engineering decisions and attribution |
 | [09_CI.md](09_CI.md) | Build checks, Lighthouse action and release gates |
 | [10_ARCHITECTURE_DECISION.md](10_ARCHITECTURE_DECISION.md) | Approved research review, votes, dissent and contract decisions |
-| [11_IMPLEMENTATION_PLAN.md](11_IMPLEMENTATION_PLAN.md) | Ten numbered tickets, parallel ownership and integration path |
+| [11_IMPLEMENTATION_PLAN.md](11_IMPLEMENTATION_PLAN.md) | Original ten tickets, parallel ownership and integration path |
+| [12_VERIFICATION_ENHANCEMENT.md](12_VERIFICATION_ENHANCEMENT.md) | Approved verification, receipts and corruption-demo extension |
 
 ## Ticket framework
 
 - [00_TICKET_SYSTEM.md](tickets/00_TICKET_SYSTEM.md) — vertical slicing, independence, workflow and ownership.
 - [01_TEMPLATE.md](tickets/01_TEMPLATE.md) — structured ticket template.
 - [Implementation backlog](11_IMPLEMENTATION_PLAN.md#ticket-ledger) — approved T000–T009, one file per ticket.
+- Extension tickets: [T010 query verification](tickets/T010_QUERY_VERIFICATION.md), [T011 receipt](tickets/T011_RESEARCH_RECEIPT.md), [T012 demo](tickets/T012_CORRUPTION_DEMO.md).
 
 ## Root guidance
 
