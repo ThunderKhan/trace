@@ -37,7 +37,7 @@ Release depends on real integration; no earlier workers own shared packaging. Us
 
 ## Verification plan
 
-Clean native wheel/lock install in isolated workspace, integration checks, CI fixture and optional Lighthouse, actual browser demo, git scan, review checklist. Report verified commit, results and remaining limitations.
+Clean native wheel/lock install in isolated workspace, integration checks, CI fixture and optional Lighthouse, actual functional browser demo, git scan, review checklist. Report verified commit, results and remaining limitations.
 
 ## Handoff
 
