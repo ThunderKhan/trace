@@ -21,6 +21,7 @@ from .contracts import (
     Source, SourceRow, Verification,
 )
 from .intake import count_records, source_fingerprint
+from .state import protect_candidate_directory
 from .validation import exact_decimal
 
 BATCH_SIZE = 8192
@@ -274,8 +275,11 @@ def publish_snapshot(
         with tempfile.TemporaryDirectory(
             dir=lock.directory, prefix=".candidate-", ignore_cleanup_errors=True
         ) as temporary:
-            candidate = Path(temporary) / SNAPSHOT_FILE
+            candidate_directory = Path(temporary)
+            protect_candidate_directory(candidate_directory, created=True)
+            candidate = candidate_directory / SNAPSHOT_FILE
             with duckdb.connect(str(candidate)) as conn:
+                protect_candidate_directory(candidate_directory, created=False)
                 conn.execute("BEGIN TRANSACTION")
                 conn.execute(files("trace_clinical").joinpath("schema.sql").read_text("utf-8"))
                 writer = _Batches(conn)
@@ -289,6 +293,7 @@ def publish_snapshot(
                 for item in sorted(metadata.items()):
                     writer.add("metadata", item)
                 writer.flush_all()
+                protect_candidate_directory(candidate_directory, created=False)
                 conn.execute("COMMIT")
                 conn.execute("CHECKPOINT")
             for source, counts in accounting.items():
@@ -313,6 +318,7 @@ def publish_snapshot(
             _validate_candidate(candidate, metadata, accounting)
             if source_fingerprint(data_dir) != source_fingerprint_before:
                 raise SnapshotError("source changed during candidate build")
+            protect_candidate_directory(candidate_directory, created=False)
             os.replace(candidate, destination)
         return destination
     except SnapshotError:

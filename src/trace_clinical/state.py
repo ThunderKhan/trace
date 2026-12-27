@@ -72,7 +72,7 @@ function Assert-Private([string]$path, [bool]$directory) {
     if (-not $ownerRule) { throw 'owner access' }
 }
 Assert-Private $root $true
-foreach ($name in @('snapshot.duckdb', 'linkage.key', 'state.lock')) {
+foreach ($name in @('snapshot.duckdb', 'snapshot.duckdb.wal', 'linkage.key', 'state.lock')) {
     $path = Join-Path $root $name
     if (Test-Path -LiteralPath $path) { Assert-Private $path $false }
 }
@@ -99,6 +99,28 @@ def _windows_acl(state: Path, created: bool) -> None:
         raise StateError("Windows state ACL is not owner-private")
 
 
+def _check_state_files(directory: Path) -> None:
+    for name in (SNAPSHOT_FILE, SNAPSHOT_FILE + ".wal", KEY_FILE, LOCK_FILE):
+        item = directory / name
+        if os.path.lexists(item):
+            _check_path(item, directory=False)
+
+
+def protect_candidate_directory(directory: Path, *, created: bool) -> None:
+    """Protect a new empty writer staging directory before opening DuckDB."""
+    try:
+        _check_path(directory, directory=True)
+        if created and any(directory.iterdir()):
+            raise StateError("candidate directory must be empty before protection")
+        if not created:
+            _check_path(directory / SNAPSHOT_FILE, directory=False)
+        _check_state_files(directory)
+        if os.name == "nt":
+            _windows_acl(directory, created)
+    except OSError:
+        raise StateError("candidate state protection failed") from None
+
+
 def prepare_state_directory(path: Path, *, create: bool, data_dir: Path | None = None) -> Path:
     """Require disjoint input/state paths and private, non-Git state storage."""
     try:
@@ -120,10 +142,7 @@ def prepare_state_directory(path: Path, *, create: bool, data_dir: Path | None =
             except FileExistsError:
                 pass
         _check_path(state, directory=True)
-        for name in (SNAPSHOT_FILE, KEY_FILE, LOCK_FILE):
-            item = state / name
-            if os.path.lexists(item):
-                _check_path(item, directory=False)
+        _check_state_files(state)
         if os.name == "nt":
             _windows_acl(state, created)
         return state

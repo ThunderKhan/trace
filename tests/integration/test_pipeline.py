@@ -249,3 +249,36 @@ def test_windows_acl_uses_native_executable_and_clean_module_path(tmp_path, monk
     assert options["env"]["TRACE_ACL_ROOT"] == str(tmp_path)
     assert options["env"]["TRACE_ACL_NEW"] == "1"
     assert "[System.IO.Directory]::SetAccessControl($root, $security)" in args[-1]
+
+
+def test_candidate_protection_precedes_database_writes_and_publication(tmp_path, monkeypatch):
+    from trace_clinical import snapshot
+    from trace_clinical.state import StateError
+
+    data, state, _ = fixture(tmp_path)
+    original_protection = snapshot.protect_candidate_directory
+    calls = []
+
+    def protect(directory, *, created):
+        calls.append(created)
+        if created:
+            assert not list(directory.iterdir())
+        else:
+            assert (directory / SNAPSHOT_FILE).is_file()
+        original_protection(directory, created=created)
+
+    monkeypatch.setattr(snapshot, "protect_candidate_directory", protect)
+    assert run_ingest(data, state) == 0
+    assert calls == [True, False, False, False]
+    before = digest(state)
+    calls.clear()
+
+    def fail_prepublication(directory, *, created):
+        protect(directory, created=created)
+        if len(calls) == 4:
+            raise StateError("candidate file ACL failed inspection")
+
+    monkeypatch.setattr(snapshot, "protect_candidate_directory", fail_prepublication)
+    assert run_ingest(data, state) == 1
+    assert calls == [True, False, False, False]
+    assert digest(state) == before
