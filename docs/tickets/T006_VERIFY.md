@@ -4,11 +4,11 @@
 | --- | --- |
 | ID | T006 |
 | Type | Verification vertical slice |
-| Status | BLOCKED |
+| Status | IN_REVIEW |
 | Priority | P0 |
-| Proposed owner | Independent reference worker (unassigned) |
+| Implementation owner | Independent reference worker, coordinated by JARVIS |
 | Reviewer | Fresh independent reviewer, unassigned |
-| Branch / worktree | ticket/t006 (proposed) |
+| Branch / worktree | ticket/t006 |
 | Parallel wave | Independent implementation |
 | Blocked by | T000 only |
 | Spec references | PR-07/08; ADR Verify and scope; official PDF |
@@ -41,10 +41,11 @@ Run independent Python tests, hand labels, mutation tests and controlled members
 
 ## Handoff
 
-- Implementation commit / changed paths: Pending
-- Actual commands and results: Pending
-- Independent reviewer/verdict: Pending
-- Remaining risks and limitations: Pending
-- Integration state: Pending
+- Branch: `ticket/t006`. [verify.py](../../src/trace_clinical/verify.py) implements the independent private oracle; tests are under `tests/verification`. It imports no production date, lexical, medication parser, SQL or query helper. Both independent parsers consume only the reviewed declarative source-name aliases and supported forms in `medication_vocabulary.json`, including all supported generic combinations.
+- T008 passes the candidate's **unthresholded private distinct membership set** (or None if any required target capability is blocked or missing) and the same local 32-byte key to `verify_preset(data_dir,key,candidate_members)`. It returns only passed/failed/withheld. Compare exact private sets even below the threshold, but successful low-count or both-unsupported agreement is withheld, never a public PASS. A discrepancy or unreadable source is failed. Bind status to the exact snapshot, preset and source fingerprint. Do not persist the returned private membership of `reference_preset`, and verify that source fingerprints remain stable across ingest and independent rescan.
+- Hand-labeled fixture/variant tests cover birthday, written day/offset, leap birthday, repeated and shuffled source records and header order, both threshold boundaries, partial or conflicting target, alternate code and explicit compound start, and sanitized invalid framing. Explicit controlled wrong predicates (adult-only first start, inclusive day/value, independently satisfied lab predicates) each fail comparison. A same-count different-member claim fails.
+- Limitation: the oracle independently checks the required metformin evidence, not arbitrary ingredients or custom queries. Its independent full-label grammar checks all reviewed source generic labels, unambiguous salts, strength denominators and allowed forms from that declaration. A mixture with unknown or partially expressed ingredients is not silently certified. The shared declaration is a potential common-mode source of error; independent parsing and hand-labeled fixtures verify its use, not exhaustive medical identity. Any discrepancy fails comparison. This is accepted-source verification, not an exhaustive raw-history or clinical identity claim. Structural orphan events do not establish a link to an accepted patient.
+- Evidence: fresh locked Python 3.12 environment; `uv run --locked --extra test python -m pytest -q` passed all 59 then-current tests (23 contract + 36 oracle cases). Additional aliases/forms cases exercise all 163 reviewed aliases and 26 supported forms in alternate combination prescriptions. A one-time cross-check of the independently implemented classifiers agreed on all 164 distinct supplied labels and 4,246 generated label combinations; production normalizer is not imported by verifier or its tests. A standalone private source scan completed with the required target supported; it did not print the membership or resulting count, and it is not the independent SQL-vs-source proof. Integrated proof, user-machine test, and independent review remain pending.
+- AI-assisted: generated independent reader and domain rules, hand-labeled tests and deliberate mutants; checked actual tests. Fixed initial pytest package import and made canonical unit/type normalization consistent with the written agreed policy. Independent review identified the original narrow metformin companion list as a source of false failures on valid alternate inputs; broadened both paths to consume only the same source-reviewed declarative aliases/forms, preserving independent parsers. Verified malformed hyphen, digit and underscore evidence is target-linked (not accepted as explicit). Fresh review also exposed the documented 833036/captopril conflict when an orphan row has a partial captopril label; linked evidence is now checked during independent product profiling, with three complete/partial/case variants tested.
 
-Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md). Do not claim unrun proof.
+Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md).
