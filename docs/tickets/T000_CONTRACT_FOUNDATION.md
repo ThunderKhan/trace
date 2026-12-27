@@ -4,11 +4,11 @@
 | --- | --- |
 | ID | T000 |
 | Type | Foundation |
-| Status | READY |
+| Status | IN_REVIEW |
 | Priority | P0 |
-| Proposed owner | Root / integrator only (unassigned) |
+| Implementation owner | Foundation worker, coordinated by JARVIS |
 | Reviewer | Fresh independent reviewer, unassigned |
-| Branch / worktree | ticket/t000 (proposed) |
+| Branch / worktree | ticket/t000 |
 | Parallel wave | Foundation |
 | Blocked by | None |
 | Spec references | PRD §Requirements; TRD; ADR §Frozen design intent; verification plan |
@@ -41,10 +41,10 @@ Run contract tests and tiny appender probe with labeled fixture. Test schema, ex
 
 ## Handoff
 
-- Implementation commit / changed paths: Pending
-- Actual commands and results: Pending
-- Independent reviewer/verdict: Pending
-- Remaining risks and limitations: Pending
-- Integration state: Pending
+- Branch: `ticket/t000`. [Contract v1](../contract.md) links the normative Python/SQL shapes, public boundaries and independent fixture recipe. No ingestion, query implementation, dashboard or patient data is included.
+- Evidence: Python 3.12.16 on Linux; separate fresh `uv sync --locked --extra test` install; `python -m pytest -q` → **23 passed**. The SQL resource, native DuckDB 2.0.1 batch appender transaction/rollback and exact numeric edge round trips were exercised.
+- Independently measured header shapes, row totals and decimal bounds on the four source files matched by the research fingerprints. The pipeline result has not been calculated here. See the contract for measured aggregate precision and the unimplemented boundaries.
+- AI-assisted work: generated the shared contracts, schema, derived fixture, tests and documentation; checked changes by executing tests and native database operations. The early assumption that loading raw decimals necessarily needed a high fractional scale did not hold on this snapshot: measured maximum one significant fractional digit. The wider representability limit remains deliberate for compatible future inputs.
+- Independent review, integrated supplied-source proof, Windows lock/ACL/atomic replacement tests and final release: pending; not self-certified.
 
-Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md). Do not claim unrun proof.
+Read [the ticket system](00_TICKET_SYSTEM.md), [STATE.md](../../STATE.md), [architecture decision](../10_ARCHITECTURE_DECISION.md), and [ENGINEERING.md](../../ENGINEERING.md).
