@@ -21,7 +21,7 @@ from .contracts import (
     Source, SourceRow, Verification,
 )
 from .intake import count_records, source_fingerprint
-from .state import protect_candidate_directory
+from .state import private_file_owner, protect_candidate_directory
 from .validation import exact_decimal
 
 BATCH_SIZE = 8192
@@ -45,6 +45,12 @@ class StateLock:
 @contextmanager
 def state_lock(state_dir: Path) -> Iterator[StateLock]:
     """Use this same nonblocking process lock for ingestion and serving."""
+    with private_file_owner(), _state_lock(state_dir) as lock:
+        yield lock
+
+
+@contextmanager
+def _state_lock(state_dir: Path) -> Iterator[StateLock]:
     fd = None
     lock = StateLock(state_dir.absolute())
     try:

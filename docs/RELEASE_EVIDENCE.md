@@ -1,0 +1,50 @@
+# TRACE final functional release evidence
+
+Source baseline: **`91a40ec8f3e4a44bd8d285d7f77e1b64a4f9afb4`** (T000–T008 and T010–T012 merged). The clean installed wheel's 26 runtime files were compared byte-for-byte with this baseline. T009 adds documentation, hosted checks and release verification scripts, plus a narrowly scoped Windows default-file-owner correction discovered by the hosted test job. The clinical rules and Linux data-processing logic are unchanged. The release PR records the final Git head, repeat checks and hosted results separately.
+
+## Supplied-data installed baseline result
+
+A fresh private directory outside Git, including paths with spaces, was used to run the actual **installed wheel** and the organizer's supplied-file equivalent (matching source fingerprints documented in the contract).
+
+| Check | Observed result |
+|---|---|
+| Native ingest from clean offline locked installation | Exit 0, approved candidate published |
+| Total logical source rows | 1,891,032; each source total exactly reconciles with accepted + rejected + duplicate |
+| Source integrity | Fingerprint unchanged; source files not modified |
+| Linkage and approval | Exact HMAC linkage independently checked; no raw source IDs retained as patient keys; proof bound to approved snapshot |
+| Official privacy-gated cohort query | Released **66** distinct patients |
+| Raw-source official preset Verify | Passed |
+| Accepted-snapshot independent query equivalence | Passed for released official preset and measured supported custom queries |
+| Full-data native Linux ingestion | 641.45 s elapsed; 1,242,236 KiB peak process RSS (~1.18 GiB) |
+| Seven receipt-bearing HTTP shapes on actual installed server | Median 1,897.55 ms; max 2,478.0 ms |
+
+Timing was measured on the shared Linux research worker with concurrent work, not a benchmark guarantee. Full-data Windows speed/RSS and very large alternate-folder disk-spill/resource limits are not established. Per-source private rejection/accounting details, patient or pseudonym sets and key/fingerprint values remain private. Below-ten or unresolved/disagreeing results release neither a count nor receipt.
+
+## Reproducibility and behavior
+
+- Fresh locked Linux enhancement-baseline test environment: **322 passed**, 289.11 s; one upstream Starlette/httpx deprecation warning.
+- Exact native Windows enhancement baseline, independently reviewed: **319 passed, 3 POSIX-specific skipped**, 147.12 s; same upstream test warning. Actual native ACL, key mismatch/refusal, concurrent server locking, verified API/receipt and installed generated demo passed. No supplied-data Windows run.
+- The first hosted Windows run correctly refused a new candidate: elevated runners had an Administrators-group default file owner despite the owner+SYSTEM-only DACL. T009 keeps the exact privacy guard, sets only the current process's default creator owner to its user within the native state-lock context when needed, and restores it on exit. Generated regressions check nested/concurrent contexts, failure paths, newly created private artifacts and an unchanged preexisting ACL. No account privilege, OS-wide setting or existing source/state ACL is changed. See final PR checks for the exact rerun.
+- Offline lock check, wheel build, resource/no-private-file checks, exact byte comparison and clean installed commands passed. Used `uv sync --locked --offline --no-install-project` followed by offline wheel installation with no additional dependency resolution. The package was run outside the checkout with spaces in the environment, data and state paths.
+- The installed generated alternate folder yielded uniform count-free withholding from both query routes, no receipt, and raw-source Verify withheld. Hand-labeled fixture tests cover 0/1/9/10/11, date boundaries, exact decimal/units, stable linkage, mutation and failure recovery.
+- Installed `python -m trace_clinical.demo` passed **8/8**: baseline, invalid calendar day, orphan, unsupported lab unit, target-linked early medication withholding, deliberately inclusive comparator rejection, same-count membership swap rejection and restored correct preset. No source paths or individual data emitted.
+- Real installed native loopback API and Chromium on the final actual-data snapshot: official preset and arbitrary supported queries, equivalent decimal receipt canonicalization, identical old route count, exact captured JSON keyboard download, stale/reset/invalid/offline response, mobile width, uniform suppressed response and no storage/external requests/private canaries passed.
+
+The supplied data is intentionally not in the repository. To reproduce, follow [README](../README.md). Run the local unit/integration suite from the repository root:
+
+```bash
+uv sync --locked --extra test
+uv run --locked --extra test python -m pytest -q
+uv build --wheel
+uv run --locked python tests/release/check_wheel.py dist
+```
+
+The optional real-browser release check requires locally available Playwright and Chromium, the installed native `trace` executable, and an already approved private snapshot:
+
+```bash
+python tests/release/native_browser.py --trace-executable <installed-trace> --state-dir <private-state>
+```
+
+Prepublication privacy audit: 1,454 tracked/historical path names and 1,336 reachable/staged Git blobs inspected; no sensitive dataset/key/DB path, source patient GUID, pseudonym or linkage-key match, and no matched credential-token pattern. The 213 imported skill documents retain their license catalog. This targeted audit is evidence against accidental publication, not a general secret-detection guarantee. No actual source data, generated databases, keys, receipts or private diagnostics are uploaded to hosted CI. The pinned two-platform workflow checks generated fixtures and package resources; check its actual final PR result in GitHub Actions. Lighthouse was deferred for the owner's later supervised UI work; no score is claimed.
+
+The [proposal](PROPOSAL.md), [AI log](08_AI_LOG.md) and [demo runbook](DEMO_RUNBOOK.md) support the owner's final recording, resume and submission. No automatic deployment, video upload or event submission occurred.
