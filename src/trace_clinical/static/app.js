@@ -31,6 +31,7 @@ const WITHHELD = "Withheld. No count is available.";
 const UNAVAILABLE = "Query unavailable. Check dataset status and try again.";
 
 let ready = false;
+let refreshing = false;
 let queryGeneration = 0;
 let activeQuery = null;
 
@@ -168,7 +169,9 @@ async function runQuery(event) {
 }
 
 async function refreshStatus() {
-  refreshButton.disabled = true;
+  if (refreshing) return;
+  refreshing = true;
+  refreshButton.setAttribute("aria-disabled", "true");
   ready = false;
   invalidateQuery();
   readiness.textContent = "Checking dataset status…";
@@ -196,7 +199,8 @@ async function refreshStatus() {
     readiness.textContent = "Dataset status unavailable. Refresh to try again.";
     verifyStatus.textContent = "Official preset verification: unavailable.";
   } finally {
-    refreshButton.disabled = false;
+    refreshing = false;
+    refreshButton.removeAttribute("aria-disabled");
     syncControls();
   }
 }

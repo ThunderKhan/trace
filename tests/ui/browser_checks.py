@@ -27,6 +27,10 @@ class Fixture:
         self.query_response = {"status": "released", "count": 12}
         self.requests = []
         self.delay_first = False
+        self.health_requests = 0
+        self.delay_health = False
+        self.health_started = threading.Event()
+        self.release_health = threading.Event()
         self.first_started = threading.Event()
         self.release_first = threading.Event()
 
@@ -50,6 +54,10 @@ class Fixture:
 
             def do_GET(self):
                 if self.path == "/health":
+                    state.health_requests += 1
+                    if state.delay_health:
+                        state.health_started.set()
+                        state.release_health.wait(timeout=5)
                     self.respond(200 if state.ready else 503, {"status": "ready" if state.ready else "unavailable"})
                 elif self.path == "/quality":
                     self.respond(200, {"scope": SCOPE, "verification": state.quality_status,
@@ -114,6 +122,7 @@ class BrowserChecks(unittest.TestCase):
 
     def tearDown(self):
         self.fixture.release_first.set()
+        self.fixture.release_health.set()
         self.page.close()
         self.server.shutdown()
         self.server.server_close()
@@ -229,6 +238,23 @@ class BrowserChecks(unittest.TestCase):
             self.run_query()
             expect(self.result()).to_contain_text("invalid" if status == 422 else "unavailable")
             self.assertNotIn("PRIVATE_CANARY", self.page.locator("body").inner_text())
+
+    def test_refresh_keyboard_preserves_focus_and_ignores_repeat_activation(self):
+        self.ready()
+        expect(self.page.locator("#verify-status")).to_contain_text("Passed")
+        refresh = self.page.get_by_role("button", name="Refresh dataset status")
+        self.fixture.delay_health = True
+        refresh.focus()
+        self.page.keyboard.press("Enter")
+        expect(self.page.locator("#readiness")).to_contain_text("Checking")
+        self.assertTrue(self.fixture.health_started.wait(timeout=3))
+        expect(refresh).to_be_disabled()
+        expect(refresh).to_be_focused()
+        self.page.keyboard.press("Enter")
+        self.fixture.release_health.set()
+        expect(refresh).to_be_enabled()
+        expect(refresh).to_be_focused()
+        self.assertEqual(self.fixture.health_requests, 2)
 
     def test_narrow_keyboard_and_named_controls(self):
         self.page.set_viewport_size({"width": 320, "height": 568})
