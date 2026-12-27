@@ -48,8 +48,10 @@ T000 owns `src/trace_clinical/contracts.py`, `schema.sql`, `validation.py`, pack
 
 ## Merge and release sequence
 
+Final dashboard appearance is not in the initial backlog; the owner supplies design references and supervises that pass. T007 builds functionality and accessibility only.
+
 Green unit/contract verification per slice by independent reviewer; compare affected files to ownership and retain evidence. Integrator reviews and resolves shared-file changes on a single integration branch. Run the real CLI, API and browser on hand-labeled fixtures plus actual supplied data locally; verify alternate folder and compare private membership. Fail closed and diagnose if an acceptance rule contradicts earlier assumptions. No fixed expected answer outside the documented research baseline. Use the owner-approved L scope with fixed caveat, target-specific withholding, and record any remaining terminology limitations. Track actual work in STATE.md and AI log. No data, database, secret or patient membership in public GitHub/CI.
 
 ## Stop rules
 
-If T000 exceeds 45 minutes, settle the minimal contract and defer nice-to-haves; don't wait for organizer terminology clarification before fixture work. T003 owns source ambiguity handling. Optional Docker, date shift, advanced UI and performance polish never block required functionality. Fix P0 regressions and privacy leaks before shipping. A failed clinical answer or withheld official target must be reported honestly; no hardcoded fallback. Wait for user approval before merging or deploying.
+If T000 exceeds 45 minutes, settle the minimal contract and defer nice-to-haves; don't wait for organizer terminology clarification before fixture work. T003 owns source ambiguity handling. Optional Docker, date shift, final owner-directed UI design and performance polish never block required functionality. Fix P0 regressions and privacy leaks before shipping. A failed clinical answer or withheld official target must be reported honestly; no hardcoded fallback. Wait for user approval before merging or deploying.
