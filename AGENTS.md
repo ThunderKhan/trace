@@ -3,7 +3,7 @@
 This file guides humans and coding agents in this repository, including ChatGPT/Codex and Grok Bot. It follows the open [AGENTS.md convention](https://agents.md/) and complements [ENGINEERING.md](ENGINEERING.md), which contains TRACE's pstack-inspired engineering contract. Follow higher-priority user and event requirements. Do not treat this file or imported skills as permission to perform external or destructive actions.
 
 ## Start here
-1. Open [docs/01_INDEX.md](docs/01_INDEX.md) and the relevant specification. Read [ENGINEERING.md](ENGINEERING.md) for code quality, invariants, testing, review and release playbooks.
+1. Read [STATE.md](STATE.md) first for the current handoff and ticket status; open [docs/01_INDEX.md](docs/01_INDEX.md) and the relevant specification. Read [ENGINEERING.md](ENGINEERING.md) for code quality, invariants, testing, review and release playbooks.
 2. Inspect the live repository before choosing files, commands, dependencies or claiming what exists. Current stage is documentation; proposed paths and run commands are not implemented until verified.
 3. Restate the goal briefly, define the contract and success checks, and take the smallest complete implementation path. If the task is read-only, do not change code. Preserve existing work and current branch.
 
@@ -20,6 +20,7 @@ Optional shared skills are under `.agents/skills/` (see the local catalog when p
 Typical routing: planning/spec and tickets before multi-step implementation; API design and architecture for boundary changes; TDD and property-based testing for domain logic; systematic debugging for defects; security review for privacy or API changes; frontend/design/a11y guidance for the researcher UI; verification-before-completion for every completed change. Use the smallest applicable subset. No Cursor-specific automation, paid model selection or unrelated tool installation required.
 
 ## Implementation and verification
+- Follow the [ticket system](docs/tickets/00_TICKET_SYSTEM.md): one independent vertical slice per ticket, stable shared contracts, isolated worktrees, disjoint ownership and fresh review. Research/architecture comes first; no implementation ticket starts before the agreed backlog exists.
 - Keep code simple, typed at boundaries, maintainable, deterministic, parameterized and well-tested. Prefer direct functions over speculative frameworks; preserve documented clinical behavior. Separate presentation and domain logic.
 - For each task name acceptance checks up front. Validate on hand-labeled fixtures and real ingest/API, not only mocks. Use standard static tooling that actually exists, run the applicable tests, and report exact commands/outcomes. Do not weaken tests or mark incomplete coverage as passed.
 - Compare the independent DuckDB and Python reference cohort membership internally; publish only privacy-safe verification status. Include age, same-day, threshold, duplicate, orphan, unit, interrupted-run and 9/10 boundary cases.
