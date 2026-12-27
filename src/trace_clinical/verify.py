@@ -195,7 +195,7 @@ def _first_exposures(directory: Path, birthdays: dict[str, date]) -> tuple[dict[
             linked_metformin.add(code)
         complete_sets = {label.explicit for label in evidence if label.explicit is not None}
         if len(complete_sets) > 1 or (
-            code == "833036" and any("captopril" in names for names in complete_sets)
+            code == "833036" and any("captopril" in label.linked for label in evidence)
         ):
             conflicting.add(code)
 
