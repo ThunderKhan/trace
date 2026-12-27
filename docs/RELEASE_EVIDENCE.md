@@ -1,8 +1,8 @@
 # TRACE final functional release evidence
 
-Source baseline: **`91a40ec8f3e4a44bd8d285d7f77e1b64a4f9afb4`** (T000–T008 and T010–T012 merged). The T009 release changes documentation, hosted test configuration and release-only verification scripts, not application runtime source. The clean installed wheel's 26 runtime files were compared byte-for-byte with this source baseline. The release PR records the final Git head and hosted checks separately.
+Source baseline: **`91a40ec8f3e4a44bd8d285d7f77e1b64a4f9afb4`** (T000–T008 and T010–T012 merged). The clean installed wheel's 26 runtime files were compared byte-for-byte with this baseline. T009 adds documentation, hosted checks and release verification scripts, plus a narrowly scoped Windows default-file-owner correction discovered by the hosted test job. The clinical rules and Linux data-processing logic are unchanged. The release PR records the final Git head, repeat checks and hosted results separately.
 
-## Final exact-source result
+## Supplied-data installed baseline result
 
 A fresh private directory outside Git, including paths with spaces, was used to run the actual **installed wheel** and the organizer's supplied-file equivalent (matching source fingerprints documented in the contract).
 
@@ -22,8 +22,9 @@ Timing was measured on the shared Linux research worker with concurrent work, no
 
 ## Reproducibility and behavior
 
-- Fresh locked Linux test environment: **322 passed**, 289.11 s; one upstream Starlette/httpx deprecation warning.
+- Fresh locked Linux enhancement-baseline test environment: **322 passed**, 289.11 s; one upstream Starlette/httpx deprecation warning.
 - Exact native Windows enhancement baseline, independently reviewed: **319 passed, 3 POSIX-specific skipped**, 147.12 s; same upstream test warning. Actual native ACL, key mismatch/refusal, concurrent server locking, verified API/receipt and installed generated demo passed. No supplied-data Windows run.
+- The first hosted Windows run correctly refused a new candidate: elevated runners had an Administrators-group default file owner despite the owner+SYSTEM-only DACL. T009 keeps the exact privacy guard, sets only the current process's default creator owner to its user within the native state-lock context when needed, and restores it on exit. Generated regressions check nested/concurrent contexts, failure paths, newly created private artifacts and an unchanged preexisting ACL. No account privilege, OS-wide setting or existing source/state ACL is changed. See final PR checks for the exact rerun.
 - Offline lock check, wheel build, resource/no-private-file checks, exact byte comparison and clean installed commands passed. Used `uv sync --locked --offline --no-install-project` followed by offline wheel installation with no additional dependency resolution. The package was run outside the checkout with spaces in the environment, data and state paths.
 - The installed generated alternate folder yielded uniform count-free withholding from both query routes, no receipt, and raw-source Verify withheld. Hand-labeled fixture tests cover 0/1/9/10/11, date boundaries, exact decimal/units, stable linkage, mutation and failure recovery.
 - Installed `python -m trace_clinical.demo` passed **8/8**: baseline, invalid calendar day, orphan, unsupported lab unit, target-linked early medication withholding, deliberately inclusive comparator rejection, same-count membership swap rejection and restored correct preset. No source paths or individual data emitted.

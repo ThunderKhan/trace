@@ -41,8 +41,8 @@ Clean native wheel/lock install in isolated workspace, integration checks, CI fi
 
 ## Handoff
 
-- Final source baseline: 91a40ec (all implementation and enhancement tickets merged); T009 changes documentation/CI/release checks only.
-- Actual commands and results: [release evidence](../RELEASE_EVIDENCE.md), 322 Linux, 319 native Windows + 3 POSIX skips, full supplied-data count 66 and independent Verify passed, 8/8 demo, actual browser receipts.
+- Final source baseline: 91a40ec (all implementation and enhancement tickets merged); T009 adds documentation/CI/release checks and a scoped native Windows default-owner correction to retain the owner-private ACL rule; no clinical logic or existing access grants change.
+- Installed enhancement-baseline commands and results: [release evidence](../RELEASE_EVIDENCE.md), 322 Linux, 319 native Windows + 3 POSIX skips, full supplied-data count 66 and independent Verify passed, 8/8 demo, actual browser receipts.
 - Independent reviewer/verdict and hosted CI: awaiting final release PR checks.
 - Remaining owner steps: final supervised visual design if desired, recording/link, private resume and actual tracker submission. No deployment.
 - Final limitations: accepted-source scope, differencing, no full-data Windows performance or massive alternate-input resource guarantee.
