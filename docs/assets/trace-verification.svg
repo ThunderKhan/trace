@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="title description">
+  <title id="title">TRACE architecture: two independent proof gates</title>
+  <desc id="description">TRACE processes four source CSVs into a private candidate DuckDB snapshot with strict validation, normalization, pseudonyms, and row accounting. Independent Python reads the raw sources separately. Before publication, SQL and raw Python must agree on exact private memberships or unsupported status for the four fixed protocols; a mismatch aborts and preserves the previous snapshot. At query time, SQL and an independent Python evaluator of the approved snapshot must agree on exact membership. A supported count of at least ten may be released with a research receipt, otherwise the valid query is withheld without a count or receipt.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 7 3.5 0 7Z" fill="#87969D"/></marker>
+    <marker id="verified-arrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 7 3.5 0 7Z" fill="#37795F"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #17252D; }
+      .headline { font-size: 27px; font-weight: 700; letter-spacing: -.6px; }
+      .subtitle { font-size: 15px; fill: #52636C; }
+      .phase { font-size: 13px; font-weight: 700; letter-spacing: 1.15px; fill: #52636C; }
+      .name { font-size: 17px; font-weight: 700; }
+      .detail { font-size: 14px; fill: #43545D; }
+      .small { font-size: 13px; fill: #52636C; }
+      .card { fill: #FFFFFF; stroke: #D3DADE; stroke-width: 1.25; }
+      .gate { fill: #FFFFFF; stroke: #9DAEB5; stroke-width: 1.5; }
+      .line { fill: none; stroke: #87969D; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+      .verified { fill: #F1F8F4; stroke: #97B9A8; stroke-width: 1.5; }
+      .green { fill: #276449; }
+    </style>
+  </defs>
+  <rect x=".75" y=".75" width="1118.5" height="548.5" rx="17" fill="#F7F8FA" stroke="#D8DFE2" stroke-width="1.5"/>
+  <g>
+    <text class="headline" x="32" y="39">Two independent proof gates</text>
+    <text class="subtitle" x="32" y="62">Raw-source assurance before publication. Accepted-snapshot assurance on every query.</text>
+    <text class="phase" x="32" y="89">01  /  SOURCE ASSURANCE</text>
+    <!-- First gate: raw sources branch into two independent evaluation paths. -->
+    <path class="line" d="M196 192 H216 V142 H235" marker-end="url(#arrow)"/>
+    <path class="line" d="M216 192 V242 H235" marker-end="url(#arrow)"/>
+    <circle cx="216" cy="192" r="3" fill="#87969D"/>
+    <path class="line" d="M474 142 H495 V159 H515" marker-end="url(#arrow)"/>
+    <path class="line" d="M474 242 H495 V224 H515" marker-end="url(#arrow)"/>
+    <path d="M762 192 H792" fill="none" stroke="#37795F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#verified-arrow)"/>
+    <rect class="card" x="32" y="126" width="164" height="132" rx="10"/>
+    <text class="name" x="46" y="151">Raw sources</text>
+    <text class="detail" x="46" y="174">patients.csv</text>
+    <text class="detail" x="46" y="193">conditions.csv</text>
+    <text class="detail" x="46" y="212">medications.csv</text>
+    <text class="detail" x="46" y="231">observations.csv</text>
+    <rect class="card" x="236" y="100" width="238" height="84" rx="10"/>
+    <text class="name" x="250" y="123">Build private candidate</text>
+    <text class="detail" x="250" y="145">Normalize, pseudonymize, audit</text>
+    <text class="detail" x="250" y="164">DuckDB SQL: 4 protocol sets</text>
+    <rect class="card" x="236" y="200" width="238" height="84" rx="10"/>
+    <text class="name" x="250" y="223">Independent raw Python</text>
+    <text class="detail" x="250" y="245">Separate source parser</text>
+    <text class="detail" x="250" y="264">Same 4 fixed protocols</text>
+    <rect class="gate" x="516" y="126" width="246" height="132" rx="10"/>
+    <path d="M531 139 H549 M531 147 H549" stroke="#52636C" stroke-width="1.6" stroke-linecap="round"/>
+    <text class="name" x="530" y="171">Compare private sets</text>
+    <text class="detail" x="530" y="195">Exact membership or unsupported</text>
+    <text class="detail" x="530" y="214">must agree for every protocol.</text>
+    <text x="530" y="241" font-size="14" font-weight="700" fill="#87522C">Mismatch → abort candidate</text>
+    <rect class="verified" x="793" y="126" width="295" height="132" rx="10"/>
+    <circle cx="815" cy="148" r="10" fill="#DCECE3"/>
+    <path d="M810.5 148 814 151.5 820 144.5" fill="none" stroke="#276449" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="name green" x="832" y="154">Publish atomically</text>
+    <text class="detail" x="808" y="180">Approved immutable DuckDB snapshot</text>
+    <text class="detail" x="808" y="200">Private four-protocol scope marker</text>
+    <path d="M808 214 H1073" stroke="#B8CFC2" stroke-width="1"/>
+    <text class="small" x="808" y="237">Previous snapshot retained on failure.</text>
+  </g>
+  <path d="M32 307 H1088" stroke="#D3DADE" stroke-width="1"/>
+  <g>
+    <text class="phase" x="32" y="333">02  /  QUERY ASSURANCE</text>
+    <text class="subtitle" x="224" y="333">Both evaluators read the same approved snapshot; raw-source checks are not rerun for arbitrary queries.</text>
+    <!-- Second gate: SQL and Python independently evaluate the immutable accepted snapshot. -->
+    <path class="line" d="M202 428 H220 V389 H237" marker-end="url(#arrow)"/>
+    <path class="line" d="M220 428 V468 H237" marker-end="url(#arrow)"/>
+    <circle cx="220" cy="428" r="3" fill="#87969D"/>
+    <path class="line" d="M443 389 H462 V407 H479" marker-end="url(#arrow)"/>
+    <path class="line" d="M443 468 H462 V449 H479" marker-end="url(#arrow)"/>
+    <path d="M754 428 H773 V386 H792" fill="none" stroke="#37795F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#verified-arrow)"/>
+    <path class="line" d="M773 428 V466 H792" marker-end="url(#arrow)"/>
+    <rect class="card" x="32" y="367" width="170" height="122" rx="10"/>
+    <text class="name" x="46" y="392">Research query</text>
+    <text class="detail" x="46" y="416">Typed clinical criteria</text>
+    <text class="detail" x="46" y="436">Diagnosis, drug, lab</text>
+    <text class="detail" x="46" y="456">Aggregate requests</text>
+    <rect class="card" x="238" y="357" width="205" height="64" rx="10"/>
+    <text class="name" x="252" y="382">DuckDB SQL</text>
+    <text class="detail" x="252" y="404">Candidate members</text>
+    <rect class="card" x="238" y="436" width="205" height="64" rx="10"/>
+    <text class="name" x="252" y="461">Independent Python</text>
+    <text class="detail" x="252" y="483">Accepted snapshot oracle</text>
+    <rect class="gate" x="480" y="367" width="274" height="122" rx="10"/>
+    <text class="name" x="495" y="393">Exact private membership</text>
+    <text class="detail" x="495" y="417">SQL members must equal Python.</text>
+    <text class="detail" x="495" y="437">Supported and at least 10 patients.</text>
+    <text class="small" x="495" y="465">No intermediate member sets exposed.</text>
+    <rect class="verified" x="793" y="351" width="295" height="70" rx="10"/>
+    <circle cx="815" cy="375" r="10" fill="#DCECE3"/>
+    <path d="M810.5 375 814 378.5 820 371.5" fill="none" stroke="#276449" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="name green" x="832" y="381">Release verified count</text>
+    <text class="detail" x="808" y="403">Aggregate + research receipt*</text>
+    <rect class="card" x="793" y="431" width="295" height="70" rx="10"/>
+    <text class="name" x="808" y="456">Otherwise: uniform withheld</text>
+    <text class="detail" x="808" y="479">No count, receipt, or member IDs.</text>
+    <text class="small" x="32" y="529">*Receipt from the verified endpoint. Invalid requests and unavailable snapshots return generic error status.</text>
+  </g>
+</svg>

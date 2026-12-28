@@ -5,6 +5,7 @@
 | Document | Purpose |
 |---|---|
 | [01_INDEX.md](01_INDEX.md) | Navigation and specification order |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Complete local setup, operator audit, API and measured evidence |
 | [02_PRD.md](02_PRD.md) | Product requirements, users, judging priorities, acceptance |
 | [03_MVP.md](03_MVP.md) | Scope, dependency-ordered stages, release gates |
 | [04_TRD.md](04_TRD.md) | Technical architecture, data, clinical rules, API |
