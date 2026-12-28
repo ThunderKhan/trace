@@ -16,6 +16,8 @@
 | [10_ARCHITECTURE_DECISION.md](10_ARCHITECTURE_DECISION.md) | Approved research review, votes, dissent and contract decisions |
 | [11_IMPLEMENTATION_PLAN.md](11_IMPLEMENTATION_PLAN.md) | Original ten tickets, parallel ownership and integration path |
 | [12_VERIFICATION_ENHANCEMENT.md](12_VERIFICATION_ENHANCEMENT.md) | Approved verification, receipts and corruption-demo extension |
+| [contract.md](contract.md) | Executable pipeline, privacy, query and reporting contracts |
+| [PROPOSAL.md](PROPOSAL.md) / [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) | One-page proposal and short recording plan |
 
 ## Ticket framework
 
@@ -23,6 +25,7 @@
 - [01_TEMPLATE.md](tickets/01_TEMPLATE.md) — structured ticket template.
 - [Implementation backlog](11_IMPLEMENTATION_PLAN.md#ticket-ledger) — approved T000–T009, one file per ticket.
 - Extension tickets: [T010 query verification](tickets/T010_QUERY_VERIFICATION.md), [T011 receipt](tickets/T011_RESEARCH_RECEIPT.md), [T012 demo](tickets/T012_CORRUPTION_DEMO.md).
+- Post-release corrections and submission gate: [T014 requirements audit](tickets/T014_AUDIT_FOLLOWUP.md).
 
 ## Root guidance
 
@@ -31,4 +34,4 @@
 - [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
 - [.agents/skills](../.agents/skills) — imported portable agent skills; use the relevant skill only.
 
-Architecture and scoped counts were approved after review; these are implementation specifications, not claims of completed code. Final dashboard appearance requires the owner's later design direction. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
+Architecture and scoped counts were approved and the baseline release verified; historical evidence and current implementation status are separate. Final dashboard appearance remains owner-supervised. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
