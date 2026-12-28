@@ -182,6 +182,8 @@ def _first_exposures(directory: Path, birthdays: dict[str, date]) -> tuple[dict[
     labels_by_code: dict[str, set[_LabelEvidence]] = {}
     evidence_by_label: dict[str, _LabelEvidence] = {}
     for row in _rows(directory, "medications"):
+        if row["PATIENT"] not in birthdays:
+            continue
         description, code = row["DESCRIPTION"], row["CODE"]
         if description not in evidence_by_label:
             evidence_by_label[description] = _describe_medication(description)

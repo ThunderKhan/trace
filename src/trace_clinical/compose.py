@@ -87,7 +87,8 @@ def ingest(data_dir: Path, state_dir: Path) -> None:
         patients, patient_rows = _patient_stream(read_rows(data_dir, "patients"), key)
         profile = MedicationProfile()
         for row in read_rows(data_dir, "medications"):
-            if isinstance(row, SourceRow):
+            # Unlinked rows are still audited, but cannot define accepted product identity.
+            if isinstance(row, SourceRow) and row.fields["PATIENT"] in patients:
                 profile.observe(row)
         rows = {
             "patients": patient_rows,
