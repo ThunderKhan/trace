@@ -9,22 +9,31 @@
 \begin{document}
 \tracemaketitle
 \thispagestyle{empty}
+\noindent
+\begin{minipage}[t]{0.50\linewidth}
+\vspace{0pt}
+\raggedright\fontsize{10}{13.3}\selectfont
 \section{Design and architecture}
 
 One native command ingests any compatible four-CSV folder into private DuckDB. TRACE accounts for all rows, records rejection and duplicate reasons, rejects orphans and invalid required fields, handles optional blanks, and normalizes dates, generic drug ingredients and lab units. It drops direct identifiers, HMAC-pseudonymizes links and redacts retained categorical text. Rule-impact counts stay operator-only.
 
-\smallskip
-\noindent\includegraphics[width=\linewidth]{trace-proposal-architecture.pdf}
-\par\vspace{-0.65em}
-
 \section{Independent verification and results}
 
 \begin{traceverify}
+\raggedright\fontsize{10}{13.3}\selectfont
 \traceverifyhead{Verify.}
 Equal counts can hide different patients. Verify compares private raw Python and normalized SQL \mbox{memberships/availability} for four protocols: official, diagnosis only, metformin only and HbA1c $>5.7\%$ any date. Mismatch blocks publication. Each supported query compares independent accepted-snapshot SQL/Python sets; agreement and count $\geq10$ release, else count-free withheld. Receipt: query, count, scope, version, method, no patient IDs.
 
-\textbf{66 distinct patients} on accepted records: any-date diabetes (SNOMED 44054006), age $\geq18$ at earliest accepted metformin START, and HbA1c (LOINC 4548-4) $>5.7\%$ on a strictly later written day. All four raw checks matched.
+\textbf{66 distinct patients} on accepted records: any-date diabetes (SNOMED 44054006), age $\geq18$ at earliest accepted metformin START, and HbA1c (LOINC \mbox{4548-4}) $>5.7\%$ on a strictly later written day. All four raw checks matched.
 \end{traceverify}
+
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{trace-proposal-architecture.pdf}
+\end{minipage}
+\par\smallskip
 
 \noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{32mm}X@{}}
 \toprule

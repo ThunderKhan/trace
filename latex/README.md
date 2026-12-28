@@ -19,4 +19,4 @@ Exact upstream Git blob: `755777f599d370b01a54abb1e31588ce5f6e51b0`.
 
 The centered title wordmark is the exact repository `docs/assets/trace-wordmark.svg` (Git blob
 `d2fa5b2607ac743357e6b3934de868c3bd6892e1`), converted to PDF without rasterization.
-The detailed top-to-bottom architecture figure is original to TRACE; each flow arrow is vertical.
+The tall top-to-bottom architecture figure is original to TRACE and is set alongside the design and verification prose. Each flow arrow is vertical.
