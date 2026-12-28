@@ -64,7 +64,7 @@ function syncSidebar() {
   sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   sidebarToggle.setAttribute("aria-label", label);
-  sidebarToggle.title = label;
+  sidebarToggle.title = label + " (Ctrl+Shift+S)";
   brand.tabIndex = collapsed ? -1 : 0;
   if (collapsed) brand.setAttribute("aria-hidden", "true");
   else brand.removeAttribute("aria-hidden");
@@ -73,10 +73,17 @@ function syncSidebar() {
     else link.removeAttribute("title");
   }
 }
-sidebarToggle.addEventListener("click", () => {
+function toggleSidebar() {
   if (mobileNavigation.matches) return;
   shell.dataset.sidebarCollapsed = String(shell.dataset.sidebarCollapsed !== "true");
   syncSidebar();
+}
+sidebarToggle.addEventListener("click", toggleSidebar);
+window.addEventListener("keydown", event => {
+  if (mobileNavigation.matches || receiptDialog.open || event.defaultPrevented || event.repeat || event.isComposing ||
+      !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.key.toLowerCase() !== "s") return;
+  event.preventDefault();
+  toggleSidebar();
 });
 mobileNavigation.addEventListener("change", syncSidebar);
 const CODE = /^[A-Za-z0-9][A-Za-z0-9.:-]{0,39}$/;

@@ -23,8 +23,9 @@ def check(directory: Path) -> None:
             "trace_clinical/static/index.html",
             "trace_clinical/static/trace-mark.svg",
             "trace_clinical/static/credits.html",
-            "trace_clinical/static/geist.woff2",
-            "trace_clinical/static/geist-OFL.txt",
+            "trace_clinical/static/public-sans.ttf",
+            "trace_clinical/static/public-sans-OFL.txt",
+            "trace_clinical/static/tabler-MIT.txt",
             "trace_clinical/static/app.js",
             "trace_clinical/static/styles.css",
         }

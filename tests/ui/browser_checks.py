@@ -87,9 +87,10 @@ class Fixture:
                     paths = {"/": ("index.html", "text/html"), "/static/app.js": ("app.js", "application/javascript"),
                              "/static/styles.css": ("styles.css", "text/css"),
                              "/static/credits.html": ("credits.html", "text/html"),
-                             "/static/geist.woff2": ("geist.woff2", "font/woff2"),
+                             "/static/public-sans.ttf": ("public-sans.ttf", "font/ttf"),
                              "/static/trace-mark.svg": ("trace-mark.svg", "image/svg+xml"),
-                             "/static/geist-OFL.txt": ("geist-OFL.txt", "text/plain")}
+                             "/static/public-sans-OFL.txt": ("public-sans-OFL.txt", "text/plain"),
+                             "/static/tabler-MIT.txt": ("tabler-MIT.txt", "text/plain")}
                     name, mime = paths.get(self.path, ("", "text/plain"))
                     if not name or not (STATIC / name).is_file():
                         self.send_error(404)
@@ -232,6 +233,8 @@ class BrowserChecks(unittest.TestCase):
         self.assertEqual(self.fixture.requests, [])
         self.open_verification()
         expect(self.page.locator("#verify-status")).to_have_text("Raw-source check: Passed.")
+        expect(self.page.locator("#verification")).to_contain_text("exact patient membership in the accepted snapshot")
+        expect(self.page.locator("#verification")).to_contain_text("Selected criteria combine with AND")
         self.open_research()
         self.run_query()
         self.released()
@@ -400,6 +403,10 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.get_by_role("button",name="Close receipt")).to_be_focused()
         receipt = pre.text_content()
         self.assertEqual(json.loads(receipt),self.fixture.last_receipt)
+        rail_before = self.page.locator(".workspace-shell").get_attribute("data-sidebar-collapsed")
+        self.page.keyboard.press("Control+Shift+S")
+        expect(dialog).to_be_visible()
+        self.assertEqual(self.page.locator(".workspace-shell").get_attribute("data-sidebar-collapsed"),rail_before)
         self.page.context.grant_permissions(["clipboard-read","clipboard-write"],origin=self.origin)
         self.page.get_by_role("button",name="Copy JSON").click()
         expect(self.page.locator("#receipt-feedback")).to_have_text("Receipt copied.")
@@ -548,6 +555,9 @@ class BrowserChecks(unittest.TestCase):
     def test_sidebar_shared_icon_spine_and_label_edge(self):
         self.page.set_viewport_size({"width":1440,"height":900})
         self.ready()
+        self.page.get_by_role("button",name="Expand sidebar").click()
+        expect(self.page.locator(".wordmark")).to_be_visible()
+        self.page.wait_for_timeout(240)
         boxes = self.page.evaluate("""() => {
             const rect = el => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom};};
             const icons = [document.querySelector('.wordmark img'), ...document.querySelectorAll('nav a svg')].map(rect);
@@ -577,6 +587,25 @@ class BrowserChecks(unittest.TestCase):
         self.ready()
         self.run_query()
         self.released()
+        expand = self.page.get_by_role("button", name="Expand sidebar")
+        expect(expand).to_have_attribute("aria-expanded", "false")
+        expect(expand).to_have_attribute("aria-keyshortcuts", "Control+Shift+S")
+        expect(expand).to_have_attribute("title", "Expand sidebar (Ctrl+Shift+S)")
+        self.page.mouse.move(1400,900)
+        mark = self.page.locator(".collapsed-mark")
+        glyph = self.page.locator(".sidebar-toggle-icon")
+        self.assertEqual(mark.evaluate("el=>getComputedStyle(el).opacity"),"1")
+        self.assertEqual(glyph.evaluate("el=>getComputedStyle(el).opacity"),"0")
+        original_bounds = expand.bounding_box()
+        expand.hover()
+        self.assertEqual(mark.evaluate("el=>getComputedStyle(el).opacity"),"0")
+        self.assertEqual(glyph.evaluate("el=>getComputedStyle(el).opacity"),"1")
+        self.assertEqual(expand.bounding_box(),original_bounds)
+        self.page.mouse.move(1400,900)
+        self.page.keyboard.press("Control+Shift+S")
+        expect(self.page.get_by_role("button", name="Collapse sidebar")).to_have_attribute("aria-expanded","true")
+        self.page.wait_for_timeout(240)
+        self.released()
         toggle = self.page.get_by_role("button", name="Collapse sidebar")
         expect(toggle).to_have_attribute("aria-controls", "workspace-sidebar")
         expect(toggle).to_have_attribute("aria-expanded", "true")
@@ -594,6 +623,9 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.get_by_role("button", name="Expand sidebar")).to_have_attribute("aria-expanded", "false")
         expect(self.page.locator("nav a span").first).not_to_be_visible()
         expect(self.page.locator(".wordmark")).not_to_be_visible()
+        self.assertEqual(mark.evaluate("el=>getComputedStyle(el).opacity"),"0")
+        self.assertEqual(glyph.evaluate("el=>getComputedStyle(el).opacity"),"1")
+        expect(self.page.get_by_role("button",name="Expand sidebar")).to_be_focused()
         self.page.wait_for_timeout(240)
         closed = self.page.evaluate(geometry)
         self.assertAlmostEqual(closed['rail']['w'],64,delta=.5)
@@ -631,6 +663,8 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator(".wordmark")).to_have_attribute("tabindex","0")
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         expect(self.page.locator("#lab-threshold")).to_have_value("6.25")
+        self.page.keyboard.press("Control+Shift+S")
+        expect(self.page.locator("#sidebar-toggle")).not_to_be_visible()
         self.page.set_viewport_size({"width":1440,"height":900})
         self.page.emulate_media(reduced_motion="reduce")
         expand = self.page.get_by_role("button",name="Expand sidebar")
@@ -640,6 +674,21 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("nav a span").first).to_be_visible()
         expect(self.page.get_by_role("button",name="Collapse sidebar")).to_have_attribute("aria-expanded","true")
         self.assertEqual(len(self.fixture.requests),1)
+
+    def test_touch_desktop_rail_exposes_expand_without_hover(self):
+        touch = self.browser.new_page(viewport={"width":1440,"height":900},has_touch=True)
+        try:
+            touch.goto(self.origin)
+            expect(touch.get_by_role("button",name="Expand sidebar")).to_be_visible()
+            self.assertTrue(touch.evaluate('matchMedia("(hover: none)").matches'))
+            self.assertEqual(touch.locator(".sidebar-toggle-icon").evaluate("el=>getComputedStyle(el).opacity"),"1")
+            self.assertEqual(touch.locator(".collapsed-mark").evaluate("el=>getComputedStyle(el).opacity"),"0")
+            touch.get_by_role("button",name="Expand sidebar").tap()
+            expect(touch.get_by_role("button",name="Collapse sidebar")).to_have_attribute("aria-expanded","true")
+            expect(touch.get_by_role("link",name="Research",exact=True)).to_be_visible()
+            self.assertEqual(self.fixture.requests,[])
+        finally:
+            touch.close()
 
     def test_dashboard_live_summary_and_official_proof_are_scoped(self):
         self.page.set_viewport_size({"width":1440,"height":900})
@@ -655,7 +704,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#result-empty")).to_be_visible()
         expect(self.page.locator("#inline-source-proof")).not_to_be_visible()
         expect(self.page.locator("#inline-query-time")).not_to_be_visible()
-        expect(self.page.locator(".evaluation-steps li")).to_have_count(4)
+        expect(self.page.locator(".evaluation-path, .evaluation-steps")).to_have_count(0)
         self.run_query()
         self.released()
         expect(self.page.locator("#result-empty")).not_to_be_visible()
@@ -697,6 +746,8 @@ class BrowserChecks(unittest.TestCase):
         for width,height in ((1920,972),(1440,900),(390,844),(320,720)):
             self.page.set_viewport_size({"width":width,"height":height})
             self.page.emulate_media(reduced_motion="reduce")
+            if width >= 1440 and self.page.get_by_role('button',name='Expand sidebar').is_visible():
+                self.page.get_by_role('button',name='Expand sidebar').click()
             dimensions = self.page.evaluate(geometry)
             for key in ('x','y','railX','railY'):
                 self.assertAlmostEqual(dimensions[key],0,delta=.5)
@@ -776,13 +827,16 @@ class BrowserChecks(unittest.TestCase):
     def test_brand_and_favicon_share_local_svg(self):
         self.ready()
         icon = self.page.locator('link[rel="icon"]')
-        mark = self.page.locator('.wordmark img')
+        mark = self.page.locator('.collapsed-mark')
         expect(icon).to_have_attribute('type', 'image/svg+xml')
         expect(icon).to_have_attribute('href', '/static/trace-mark.svg')
         expect(mark).to_have_attribute('src', '/static/trace-mark.svg')
         expect(mark).to_have_attribute('alt', '')
         expect(mark).to_be_visible()
         self.assertTrue(mark.evaluate('img => img.complete && img.naturalWidth > 0'))
+        self.page.get_by_role('button',name='Expand sidebar').click()
+        expect(self.page.locator('.wordmark img')).to_have_attribute('src','/static/trace-mark.svg')
+        expect(self.page.locator('.wordmark img')).to_be_visible()
         response = self.page.request.get(self.origin + '/static/trace-mark.svg')
         self.assertEqual(response.status, 200)
         self.assertEqual(response.headers['content-type'], 'image/svg+xml')
@@ -811,12 +865,31 @@ class BrowserChecks(unittest.TestCase):
         self.ready()
         self.assertTrue(self.page.evaluate("""async () => {
             await document.fonts.ready; return Array.from(document.fonts).some(font =>
-                font.family.includes('Geist') && font.status === 'loaded'); }"""))
+                font.family.includes('Public Sans') && font.status === 'loaded'); }"""))
         self.assertTrue(self.page.evaluate("""() =>
-            performance.getEntriesByName(location.origin + '/static/geist.woff2').length > 0"""))
+            performance.getEntriesByName(location.origin + '/static/public-sans.ttf').length > 0"""))
         self.run_query()
         self.released()
         self.assertTrue(self.page.locator("#scope").is_visible())
+        metrics = self.page.locator('.result-count').evaluate("""el=>{
+            const style=getComputedStyle(el), span=document.createElement('span');
+            Object.assign(span.style,{fontFamily:style.fontFamily,fontWeight:style.fontWeight,fontSize:style.fontSize,
+              fontVariantNumeric:style.fontVariantNumeric,display:'inline-block',position:'absolute',visibility:'hidden'});
+            document.body.append(span);
+            const widths=Array.from('0123456789',d=>{span.textContent=d;return span.getBoundingClientRect().width;});
+            span.remove();return {family:style.fontFamily,weight:style.fontWeight,widths};} """)
+        self.assertIn('Public Sans',metrics['family'])
+        self.assertEqual(metrics['weight'],'700')
+        self.assertTrue(all(abs(x-metrics['widths'][0])<.01 for x in metrics['widths']), metrics)
+
+    def test_font_fallback_remains_exact_and_no_horizontal_overflow(self):
+        self.page.route('**/static/public-sans.ttf',lambda route:route.abort())
+        self.page.set_viewport_size({"width":390,"height":844})
+        self.ready()
+        self.run_query()
+        self.released()
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        expect(self.page.locator("#download-receipt")).to_be_enabled()
 
     def test_dashboard_proof_state_never_invents_count_or_source_status(self):
         self.fixture.quality_status = "failed"
