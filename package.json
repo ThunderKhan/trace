@@ -1,0 +1,7 @@
+{
+  "name": "trace",
+  "private": true,
+  "scripts": {
+    "dev": "uv run --locked trace dev"
+  }
+}

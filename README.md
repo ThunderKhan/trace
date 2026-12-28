@@ -39,6 +39,18 @@ The single `start` command performs a fresh complete ingest (including independe
 
 For operator workflows, the separate commands remain available: `trace ingest --data-dir <input-folder> --state-dir <private-state>` and `trace serve --state-dir <private-state>` using the same `uv run --locked` prefix. Run an audit after ingest and before starting the server. Re-ingest under any new normalization rules version or verification-scope version before serving or reporting. T020 extends the private publication check while preserving public `trace-v2` normalization semantics and receipt method: old v2 snapshots lack the required private `source_verification_scope=four-fixed-protocols-v1` marker. Rebuild with `trace start` or `trace ingest` using the same owner-private state directory and linkage key; do not delete the key or reuse a stale proof. A failed rebuild preserves the previous approved snapshot but does not automatically serve it.
 
+### Optional dashboard shortcut
+
+After the first successful fresh setup using the default Windows or Linux state directory above, stop TRACE with Ctrl+C. On subsequent runs, from the repository root:
+
+```sh
+npm run dev
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000/). This optional shortcut runs `uv run --locked trace dev` and serves the already approved local snapshot; it never locates input data, ingests it again, or bypasses verification. Node/npm are optional here: no `npm install` or JavaScript dependencies are needed. The direct equivalent is `uv run --locked trace dev`. Use `npm run dev -- --port 3001` if port 3000 is busy.
+
+The shortcut uses the fixed default private state directory (`$env:LOCALAPPDATA\TRACE-private` on Windows or `$HOME/.local/share/trace-private` on Linux). If using another state directory, run `uv run --locked trace serve --state-dir <private-state>` explicitly. A missing, stale or unapproved store refuses startup; rebuild using the explicit `trace start` command and your actual dataset path above whenever the input, normalization rules or verification scope changes. All startup paths bind only to loopback.
+
 For a previously downloaded locked environment, add `--offline` to `uv sync --locked` / `uv run --locked`. With standard pip you may install `python -m pip install -e .` and run `python -m trace_clinical ...`; the direct dependencies are pinned, but uv is the recommended reproducible transitive lock path.
 
 ## What the pipeline does
