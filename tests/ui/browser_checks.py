@@ -602,6 +602,59 @@ class BrowserChecks(unittest.TestCase):
         self.released()
         self.assertEqual(self.fixture.requests[-1]["lab"]["threshold"], "6.25")
 
+    def test_released_digit_reels_use_only_verified_target_and_never_replay_stale(self):
+        self.ready()
+        self.page.evaluate("""() => {
+            window.reelCaptures = [];
+            new MutationObserver(() => {
+                const reels = document.querySelector('.digit-reels');
+                if (!reels) return;
+                const digits = [...reels.querySelectorAll('.digit-roller')];
+                window.reelCaptures.push({target: digits.map(el => el.dataset.digit).join(''),
+                    exact: document.querySelector('.count-exact').textContent,
+                    hidden: reels.getAttribute('aria-hidden'),
+                    animation: getComputedStyle(digits[0]).animationName,
+                    aligned: [...reels.children].every((el, i, all) => {const r=el.getBoundingClientRect(); return r.width > 0 && Math.abs(r.top - all[0].getBoundingClientRect().top) < 1 && (i===0 || Math.abs(r.left - all[i-1].getBoundingClientRect().right) < 1);})});
+            }).observe(document.getElementById('query-result'), {childList:true, subtree:true});
+        }""")
+        self.fixture.query_response = {"status": "released", "count": 66}
+        self.run_query()
+        self.released(66)
+        self.assertIn("66", self.result().aria_snapshot())
+        expect(self.page.locator(".digit-reels")).to_have_count(0, timeout=2000)
+        captures = self.page.evaluate("window.reelCaptures")
+        self.assertTrue(captures)
+        self.assertTrue(all(c == {"target":"66", "exact":"66", "hidden":"true", "animation":"digit-roll", "aligned":True} for c in captures))
+        # A fresh real receipt with a different count rolls only the new target.
+        self.fixture.query_response = {"status":"released","count":198}
+        self.run_query()
+        self.released(198)
+        self.open_customization()
+        self.page.get_by_label("Lab threshold").fill("6.25")
+        self.absent()
+        self.assertEqual(self.page.locator(".digit-reels").count(), 0)
+        self.fixture.query_response = {"status":"withheld","count":3,"reason":"PRIVATE_CANARY"}
+        self.run_query()
+        self.withheld()
+        self.assertEqual(self.page.locator(".digit-reels").count(), 0)
+        self.assertTrue(all(c['target'] in ('66','198') and c['target']==c['exact'] for c in self.page.evaluate('window.reelCaptures')))
+        # Motion-sensitive and forced-color users still get the exact instant result.
+        for media in ({"reduced_motion":"reduce"},{"reduced_motion":"no-preference","forced_colors":"active"}):
+            self.page.emulate_media(**media)
+            self.fixture.query_response = {"status":"released","count":21}
+            self.run_query()
+            self.released(21)
+            self.assertEqual(self.page.locator(".digit-reels").count(), 0)
+            self.assertIn("21", self.result().aria_snapshot())
+        self.page.emulate_media(reduced_motion="no-preference", forced_colors="none")
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        self.page.evaluate("document.documentElement.style.fontSize = '200%'")
+        self.fixture.query_response = {"status":"released","count":9999999}
+        self.run_query()
+        self.released(9999999)
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        expect(self.page.locator(".digit-reels")).to_have_count(0)
+
     def test_released_value_exact_text_and_forced_colors(self):
         self.ready()
         self.page.set_viewport_size({"width":320,"height":720})

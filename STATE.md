@@ -1,6 +1,6 @@
 # TRACE — Development State
 
-**Current phase: verified functional release and T014 audit correction.** T000–T012 are merged; T014 audit corrections are merged after exact engineering verification. T013 remains a separate rejected visual checkpoint; T015 research-brief candidate is awaiting regression gates and owner visual approval. Submission not yet made. Read this first.
+**Current phase: verified functional release and T014 audit correction.** T000–T012 are merged; T014 audit corrections are merged after exact engineering verification. T013 remains a separate rejected visual checkpoint; T015 research-brief candidate is implemented on [draft PR #22](https://github.com/ThunderKhan/trace/pull/22); prior exact visual candidate passed all gates, and the owner-requested result motion follow-up needs fresh exact-candidate evidence and visual approval. Submission not yet made. Read this first.
 
 - Documentation, ENGINEERING.md, AGENTS.md, 213 licensed skills and T000 executable contracts are merged into `main`.
 - [Index](docs/01_INDEX.md), [approved architecture](docs/10_ARCHITECTURE_DECISION.md), [plan](docs/11_IMPLEMENTATION_PLAN.md), [ticket system](docs/tickets/00_TICKET_SYSTEM.md).
@@ -24,7 +24,7 @@
 | T012 | Derived corruption demo | DONE | Demo | ticket/t012 | Eight real PASS outcomes; six focused tests, root independent review | [PR #13](https://github.com/ThunderKhan/trace/pull/13) merged |
 | T013 | Visual dashboard | SUPERSEDED (unmerged) | Frontend | ticket/t013-dashboard | Prior separate candidate; owner rejected crowded direction | [PR #17](https://github.com/ThunderKhan/trace/pull/17) draft |
 | T014 | Organizer-brief audit corrections | DONE | Integration | fix/audit-readiness | trace-v2; 352/349 Linux/Windows, real browser, 11 Chromium, 8 demo checks, reverified 66 | [PR #21](https://github.com/ThunderKhan/trace/pull/21) merged |
-| T015 | Research brief / structured editor / verification | IN_REVIEW | Frontend | ticket/t015-research-brief | Real approved-state screenshots captured; regression gates and owner approval pending | Separate draft candidate |
+| T015 | Research brief / structured editor / verification | IN_REVIEW | Frontend | ticket/t015-research-brief | Prior exact visual candidate verified; motion follow-up requires fresh gate and owner approval | [PR #22](https://github.com/ThunderKhan/trace/pull/22) draft |
 
 After T000’s approved, independently tested contract, T001–T007 can start simultaneously in isolated worktrees without dependencies on another implementation ticket. No shared file edits except designated owner. Actual integration/release naturally have prerequisites. Final visual refinements occur only with user direction, without holding backend work.
 

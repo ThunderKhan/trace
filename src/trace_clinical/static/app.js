@@ -184,6 +184,43 @@ function completionCheck() {
   return svg;
 }
 
+function animateReleasedCount(value) {
+  const digits = value.textContent;
+  // The visible reels show only the released target digits, never a count-up,
+  // previous membership, or intermediate numeric values. Keep exact readable
+  // text in the accessible tree and skip motion for constrained presentations.
+  if (digits.length > 7 || window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
+  // If the approved text already wraps at narrow or enlarged layouts, retain
+  // its readable static presentation rather than compress or split any reel.
+  if (!value.getClientRects().length || value.getBoundingClientRect().height > parseFloat(getComputedStyle(value).lineHeight) + 1) return;
+  const exact = document.createElement("span");
+  exact.className = "count-exact";
+  exact.textContent = digits;
+  const reels = document.createElement("span");
+  reels.className = "digit-reels";
+  reels.setAttribute("aria-hidden", "true");
+  for (const digit of digits) {
+    const frame = document.createElement("span");
+    frame.className = "digit-window";
+    const target = document.createElement("span");
+    target.className = "digit-roller";
+    target.dataset.digit = digit;
+    frame.append(target);
+    reels.append(frame);
+  }
+  value.classList.add("rolling");
+  value.replaceChildren(exact, reels);
+  // Remove decoration after the finite entrance. A hidden/navigated view or
+  // interrupted animation must not replay when the researcher returns.
+  const settle = () => {
+    value.classList.remove("rolling");
+    value.textContent = digits;
+  };
+  exact.addEventListener("animationend", settle, {once: true});
+  exact.addEventListener("animationcancel", settle, {once: true});
+  setTimeout(() => { if (value.isConnected && value.classList.contains("rolling")) settle(); }, 400);
+}
+
 function setResult(message, state = "idle", count = null) {
   resultPanel.hidden = state === "idle";
   result.dataset.state = state;
@@ -202,6 +239,7 @@ function setResult(message, state = "idle", count = null) {
   description.className = "result-description";
   description.textContent = " distinct patients.";
   result.replaceChildren(value, description);
+  animateReleasedCount(value);
 }
 
 function showVerifiedMembership(elapsedMs) {

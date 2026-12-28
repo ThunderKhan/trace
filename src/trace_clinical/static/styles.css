@@ -103,6 +103,21 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 .result-value { color: var(--ink); font-size: 1.125rem; line-height: 1.4; font-weight: 500; }
 .result-value[data-state="released"] { display: flex; flex-direction: column; align-items: start; gap: var(--s2); }
 .result-count { display: block; max-inline-size: 100%; font-size: 6rem; font-weight: 600; line-height: .96; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* A single finite, synchronized reel entrance; underlying exact text owns
+   all layout and accessibility, with no display of fabricated intermediate counts. */
+.result-count.rolling { position: relative; }
+.rolling .count-exact { display: block; animation: count-reveal 300ms steps(1, end) both; }
+.digit-reels { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: start; overflow: hidden; pointer-events: none; animation: reels-dismiss 300ms steps(1, end) both; }
+.digit-window { display: block; min-inline-size: 0; overflow: hidden; block-size: .96em; }
+.digit-roller { display: block; animation: digit-roll 300ms cubic-bezier(.23, 1, .32, 1) both; }
+.digit-roller::before { content: attr(data-digit); }
+@keyframes digit-roll { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes count-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reels-dismiss { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .digit-reels { display: none; }
+  .rolling .count-exact { animation: none !important; opacity: 1; }
+}
 .result-count.long { font-size: 2rem; line-height: 1.2; letter-spacing: -.015em; }
 .result-description { display: block; color: var(--body); font-size: 1.125rem; font-weight: 500; line-height: 1.4; }
 #query-verification { color: var(--ink); margin-block-start: var(--s6); font-weight: 500; max-inline-size: 45ch; }
