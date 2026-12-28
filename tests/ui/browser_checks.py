@@ -180,7 +180,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#builder-heading")).to_be_focused()
 
     def open_verification(self):
-        self.page.get_by_role("link", name="Verification", exact=True).click()
+        self.page.get_by_role("link", name="Docs", exact=True).click()
         expect(self.page.locator("#verification")).to_be_visible()
 
     def run_query(self):
@@ -477,14 +477,83 @@ class BrowserChecks(unittest.TestCase):
             self.assertAlmostEqual(label['x'],edge,delta=.5)
         self.assertAlmostEqual(boxes['rows'][0]['b'],boxes['rows'][1]['y'],delta=.5)
         self.assertTrue(all(row['h']>=44 for row in boxes['rows']))
-        self.page.get_by_role('link',name='Verification',exact=True).click()
+        self.page.get_by_role('link',name='Docs',exact=True).click()
         expect(self.page.locator('#verification')).to_be_visible()
         self.assertAlmostEqual(self.page.locator('.site-header').bounding_box()['height'],
                                self.page.locator('.workspace-shell').bounding_box()['height'],delta=.5)
         self.page.set_viewport_size({"width":390,"height":844})
         expect(self.page.get_by_role('link',name='Research',exact=True)).to_be_visible()
-        expect(self.page.get_by_role('link',name='Verification',exact=True)).to_be_visible()
+        expect(self.page.get_by_role('link',name='Docs',exact=True)).to_be_visible()
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+
+    def test_sidebar_collapse_keeps_spine_navigation_and_query_state(self):
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.ready()
+        self.run_query()
+        self.released()
+        toggle = self.page.get_by_role("button", name="Collapse sidebar")
+        expect(toggle).to_have_attribute("aria-controls", "workspace-sidebar")
+        expect(toggle).to_have_attribute("aria-expanded", "true")
+        self.assertEqual(len(self.fixture.requests), 1)
+        geometry = """() => {
+            const rect = el => { const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}; };
+            return {rail:rect(document.querySelector('#workspace-sidebar')),toggle:rect(document.querySelector('#sidebar-toggle')),
+              icons:[...document.querySelectorAll('nav a svg')].map(rect),rows:[...document.querySelectorAll('nav a')].map(rect)};
+        }"""
+        opened = self.page.evaluate(geometry)
+        self.assertAlmostEqual(opened['toggle']['x']+opened['toggle']['w']/2,
+                               opened['rail']['x']+opened['rail']['w']-(opened['icons'][0]['x']+opened['icons'][0]['w']/2-opened['rail']['x']),delta=.5)
+        toggle.focus()
+        self.page.keyboard.press("Space")
+        expect(self.page.get_by_role("button", name="Expand sidebar")).to_have_attribute("aria-expanded", "false")
+        expect(self.page.locator("nav a span").first).not_to_be_visible()
+        expect(self.page.locator(".wordmark")).not_to_be_visible()
+        self.page.wait_for_timeout(240)
+        closed = self.page.evaluate(geometry)
+        self.assertAlmostEqual(closed['rail']['w'],64,delta=.5)
+        for before,after in zip(opened['icons'],closed['icons']):
+            self.assertAlmostEqual(before['x'],after['x'],delta=.5)
+            self.assertAlmostEqual(before['y'],after['y'],delta=.5)
+        self.assertAlmostEqual(closed['toggle']['x']+closed['toggle']['w']/2,
+                               closed['icons'][0]['x']+closed['icons'][0]['w']/2,delta=.5)
+        for row in closed['rows']:
+            self.assertAlmostEqual(row['w'],44,delta=.5)
+            self.assertAlmostEqual(row['h'],44,delta=.5)
+        expect(self.page.get_by_role("link",name="Research",exact=True)).to_have_attribute("title","Research")
+        self.page.keyboard.press("Tab")
+        expect(self.page.get_by_role("link",name="Research",exact=True)).to_be_focused()
+        self.assertEqual(self.page.locator("nav a:first-child").evaluate("el=>getComputedStyle(el).outlineStyle"),"solid")
+        self.page.get_by_role("link",name="Docs",exact=True).click()
+        expect(self.page.locator("#verification")).to_be_visible()
+        expect(self.page.get_by_role("link",name="Docs",exact=True)).to_have_attribute("aria-current","page")
+        self.open_research()
+        self.released()
+        expect(self.page.locator("#download-receipt")).to_be_enabled()
+        self.assertEqual(len(self.fixture.requests),1)
+        self.open_customization()
+        self.page.get_by_role("button",name="Expand sidebar").click()
+        expect(self.page.get_by_role("button",name="Collapse sidebar")).to_have_attribute("aria-expanded","true")
+        expect(self.page.locator("#builder")).to_be_visible()
+        expect(self.page.locator("#lab-threshold")).to_have_value("5.7")
+        self.page.locator("#lab-threshold").fill("6.25")
+        self.page.get_by_role("button",name="Collapse sidebar").click()
+        expect(self.page.locator("#lab-threshold")).to_have_value("6.25")
+        expect(self.page.get_by_role("button",name="Expand sidebar")).to_have_attribute("aria-expanded","false")
+        self.page.set_viewport_size({"width":390,"height":844})
+        expect(self.page.locator("#sidebar-toggle")).not_to_be_visible()
+        expect(self.page.locator("nav a span").first).to_be_visible()
+        expect(self.page.locator(".wordmark")).to_have_attribute("tabindex","0")
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        expect(self.page.locator("#lab-threshold")).to_have_value("6.25")
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.page.emulate_media(reduced_motion="reduce")
+        expand = self.page.get_by_role("button",name="Expand sidebar")
+        expect(expand).to_be_visible()
+        self.assertEqual(self.page.locator(".workspace-shell").evaluate("el=>getComputedStyle(el).transitionDuration"),"0s")
+        expand.click()
+        expect(self.page.locator("nav a span").first).to_be_visible()
+        expect(self.page.get_by_role("button",name="Collapse sidebar")).to_have_attribute("aria-expanded","true")
+        self.assertEqual(len(self.fixture.requests),1)
 
     def test_dashboard_live_summary_and_official_proof_are_scoped(self):
         self.page.set_viewport_size({"width":1440,"height":900})

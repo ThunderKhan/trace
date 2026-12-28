@@ -49,6 +49,31 @@ const pages = {research: byId("research"), builder: byId("builder"), verificatio
 const headings = {research: summary, builder: byId("builder-heading"), verification: byId("verification-heading")};
 const pageTitles = {research: "Research", builder: "Build a query", verification: "Verification"};
 const navLinks = document.querySelectorAll("nav a");
+const shell = document.querySelector(".workspace-shell");
+const sidebarToggle = byId("sidebar-toggle");
+const brand = document.querySelector(".wordmark");
+const mobileNavigation = window.matchMedia("(max-width: 58rem)");
+
+function syncSidebar() {
+  const collapsed = shell.dataset.sidebarCollapsed === "true" && !mobileNavigation.matches;
+  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  sidebarToggle.setAttribute("aria-label", label);
+  sidebarToggle.title = label;
+  brand.tabIndex = collapsed ? -1 : 0;
+  if (collapsed) brand.setAttribute("aria-hidden", "true");
+  else brand.removeAttribute("aria-hidden");
+  for (const link of navLinks) {
+    if (collapsed) link.title = link.getAttribute("aria-label");
+    else link.removeAttribute("title");
+  }
+}
+sidebarToggle.addEventListener("click", () => {
+  if (mobileNavigation.matches) return;
+  shell.dataset.sidebarCollapsed = String(shell.dataset.sidebarCollapsed !== "true");
+  syncSidebar();
+});
+mobileNavigation.addEventListener("change", syncSidebar);
 const CODE = /^[A-Za-z0-9][A-Za-z0-9.:-]{0,39}$/;
 const INGREDIENT = /^[a-z0-9][a-z0-9 (),.'/-]{0,95}$/;
 const DECIMAL = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?$/;
@@ -604,7 +629,7 @@ byId("skip-link").addEventListener("click", (event) => {
   headings[activePage].focus();
 });
 window.addEventListener("offline", handleOffline);
-for (const link of [...navLinks, byId("edit-criteria"), document.querySelector(".wordmark")]) {
+for (const link of [...navLinks, byId("edit-criteria"), brand]) {
   link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -624,6 +649,8 @@ window.addEventListener("popstate", () => {
   }, 0);
 });
 byId("navigation").hidden = false;
+sidebarToggle.hidden = false;
+syncSidebar();
 byId("edit-criteria").hidden = false;
 byId("js-notice").hidden = true;
 byId("reset-query").disabled = false;

@@ -12,12 +12,15 @@
 <body>
   <a class="skip-link" id="skip-link" href="#main">Skip to content</a>
   <div class="workspace-shell">
-  <aside class="site-header" aria-label="Workspace sidebar">
+  <aside id="workspace-sidebar" class="site-header" aria-label="Workspace sidebar">
     <div class="header-inner">
-      <a class="wordmark" href="#research" aria-label="TRACE, research"><img src="/static/trace-mark.svg" width="24" height="24" alt="" aria-hidden="true"><span class="brand-label">TRACE</span></a>
+      <div class="sidebar-brand">
+        <a class="wordmark" href="#research" aria-label="TRACE, research"><img src="/static/trace-mark.svg" width="24" height="24" alt="" aria-hidden="true"><span class="brand-label">TRACE</span></a>
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"/><path d="M7.25 4v12"/><path class="sidebar-chevron" d="m12.75 7.5-2.5 2.5 2.5 2.5"/></svg></button>
+      </div>
       <nav id="navigation" aria-label="Workspace" hidden>
-        <a href="#research" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 5h13M3.5 10h8M3.5 15h13"/><rect x="13.2" y="8" width="3.3" height="4" rx=".8"/></svg><span>Research</span></a>
-        <a href="#verification"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m7 10 2 2.1 4-4.3"/></svg><span>Verification</span></a>
+        <a href="#research" aria-label="Research" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 5h13M3.5 10h8M3.5 15h13"/><rect x="13.2" y="8" width="3.3" height="4" rx=".8"/></svg><span>Research</span></a>
+        <a href="#verification" aria-label="Docs"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 3.75h6.5l3.5 3.5v9H5zM11.5 3.75v3.5H15M7.5 10h5M7.5 13h5"/></svg><span>Docs</span></a>
       </nav>
     </div>
   </aside>
