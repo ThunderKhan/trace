@@ -14,7 +14,7 @@ from trace_clinical.contracts import (
     Medication, Observation, Outcome, Patient, SourceRow,
 )
 from trace_clinical.intake import read_rows, source_fingerprint
-from trace_clinical.snapshot import SnapshotError, publish_snapshot, state_lock
+from trace_clinical.snapshot import SOURCE_VERIFICATION_SCOPE, SnapshotError, publish_snapshot, state_lock
 
 KEY_FINGERPRINT = hashlib.sha256(b"test-only key identity").hexdigest()
 PATIENT_KEY = hashlib.sha256(b"test-only patient key").hexdigest()
@@ -91,6 +91,7 @@ def test_reconciliation_readonly_reopen_and_logical_rerun(tmp_path, capsys):
     metadata, accounting, ledger, capabilities, hits, counts, values, schema = check(first)
     assert metadata["approved"] == "1"
     assert metadata["verification"] == "not_run"
+    assert "source_verification_scope" not in metadata
     assert metadata["source_fingerprint"] == source_fingerprint(data)
     assert accounting == [
         ("conditions", 1, 1, 0, 0), ("medications", 1, 1, 0, 0),
@@ -136,6 +137,40 @@ def test_independent_verification_reads_unapproved_closed_candidate(tmp_path):
     assert m["verification"] == "passed"
     assert m["verification_preset"] == PRESET_ID
     assert m["verification_snapshot"] == m["snapshot_id"]
+    assert "source_verification_scope" not in m  # legacy verifier must never certify the new suite
+
+
+@pytest.mark.parametrize("status", ["passed", "withheld"])
+def test_protocol_scope_marker_written_only_after_explicit_gate(tmp_path, status):
+    data, state = tmp_path / "input", tmp_path / "state"
+    make_source(data)
+    calls = 0
+
+    def verify_protocols(candidate):
+        nonlocal calls
+        calls += 1
+        with duckdb.connect(str(candidate), read_only=True) as db:
+            metadata = dict(db.execute("SELECT name,value FROM metadata").fetchall())
+            assert metadata["approved"] == "0"
+            assert metadata["verification"] == "not_run"
+            assert "source_verification_scope" not in metadata
+        return status
+
+    published = publish(data, state, verify_protocols=verify_protocols)
+    metadata = check(published)[0]
+    assert calls == 1
+    assert metadata["approved"] == "1"
+    assert metadata["verification"] == status
+    assert metadata["verification_snapshot"] == metadata["snapshot_id"]
+    assert metadata["source_verification_scope"] == SOURCE_VERIFICATION_SCOPE
+    prior = published.read_bytes()
+    with pytest.raises(SnapshotError, match="verification scope"):
+        publish(data, state, verify=lambda _: "passed", verify_protocols=verify_protocols)
+    assert calls == 1
+    assert published.read_bytes() == prior
+    with pytest.raises(SnapshotError, match="verification did not succeed"):
+        publish(data, state, verify_protocols=lambda _: "failed")
+    assert published.read_bytes() == prior
 
 
 def test_failures_preserve_previous_snapshot_bytes(tmp_path, monkeypatch):
@@ -172,7 +207,8 @@ def test_failures_preserve_previous_snapshot_bytes(tmp_path, monkeypatch):
     assert previous.read_bytes() == prior
 
 
-def test_source_mutation_during_verification_preserves_old_snapshot(tmp_path):
+@pytest.mark.parametrize("verification_keyword", ["verify", "verify_protocols"])
+def test_source_mutation_during_verification_preserves_old_snapshot(tmp_path, verification_keyword):
     data, state = tmp_path / "input", tmp_path / "state"
     make_source(data)
     path = publish(data, state)
@@ -184,7 +220,7 @@ def test_source_mutation_during_verification_preserves_old_snapshot(tmp_path):
         return "passed"
 
     with pytest.raises(SnapshotError, match="source changed"):
-        publish(data, state, verify=mutate_source)
+        publish(data, state, **{verification_keyword: mutate_source})
     assert path.read_bytes() == old
 
 

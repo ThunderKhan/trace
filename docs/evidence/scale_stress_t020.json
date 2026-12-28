@@ -1,0 +1,110 @@
+{
+  "workload": "generated-only deterministic clinical fixture patterns; not representative production data",
+  "patients": 10000,
+  "source_rows": 5000000,
+  "source_bytes": {
+    "patients.csv": 890196,
+    "observations.csv": 311075712,
+    "conditions.csv": 7682147,
+    "medications.csv": 107818957
+  },
+  "generation_s": 40.22,
+  "accounting": {
+    "patients": {
+      "total": 10000,
+      "accepted": 10000,
+      "rejected": 0,
+      "duplicate": 0
+    },
+    "conditions": {
+      "total": 100000,
+      "accepted": 99800,
+      "rejected": 100,
+      "duplicate": 100
+    },
+    "medications": {
+      "total": 1000000,
+      "accepted": 999800,
+      "rejected": 100,
+      "duplicate": 100
+    },
+    "observations": {
+      "total": 3890000,
+      "accepted": 3889600,
+      "rejected": 300,
+      "duplicate": 100
+    }
+  },
+  "independent_expected_counts": {
+    "official": 2000,
+    "diagnosis": 7000,
+    "medication": 7000,
+    "lab": 8000
+  },
+  "rejection_reasons": {
+    "patients": {},
+    "conditions": {
+      "orphan_patient": 100
+    },
+    "medications": {
+      "unknown_ingredient": 100
+    },
+    "observations": {
+      "invalid_date": 100,
+      "orphan_patient": 100,
+      "unsupported_unit": 100
+    }
+  },
+  "normalization_rule_hits": {
+    "patients": {},
+    "conditions": {
+      "date_normalized": 20000,
+      "missing_optional": 99800
+    },
+    "medications": {
+      "case_normalized": 999800,
+      "date_normalized": 200000,
+      "ingredient_normalized": 999800,
+      "missing_optional": 749700,
+      "stop_cleared": 100
+    },
+    "observations": {
+      "date_normalized": 780000,
+      "text_value_redacted": 480000,
+      "unit_converted": 240000
+    }
+  },
+  "native_ingest_s": 562.13,
+  "ingest_rows_per_s": 8894.69,
+  "peak_ingest_rss_kib": 2616744,
+  "peak_working_bytes_observed": 131608609,
+  "snapshot_bytes": 131608576,
+  "private_state_bytes": 131608609,
+  "exact_membership_agreement": "pass (four hand labels vs SQL vs accepted Python vs independent raw source)",
+  "independent_post_ingest_check_s": 28.57,
+  "native_server_startup_s": 6.69,
+  "verified_query_latency": {
+    "official": {
+      "median_ms": 688.78,
+      "max_ms": 792.7,
+      "samples": 3
+    },
+    "diagnosis": {
+      "median_ms": 33.07,
+      "max_ms": 66.56,
+      "samples": 3
+    },
+    "medication": {
+      "median_ms": 148.12,
+      "max_ms": 260.48,
+      "samples": 3
+    },
+    "lab": {
+      "median_ms": 454.62,
+      "max_ms": 477.84,
+      "samples": 3
+    }
+  },
+  "privacy_boundary_checks": "unsupported and zero-result query withheld without count or receipt",
+  "source_and_snapshot_unchanged": true
+}

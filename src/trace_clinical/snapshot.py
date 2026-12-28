@@ -25,6 +25,7 @@ from .state import private_file_owner, protect_candidate_directory
 from .validation import exact_decimal
 
 BATCH_SIZE = 8192
+SOURCE_VERIFICATION_SCOPE = "four-fixed-protocols-v1"
 RECORD_TYPES = {
     "patients": Patient, "conditions": Condition,
     "medications": Medication, "observations": Observation,
@@ -257,8 +258,11 @@ def publish_snapshot(
     lock: StateLock, *, data_dir: Path, source_fingerprint_before: str,
     rows: Mapping[Source, Iterable[RowResult]], key_fingerprint: str,
     rules_version: str, verify: Callable[[Path], Verification] | None = None,
+    verify_protocols: Callable[[Path], Verification] | None = None,
 ) -> Path:
     """Build, reconcile, independently verify, then atomically replace under lock."""
+    if verify is not None and verify_protocols is not None:
+        raise SnapshotError("choose one candidate verification scope")
     if not lock._active:
         raise SnapshotError("active state lock required")
     if set(rows) != set(HEADERS):
@@ -306,19 +310,25 @@ def publish_snapshot(
                 if count_records(data_dir, source) != counts.total:
                     raise SnapshotError("source rows failed reconciliation")
             _validate_candidate(candidate, metadata, accounting)
-            if verify is not None:
-                status = verify(candidate)
+            verifier = verify_protocols if verify_protocols is not None else verify
+            if verifier is not None:
+                status = verifier(candidate)
                 if status not in ("passed", "withheld"):
                     raise SnapshotError("candidate verification did not succeed")
                 metadata.update(
                     verification=status, verification_preset=PRESET_ID,
                     verification_snapshot=metadata["snapshot_id"],
                 )
+                if verify_protocols is not None:
+                    metadata["source_verification_scope"] = SOURCE_VERIFICATION_SCOPE
             metadata["approved"] = "1"
             with duckdb.connect(str(candidate)) as conn:
                 conn.execute("BEGIN TRANSACTION")
                 for name in ("verification", "verification_preset", "verification_snapshot", "approved"):
                     conn.execute("UPDATE metadata SET value=? WHERE name=?", (metadata[name], name))
+                if "source_verification_scope" in metadata:
+                    conn.execute("INSERT INTO metadata VALUES (?,?)",
+                                 ("source_verification_scope", SOURCE_VERIFICATION_SCOPE))
                 conn.execute("COMMIT")
                 conn.execute("CHECKPOINT")
             _validate_candidate(candidate, metadata, accounting)
