@@ -12,10 +12,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse
 
-from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, Released, RULES_VERSION, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
+from .contracts import ErrorEnvelope, Health, PRESET_ID, Quality, QuerySpec, Released, RULES_VERSION, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
 from .quality import snapshot_quality
 from .release import release_query
 from .receipt import ReceiptContext, VerifiedReleased, build_receipt
+from .snapshot import SOURCE_VERIFICATION_SCOPE
 from .snapshot_verify import AcceptedSnapshotOracle
 
 _MAX_QUERY_BYTES = 4096
@@ -44,6 +45,10 @@ def _open_snapshot(state_dir: Path) -> _Snapshot:
             metadata.get("schema_version") != SCHEMA_VERSION
             or metadata.get("approved") != "1"
             or metadata.get("rules_version") != RULES_VERSION
+            or metadata.get("source_verification_scope") != SOURCE_VERIFICATION_SCOPE
+            or metadata.get("verification") not in ("passed", "withheld")
+            or metadata.get("verification_preset") != PRESET_ID
+            or metadata.get("verification_snapshot") != metadata.get("snapshot_id")
             or not all(metadata.get(k) for k in
                        ("key_fingerprint", "source_fingerprint", "snapshot_id"))
         ):

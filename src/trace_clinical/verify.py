@@ -1,7 +1,7 @@
-"""Independent, private reference evaluation of TRACE's official preset.
+"""Independent, private reference evaluation of TRACE's four fixed protocols.
 
 Reads the four source files separately from the normalizer and SQL engine.
-Its only public-facing result is a verification status, never member IDs.
+Its only public-facing result is the official verification status, never member IDs.
 """
 import csv
 import hashlib
@@ -245,9 +245,11 @@ def _adults_at_first_use(first: dict[str, date], diagnosed: set[str],
 
 
 def _labs(directory: Path, birthdays: dict[str, date], first: dict[str, date],
-          eligible: set[str]) -> tuple[set[str], bool, bool]:
-    members: set[str] = set()
+          eligible: set[str]) -> tuple[set[str], set[str], bool, bool]:
+    official_members: set[str] = set()
+    any_day_members: set[str] = set()
     supported = blocked = False
+    threshold = Decimal("5.7")
     for row in _rows(directory, "observations", _HBA1C):
         identifier = row["PATIENT"]
         if identifier not in birthdays:
@@ -259,15 +261,29 @@ def _labs(directory: Path, birthdays: dict[str, date], first: dict[str, date],
             blocked = True
             continue
         supported = True
-        if identifier in eligible and sampled > first[identifier] and value > Decimal("5.7"):
-            members.add(identifier)
-    return members, supported, blocked
+        if value > threshold:
+            any_day_members.add(identifier)
+            if identifier in eligible and sampled > first[identifier]:
+                official_members.add(identifier)
+    return official_members, any_day_members, supported, blocked
 
 
-def reference_preset(data_dir: Path, key: bytes) -> ReferenceResult:
-    """Return a private membership set, None if any preset target is unsupported.
+def _pseudonymize(members: Collection[str], key: bytes) -> frozenset[str]:
+    pseudonyms = frozenset(
+        hmac.new(key, b"trace:v1:patient\x00" + identifier.encode("utf-8"), hashlib.sha256).hexdigest()
+        for identifier in members
+    )
+    if len(pseudonyms) != len(members):
+        raise ReferenceError("verification key collision")
+    return pseudonyms
 
-    Only for local integration and independent tests. Do not serialize.
+
+def reference_protocol_memberships(data_dir: Path, key: bytes) -> dict[str, frozenset[str] | None]:
+    """Return private exact sets for the four fixed, source-derived protocols.
+
+    None denotes an unsupported/blocked target; a supported empty set is a
+    distinct result. These memberships are never public or serialized. The
+    three standalone proofs have no clinical filters from the official cohort.
     This is not an exhaustive clinical or vocabulary completeness claim.
     """
     if len(key) != 32:
@@ -277,16 +293,23 @@ def reference_preset(data_dir: Path, key: bytes) -> ReferenceResult:
     diagnosed, diagnosis_block = _diagnoses(directory, birthdays)
     first, medication_block = _first_exposures(directory, birthdays)
     eligible = _adults_at_first_use(first, diagnosed, birthdays)
-    members, lab_supported, lab_block = _labs(directory, birthdays, first, eligible)
-    if diagnosis_block or medication_block or lab_block or not (diagnosed and first and lab_supported):
-        return ReferenceResult(None)
-    pseudonyms = frozenset(
-        hmac.new(key, b"trace:v1:patient\x00" + identifier.encode("utf-8"), hashlib.sha256).hexdigest()
-        for identifier in members
-    )
-    if len(pseudonyms) != len(members):
-        raise ReferenceError("verification key collision")
-    return ReferenceResult(pseudonyms)
+    official, any_day, lab_supported, lab_block = _labs(directory, birthdays, first, eligible)
+
+    diagnosis_supported = bool(diagnosed) and not diagnosis_block
+    medication_supported = bool(first) and not medication_block
+    lab_supported = lab_supported and not lab_block
+    official_supported = diagnosis_supported and medication_supported and lab_supported
+    return {
+        "official": _pseudonymize(official, key) if official_supported else None,
+        "diagnosis": _pseudonymize(diagnosed, key) if diagnosis_supported else None,
+        "medication": _pseudonymize(first.keys(), key) if medication_supported else None,
+        "lab": _pseudonymize(any_day, key) if lab_supported else None,
+    }
+
+
+def reference_preset(data_dir: Path, key: bytes) -> ReferenceResult:
+    """Return the official private set through the existing verifier interface."""
+    return ReferenceResult(reference_protocol_memberships(data_dir, key)["official"])
 
 
 def compare_membership(reference: ReferenceResult,

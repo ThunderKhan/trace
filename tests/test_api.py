@@ -4,11 +4,13 @@ from fastapi.testclient import TestClient
 
 from trace_clinical.api import create_app
 from trace_clinical.contracts import PRESET, PRESET_ID, RULES_VERSION, SCOPE, SNAPSHOT_FILE
+from trace_clinical.snapshot import SOURCE_VERIFICATION_SCOPE
 from tests.test_query import seed
 
 
 def make_snapshot(directory, *, n=10, approved="1", version="1", verification="passed",
-                  snapshot_binding="snapshot-test", preset_binding=PRESET_ID, blocked=False):
+                  snapshot_binding="snapshot-test", preset_binding=PRESET_ID, blocked=False,
+                  source_verification_scope=SOURCE_VERIFICATION_SCOPE):
     with duckdb.connect(str(directory / SNAPSHOT_FILE), config={"threads":1}) as db:
         seed(db, n)
         db.executemany("INSERT INTO metadata VALUES (?,?)", [
@@ -18,6 +20,9 @@ def make_snapshot(directory, *, n=10, approved="1", version="1", verification="p
             ("verification",verification), ("verification_preset",preset_binding),
             ("verification_snapshot",snapshot_binding),
         ])
+        if source_verification_scope is not None:
+            db.execute("INSERT INTO metadata VALUES (?,?)",
+                       ("source_verification_scope", source_verification_scope))
         if blocked:
             db.execute("UPDATE capabilities SET blocked=true WHERE kind='ingredient' AND target='metformin'")
 
@@ -96,12 +101,19 @@ def test_missing_snapshot_not_created(tmp_path):
     assert not (tmp_path/SNAPSHOT_FILE).exists()
 
 
-@pytest.mark.parametrize("options",[{"snapshot_binding":"old-snapshot"},{"preset_binding":"other-preset"}])
-def test_stale_verification_not_claimed(tmp_path,options):
-    make_snapshot(tmp_path,**options)
+@pytest.mark.parametrize("options", [
+    {"snapshot_binding": "old-snapshot"}, {"preset_binding": "other-preset"},
+    {"verification": "not_run"}, {"verification": "failed"},
+    {"source_verification_scope": None},
+    {"source_verification_scope": "TEST_ONLY_PRIVATE_CANARY"},
+])
+def test_stale_verification_not_served(tmp_path, options):
+    make_snapshot(tmp_path, **options)
     with client(tmp_path) as c:
-        assert c.get("/quality").json()["verification"] == "not_run"
-        assert c.post("/query",json=PRESET).json()["count"] == 10
+        for response in (c.get("/health"), c.get("/quality"), c.post("/query", json=PRESET),
+                         c.post("/query/verified", json=PRESET)):
+            assert response.status_code == 503
+            assert response.content == b'{"status":"unavailable"}'
 
 
 def test_snapshot_read_only_external_disabled(tmp_path):
