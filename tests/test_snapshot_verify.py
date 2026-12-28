@@ -71,7 +71,10 @@ def test_exact_decimal_same_event_and_leap_anniversary(snapshot):
     db.execute("INSERT INTO observations VALUES ('equal','4548-4','2019-01-01','numeric',?,NULL,'%')",[Decimal(high)])
     # A high result in the wrong unit or as text must not satisfy the % query.
     db.execute("INSERT INTO observations VALUES ('same','4548-4','2019-01-01','numeric',6.8,NULL,'g/L')")
-    db.execute("INSERT INTO observations VALUES ('same','4548-4','2019-01-01','text',NULL,'6.8','%')")
+    # Raw source text violates the certified redaction constraint; accepted categorical metadata remains nonnumeric.
+    with pytest.raises(duckdb.ConstraintException):
+        db.execute("INSERT INTO observations VALUES ('same','4548-4','2019-01-01','text',NULL,'6.8','%')")
+    db.execute("INSERT INTO observations VALUES ('same','4548-4','2019-01-01','text',NULL,'<redacted>','%')")
     oracle = AcceptedSnapshotOracle.from_db(db)
     assert oracle.membership(spec(lab=lab("=",threshold=high))) == {"equal"}
     assert oracle.membership(spec(lab=lab(">",threshold=lower))) == {"equal"}

@@ -32,7 +32,7 @@ def verified_response(payload, count):
         canonical["lab"].setdefault("timing", "any")
     return {"status": "released", "count": count, "receipt": {
         "receiptVersion": "1", "snapshotRef": "0123456789ab4cde8f0123456789abcd",
-        "rulesVersion": "trace-v1", "query": canonical, "count": count,
+        "rulesVersion": "trace-v2", "query": canonical, "count": count,
         "scope": SCOPE, "verification": {"status": "passed",
             "method": "accepted-snapshot-query-equivalence-v1"},
     }}
@@ -323,6 +323,7 @@ class BrowserChecks(unittest.TestCase):
         valid = verified_response(PRESET, 12)
         examples = []
         for key, value in (("count", 13), ("scope", "wrong"), ("snapshotRef", "not-a-uuid"),
+                           ("rulesVersion", "trace-v1"),
                            ("verification", {"status":"passed","method":"wrong"}),
                            ("query", {"diagnosisCode":"99999"})):
             invalid = deepcopy(valid)

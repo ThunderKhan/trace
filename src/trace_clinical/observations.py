@@ -144,13 +144,15 @@ def normalize_observation(row: SourceRow, patients: Mapping[str, Patient]) -> Ou
     canonical = _TEXT_UNITS.get(code)
     if canonical is None or unit != canonical:
         return Outcome(reason="unsupported_unit")
-    # Text records are private-only and never comparable with numeric observations.
+    # Categorical values may contain incidental identifiers. Preserve event structure,
+    # but do not retain source text or advertise a comparable lab capability.
     value = value.strip()
     if not value.isprintable():
         return Outcome(reason="unsupported_type")
     if value != fields["VALUE"]:
         hits.append("value_normalized")
+    hits.append("text_value_redacted")
     return Outcome(
-        record=Observation(patient.patient_key, code, day, "text", None, value, canonical or None),
+        record=Observation(patient.patient_key, code, day, "text", None, "<redacted>", canonical or None),
         hits=tuple(hits),
     )

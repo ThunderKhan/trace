@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse
 
-from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, Released, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
+from .contracts import ErrorEnvelope, Health, Quality, QuerySpec, Released, RULES_VERSION, SCHEMA_VERSION, SNAPSHOT_FILE, WireModel
 from .quality import snapshot_quality
 from .release import release_query
 from .receipt import ReceiptContext, VerifiedReleased, build_receipt
@@ -43,8 +43,9 @@ def _open_snapshot(state_dir: Path) -> _Snapshot:
         if (
             metadata.get("schema_version") != SCHEMA_VERSION
             or metadata.get("approved") != "1"
+            or metadata.get("rules_version") != RULES_VERSION
             or not all(metadata.get(k) for k in
-                       ("rules_version", "key_fingerprint", "source_fingerprint", "snapshot_id"))
+                       ("key_fingerprint", "source_fingerprint", "snapshot_id"))
         ):
             raise ValueError("snapshot unavailable")
         # Resolve the expected columns even if there are no rows or no prior verification.
