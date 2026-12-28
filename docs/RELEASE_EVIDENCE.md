@@ -1,4 +1,4 @@
-# TRACE final functional release evidence
+# TRACE functional release evidence
 
 Source baseline: **`91a40ec8f3e4a44bd8d285d7f77e1b64a4f9afb4`** (T000–T008 and T010–T012 merged). The clean installed wheel's 26 runtime files were compared byte-for-byte with this baseline. T009 adds documentation, hosted checks and release verification scripts, plus a narrowly scoped Windows default-file-owner correction discovered by the hosted test job. The clinical rules and Linux data-processing logic are unchanged. The release PR records the final Git head, repeat checks and hosted results separately.
 
@@ -48,3 +48,25 @@ python tests/release/native_browser.py --trace-executable <installed-trace> --st
 Prepublication privacy audit: 1,454 tracked/historical path names and 1,336 reachable/staged Git blobs inspected; no sensitive dataset/key/DB path, source patient GUID, pseudonym or linkage-key match, and no matched credential-token pattern. The 213 imported skill documents retain their license catalog. This targeted audit is evidence against accidental publication, not a general secret-detection guarantee. No actual source data, generated databases, keys, receipts or private diagnostics are uploaded to hosted CI. The pinned two-platform workflow checks generated fixtures and package resources; check its actual final PR result in GitHub Actions. Lighthouse was deferred for the owner's later supervised UI work; no score is claimed.
 
 The [proposal](PROPOSAL.md), [AI log](08_AI_LOG.md) and [demo runbook](DEMO_RUNBOOK.md) support the owner's final recording, resume and submission. No automatic deployment, video upload or event submission occurred.
+
+
+## T014 rules-v2 audit and fresh release proof
+
+Exact integrated code candidate [`347a904e85a5a7c00b045de14add2dc0d68fa8fa`](https://github.com/ThunderKhan/trace/commit/347a904e85a5a7c00b045de14add2dc0d68fa8fa), tree `87af52d70a6433b03a1a18e240efe66bf3a974b2` ([PR #21](https://github.com/ThunderKhan/trace/pull/21)). The final evidence-only documentation revision preserves all tested runtime and test files. The prior baseline above is historical. T014 restricts product identity evidence to accepted linked patients in both independent passes, redacts arbitrary categorical source values before storage, adds the owner-only audit command, and rejects stale `trace-v1` snapshots at API/CLI/report boundaries. Schema version remains 1 and re-ingestion preserves a legitimate existing linkage key; no old-rule state can be served or reported by the current rules. A new direct SQL fixture explicitly confirms non-redacted text violates the schema constraint while accepted categorical data remains nonnumeric.
+
+| Check | Measured result on trace-v2 |
+|---|---|
+| Official input | PDF-linked original archive fetched; all four file size and research checksum-prefix matches; source fingerprint after ingest unchanged |
+| Native installed wheel | Offline locked environment; wheel resource check and identical bytes for all 27 runtime source files; fresh private ingest exit 0 |
+| Supplied input reconciliation | 1,891,032 input rows; all four accepted + rejected + duplicate totals and named reason subtotals matched |
+| Categorical redaction and operator report | Real local `trace audit` independently checked rule counts; all accepted categorical cells contained only fixed marker, redaction hit count equals accepted text count; report remained private |
+| Official aggregate research question | **66** distinct patients; independent raw-source Verify passed, same exact accepted-snapshot SQL and Python membership |
+| Full-data Linux ingest | 325.35 s elapsed, 1,234,736 KiB peak RSS (~1.18 GiB); measured under local concurrent load, not a benchmark guarantee |
+| Seven receipt-bearing native HTTP query shapes | Median 230.04 ms, maximum 482.46 ms |
+| Local locked full suite | 352 passed, 1 platform-specific skip, one upstream test dependency warning (220.31 s) |
+| [Hosted CI](https://github.com/ThunderKhan/trace/actions/runs/52234689038) | Ubuntu 352 passed/1 skip; Windows 349 passed/4 skips; lock, native command and wheel resource checks passed on both |
+| Independent final regression review | 27 focused tests passed; confirmed orphan-neutral linked evidence, redaction and audit, stale rules refusal/rebuild, exact clinical boundaries |
+| Real Chromium | Installed actual-data receipt/download, alternate queries, withheld, stale, offline and privacy passed; 11/11 fixture browser tests including stale receipt rejection passed |
+| Compatible alternate fixture and deliberate corruptions | Clean installed build withheld a below-threshold fixture; audit reconciled; all 8/8 generated corruption outcomes passed |
+
+Reproduce with the README's native commands after re-ingestion. Supplied-data detailed audit counts, raw source data, linkage key, private paths and membership never leave owner-private state. The browser shell in this candidate is the verified functional design; separate dashboard PR #17 stays under owner review. These engineering checks do not imply video recording, deployment or submission.

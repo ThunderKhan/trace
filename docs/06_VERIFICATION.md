@@ -1,6 +1,6 @@
 # Verification and Privacy Safety Plan
 
-All cases below are planned until evidence recorded. Run against the supplied input and independently hand-labeled derived fixtures; never publish source patient data or raw identifiers.
+The cases below define test expectations; [release evidence](RELEASE_EVIDENCE.md#t014-rules-v2-audit-and-fresh-release-proof) records current verified engineering outcomes. Run against the supplied input and independently hand-labeled derived fixtures; never publish source patient data or raw identifiers.
 
 | Case | Expected outcome |
 |---|---|

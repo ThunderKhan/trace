@@ -1,12 +1,12 @@
 # TRACE short demonstration runbook
 
-The previous installed-wheel release returned 66, raw-source Verify passed, and all eight generated corruption cases passed. Record the actual frozen submission commit, and repeat checks after T014 changes. No recording or upload is implied by this plan. Do not display real or synthetic source rows, raw/pseudonymous patient IDs, exact private audit counts from supplied data, keys, paths, or the submission tracker.
+The verified T014 `trace-v2` installed-wheel candidate returned 66 with raw-source Verify and accepted-snapshot membership agreement, reconciled all 1,891,032 rows, and passed all eight generated corruption cases and actual browser receipt testing. Record the actual frozen submission commit after approval; repeat preflight on that exact candidate. No recording or upload is implied by this plan. Do not display real or synthetic source rows, raw/pseudonymous patient IDs, exact private audit counts from supplied data, keys, paths, or the submission tracker.
 
 ## Before recording
 
 1. On the chosen final candidate, install with `uv sync --locked`. Extract the organizer CSVs outside Git; choose an owner-private state directory outside the input and checkout.
 2. Run `uv run --locked trace ingest --data-dir <input-folder> --state-dir <private-state>`. Wait for successful publication. Don't reuse an old-version snapshot or claim an earlier result as current.
-3. After T014 is integrated and independently verified, run `uv run --locked trace audit --state-dir <private-state>` with no server running. Confirm reconciliation and rule hit counts privately; do not capture this supplied-data output. Show the command with placeholders or use only derived-fixture reporting when filming.
+3. On the freshly ingested current-rules candidate, run `uv run --locked trace audit --state-dir <private-state>` with no server running. Confirm reconciliation and rule hit counts privately; do not capture this supplied-data output. Show the command with placeholders or use only derived-fixture reporting when filming.
 4. Serve: `uv run --locked trace serve --state-dir <private-state>`. Open `http://127.0.0.1:8000/`; check readiness, actual official query, visible caveat, source proof and exact receipt. Preflight an alternate query and safe withheld result.
 5. In a separate terminal preflight `uv run --locked python -m trace_clinical.demo`. It creates its own labeled generated folders and prints safe named PASS/FAIL evidence, not real data. During recording run the actual command or capture the completed execution honestly with any pauses edited out. Do not manufacture successful output.
 

@@ -18,6 +18,7 @@
 | [12_VERIFICATION_ENHANCEMENT.md](12_VERIFICATION_ENHANCEMENT.md) | Approved verification, receipts and corruption-demo extension |
 | [contract.md](contract.md) | Executable pipeline, privacy, query and reporting contracts |
 | [PROPOSAL.md](PROPOSAL.md) / [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) | One-page proposal and short recording plan |
+| [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) | Measured historical baseline and verified T014 rules-v2 proof |
 
 ## Ticket framework
 
@@ -34,4 +35,4 @@
 - [ENGINEERING.md](../ENGINEERING.md) — engineering principles, invariants, verification and playbooks.
 - [.agents/skills](../.agents/skills) — imported portable agent skills; use the relevant skill only.
 
-Architecture and scoped counts were approved and the baseline release verified; historical evidence and current implementation status are separate. Final dashboard appearance remains owner-supervised. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
+Architecture and scoped counts were approved and the baseline release verified; T014 rules-v2 engineering gates also passed. Historical evidence and current candidate status are separate. Final dashboard appearance remains owner-supervised. The organizer's Problem 3 PDF and event rules are authoritative. Read the PRD, MVP and TRD first, then UI/UX and verification as needed. Keep docs synchronized with actual implementation and disclose deviations. Protect dataset and secrets; never commit or publish them.
