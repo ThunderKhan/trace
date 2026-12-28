@@ -86,7 +86,6 @@ class Fixture:
                 else:
                     paths = {"/": ("index.html", "text/html"), "/static/app.js": ("app.js", "application/javascript"),
                              "/static/styles.css": ("styles.css", "text/css"),
-                             "/static/credits.html": ("credits.html", "text/html"),
                              "/static/public-sans.ttf": ("public-sans.ttf", "font/ttf"),
                              "/static/trace-mark.svg": ("trace-mark.svg", "image/svg+xml"),
                              "/static/public-sans-OFL.txt": ("public-sans-OFL.txt", "text/plain"),
@@ -1075,7 +1074,7 @@ class BrowserChecks(unittest.TestCase):
         self.run_query()
         self.withheld()
 
-    def test_actual_copy_and_local_design_credits(self):
+    def test_actual_copy_and_no_rendered_credits_page(self):
         self.ready()
         self.open_verification()
         self.page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.origin)
@@ -1084,22 +1083,14 @@ class BrowserChecks(unittest.TestCase):
         self.assertEqual(self.page.evaluate("navigator.clipboard.readText()"), self.page.locator("#demo-command").text_content())
         self.page.get_by_role("button", name="Copy operator audit command").click()
         self.assertEqual(self.page.evaluate("navigator.clipboard.readText()"), self.page.locator("#audit-command").text_content())
-        credit = self.page.get_by_role("link", name="Design credits and licenses")
-        expect(credit).to_have_attribute("href", "/static/credits.html")
-        with self.page.expect_popup() as popup:
-            credit.click()
-        page = popup.value
-        try:
-            expect(page.get_by_role("heading", name="Design component credits")).to_be_visible()
-            expect(page.get_by_text("Copyright (c) 2026 Ingot UI", exact=False).first).to_be_visible()
-            expect(page.get_by_text("Copyright (c) Louis Studios", exact=False)).to_be_visible()
-            self.assertEqual(page.locator("pre").count(), 2)
-            for notice in page.locator("pre").all():
-                expect(notice).to_contain_text("Permission is hereby granted")
-                expect(notice).to_contain_text('THE SOFTWARE IS PROVIDED "AS IS"')
-            self.assertTrue(page.url.startswith(self.origin + "/"))
-        finally:
-            page.close()
+        expect(self.page.get_by_role("link", name="Design credits and licenses")).to_have_count(0)
+        self.assertEqual(self.page.request.get(self.origin + "/static/credits.html").status, 404)
+        self.assertFalse((STATIC / "credits.html").exists())
+        notices = (STATIC.parent / "DESIGN-NOTICES.txt").read_text("utf-8")
+        self.assertIn("Copyright (c) 2026 Ingot UI (ingotui.com)", notices)
+        self.assertIn("Copyright (c) Louis Studios", notices)
+        self.assertEqual(notices.count("Permission is hereby granted"), 2)
+        self.assertEqual(notices.count('THE SOFTWARE IS PROVIDED "AS IS"'), 2)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

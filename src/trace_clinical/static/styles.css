@@ -258,7 +258,6 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 .command code { max-inline-size: 100%; color: var(--ink); background: #f5f6fa; border: 1px solid var(--line); border-radius: 4px; padding: var(--s3); font: .875rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .command .copy { flex: none; border: 1px solid var(--stroke); border-radius: var(--radius-control); padding-inline: var(--s3); text-decoration: none; }
 #copy-status { margin-block-start: var(--s4); }
-.credits-link { margin-block-start: var(--s6); font-size: .875rem; }
 @media(min-width: 58rem) {
   .command { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: var(--s3); }
   .builder { max-inline-size: 63rem; }
@@ -386,10 +385,6 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 .action-toast { position: fixed; z-index: 10; inset-inline-end: var(--s5); inset-block-end: calc(var(--s5) + env(safe-area-inset-bottom, 0px)); max-inline-size: calc(100% - 2 * var(--s5)); display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); background: var(--fu-selected); color: var(--ink); border: 1px solid var(--fu-line); border-radius: var(--radius-control); box-shadow: 0 4px 12px rgb(10 13 18 / .1); font-size: .875rem; animation: tl-in .25s ease-out; pointer-events: none; }
 @media(max-width: 43rem) { .completed-trace ol { flex-direction: column; align-items: start; } .completed-trace li + li { border: 0; padding-inline-start: 0; } .action-toast { inset-inline-end: var(--s3); inset-block-start: calc(var(--s3) + env(safe-area-inset-top, 0px)); inset-block-end: auto; max-inline-size: calc(100% - 2 * var(--s3)); } }
 
-.credits-page main { max-inline-size: 48rem; }
-.credits-page h2 { margin-block: var(--s8) var(--s3); }
-.credits-page p + p { margin-block-start: var(--s3); }
-.credits-page pre { max-inline-size: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media(prefers-reduced-motion: reduce) { .primary:active { transform: none; } }
 
 /* Owner-supplied Apple-inspired surface specification. Existing circular radii
