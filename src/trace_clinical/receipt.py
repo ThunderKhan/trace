@@ -5,11 +5,10 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from .contracts import QuerySpec, Released, SCHEMA_VERSION, SCOPE, WireModel
+from .contracts import QuerySpec, Released, RulesVersion, SCHEMA_VERSION, SCOPE, WireModel
 from .validation import exact_decimal
 
 SnapshotRef = Annotated[str, Field(min_length=32, max_length=32, pattern=r"^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$")]
-RulesVersion = Literal["trace-v1"]
 VerificationMethod = Literal["accepted-snapshot-query-equivalence-v1"]
 
 

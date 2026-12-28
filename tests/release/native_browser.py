@@ -39,6 +39,7 @@ def receipt_matches(body, query):
     }
     assert receipt["query"] == query and receipt["count"] == body["count"] >= 10
     assert receipt["verification"] == METHOD and receipt["receiptVersion"] == "1"
+    assert receipt["rulesVersion"] == "trace-v2"
     return receipt
 
 

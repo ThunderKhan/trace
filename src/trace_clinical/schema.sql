@@ -32,7 +32,7 @@ CREATE TABLE observations (
     text_value VARCHAR,
     unit VARCHAR,
     CHECK ((kind='numeric' AND numeric_value IS NOT NULL AND text_value IS NULL AND unit IS NOT NULL AND unit <> '')
-        OR (kind='text' AND text_value IS NOT NULL AND numeric_value IS NULL))
+        OR (kind='text' AND text_value IS NOT NULL AND text_value = '<redacted>' AND numeric_value IS NULL))
 );
 CREATE TABLE capabilities (
     kind VARCHAR NOT NULL CHECK (kind IN ('diagnosis','ingredient','lab')),
@@ -64,7 +64,7 @@ CREATE TABLE accounting (
 CREATE TABLE rule_hits (
     source VARCHAR NOT NULL CHECK (source IN ('patients','conditions','medications','observations')),
     rule VARCHAR NOT NULL CHECK (rule IN ('stop_cleared','unit_converted','ingredient_normalized','case_normalized',
-        'date_normalized','unit_normalized','missing_optional','value_normalized')),
+        'date_normalized','unit_normalized','missing_optional','value_normalized','text_value_redacted')),
     count BIGINT NOT NULL CHECK (count >= 0),
     PRIMARY KEY(source,rule)
 );

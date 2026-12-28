@@ -1,6 +1,7 @@
-"""Local native commands; private diagnostics never enter the console."""
+"""Local native commands; raw private diagnostics never enter the console."""
 import argparse
 from importlib.resources import files
+import json
 from pathlib import Path
 import sys
 
@@ -11,6 +12,7 @@ import uvicorn
 from .api import create_app
 from .compose import ingest, private_key
 from .intake import IntakeError
+from .operator_audit import operator_report
 from .snapshot import SnapshotError, state_lock
 from .state import StateError, prepare_state_directory
 
@@ -55,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     build = commands.add_parser("ingest", help="Build and atomically approve a verified snapshot")
     build.add_argument("--data-dir", type=Path, required=True)
     build.add_argument("--state-dir", type=Path, required=True)
+    audit = commands.add_parser("audit", help="Print owner-private source row accounting and rule impacts")
+    audit.add_argument("--state-dir", type=Path, required=True)
     server = commands.add_parser("serve", help="Serve the approved snapshot on loopback")
     server.add_argument("--state-dir", type=Path, required=True)
     server.add_argument("--port", type=_port, default=8000)
@@ -63,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "ingest":
             ingest(args.data_dir, args.state_dir)
             print("TRACE: snapshot published.")
+        elif args.command == "audit":
+            print(json.dumps(operator_report(args.state_dir), indent=2))
         else:
             serve(args.state_dir, args.port)
         return 0

@@ -13,6 +13,7 @@ def check(directory: Path) -> None:
         required = {
             "trace_clinical/__main__.py",
             "trace_clinical/cli.py",
+            "trace_clinical/operator_audit.py",
             "trace_clinical/compose.py",
             "trace_clinical/snapshot_verify.py",
             "trace_clinical/receipt.py",

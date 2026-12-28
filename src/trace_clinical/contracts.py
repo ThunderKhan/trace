@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .validation import exact_decimal
 
 SCHEMA_VERSION = "1"
+RulesVersion = Literal["trace-v2"]
+RULES_VERSION: RulesVersion = "trace-v2"
 DOMAIN = b"trace:v1:patient\x00"
 KEY_CHECK_DOMAIN = b"trace:v1:key-check\x00"
 SNAPSHOT_FILE, KEY_FILE, LOCK_FILE = "snapshot.duckdb", "linkage.key", "state.lock"
@@ -31,7 +33,8 @@ Reason = Literal["exact_duplicate", "blank_row", "bad_width", "invalid_id", "con
                  "invalid_numeric", "unsupported_type", "unsupported_unit", "unknown_ingredient",
                  "drug_conflict", "partial_ingredient", "invalid_interval"]
 Rule = Literal["stop_cleared", "unit_converted", "ingredient_normalized", "case_normalized",
-               "date_normalized", "unit_normalized", "missing_optional", "value_normalized"]
+               "date_normalized", "unit_normalized", "missing_optional", "value_normalized",
+               "text_value_redacted"]
 EvidenceTier = Literal["explicit", "partial", "opaque", "conflict"]
 Target = Literal["diagnosis", "ingredient", "lab"]
 Verification = Literal["passed", "failed", "not_run", "withheld"]

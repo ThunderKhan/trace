@@ -5,7 +5,7 @@ import re
 
 import duckdb
 
-from .contracts import Audit, Outcome, Patient, PRESET, PRESET_ID, QuerySpec, SCHEMA_VERSION, SNAPSHOT_FILE, SourceRow, Verification
+from .contracts import Audit, Outcome, Patient, PRESET, PRESET_ID, QuerySpec, RULES_VERSION, SCHEMA_VERSION, SNAPSHOT_FILE, SourceRow, Verification
 from .diagnoses import normalize_condition
 from .identity import key_fingerprint, load_or_create_key, normalize_patients
 from .intake import read_rows, source_fingerprint
@@ -15,8 +15,6 @@ from .query import qualifying_membership, supports_query
 from .snapshot import RowResult, publish_snapshot, state_lock
 from .state import StateError, prepare_state_directory
 from .verify import verify_preset
-
-RULES_VERSION = "trace-v1"
 
 
 def approved_key_fingerprint(state: Path, *, required: bool = False) -> str | None:
@@ -87,7 +85,8 @@ def ingest(data_dir: Path, state_dir: Path) -> None:
         patients, patient_rows = _patient_stream(read_rows(data_dir, "patients"), key)
         profile = MedicationProfile()
         for row in read_rows(data_dir, "medications"):
-            if isinstance(row, SourceRow):
+            # Unlinked rows are still audited, but cannot define accepted product identity.
+            if isinstance(row, SourceRow) and row.fields["PATIENT"] in patients:
                 profile.observe(row)
         rows = {
             "patients": patient_rows,
