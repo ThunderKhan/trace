@@ -88,6 +88,7 @@ class Fixture:
                              "/static/styles.css": ("styles.css", "text/css"),
                              "/static/credits.html": ("credits.html", "text/html"),
                              "/static/geist.woff2": ("geist.woff2", "font/woff2"),
+                             "/static/trace-mark.svg": ("trace-mark.svg", "image/svg+xml"),
                              "/static/geist-OFL.txt": ("geist-OFL.txt", "text/plain")}
                     name, mime = paths.get(self.path, ("", "text/plain"))
                     if not name or not (STATIC / name).is_file():
@@ -460,6 +461,38 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#demo-command")).to_have_text("uv run --locked python -m trace_clinical.demo")
         expect(self.page.locator("#demo")).to_contain_text("not run by this browser")
         self.assertNotIn("Passed", self.page.locator("#demo").inner_text())
+
+    def test_brand_and_favicon_share_local_svg(self):
+        self.ready()
+        icon = self.page.locator('link[rel="icon"]')
+        mark = self.page.locator('.wordmark img')
+        expect(icon).to_have_attribute('type', 'image/svg+xml')
+        expect(icon).to_have_attribute('href', '/static/trace-mark.svg')
+        expect(mark).to_have_attribute('src', '/static/trace-mark.svg')
+        expect(mark).to_have_attribute('alt', '')
+        expect(mark).to_be_visible()
+        self.assertTrue(mark.evaluate('img => img.complete && img.naturalWidth > 0'))
+        response = self.page.request.get(self.origin + '/static/trace-mark.svg')
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.headers['content-type'], 'image/svg+xml')
+        self.assertIn('viewBox="0 0 24 24"', response.text())
+
+    def test_apple_surface_fallback_and_action_only_motion(self):
+        self.ready()
+        shell = self.page.locator('.workspace-shell')
+        supports = self.page.evaluate('CSS.supports("corner-shape", "squircle") && CSS.supports("border-radius", "calc(1px * 1.840896415)")')
+        self.assertAlmostEqual(shell.evaluate('el => parseFloat(getComputedStyle(el).borderTopLeftRadius)'),
+                               14 * 1.840896415 if supports else 14, delta=.1)
+        self.assertEqual(shell.evaluate('el => getComputedStyle(el).transform'), 'none')
+        run = self.page.locator('#run-query')
+        initial = run.bounding_box()
+        run.hover()
+        self.page.wait_for_timeout(350)
+        self.assertEqual(shell.evaluate('el => getComputedStyle(el).transform'), 'none')
+        if self.page.evaluate('matchMedia("(hover:hover) and (pointer:fine)").matches'):
+            self.assertAlmostEqual(run.bounding_box()['width'] / initial['width'], 1.01, delta=.005)
+        self.page.emulate_media(reduced_motion='reduce')
+        self.assertEqual(run.evaluate('el => getComputedStyle(el).transform'), 'none')
 
     def test_dashboard_local_typeface_and_result(self):
         self.ready()

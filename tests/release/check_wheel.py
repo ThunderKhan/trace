@@ -21,6 +21,7 @@ def check(directory: Path) -> None:
             "trace_clinical/schema.sql",
             "trace_clinical/medication_vocabulary.json",
             "trace_clinical/static/index.html",
+            "trace_clinical/static/trace-mark.svg",
             "trace_clinical/static/credits.html",
             "trace_clinical/static/geist.woff2",
             "trace_clinical/static/geist-OFL.txt",
