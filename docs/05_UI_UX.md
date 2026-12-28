@@ -16,7 +16,7 @@ The Docs route contains a static valid-query reference (no dataset-derived vocab
 
 ## Visual and interaction guidance
 
-Neutral single-shell research dashboard, original paired-trace mark, self-hosted Geist, one dark-blue action, native tactile grouped fields and subtle motion. Ingot Vigil and Axon details adapted from supplied reference; no decorative chart or repeated navigation/action. No permanent readiness or verification badge; readiness failures offer Retry. Real request-linked spinner with no manufactured stages. Action feedback for actual receipt download initiation and command copy. Use visible focus, dynamic heading focus, keyboard operation, 44px targets, no horizontal overflow, reduced motion, no-JS safe fallback and adequate contrast. Mobile stacks the same content. No external network requests or new runtime dependencies.
+Neutral edge-to-edge research dashboard with no exterior frame, shadow or gutter; the centered workspace content remains appropriately width-constrained on large screens. original paired-trace mark, self-hosted Geist, one dark-blue action, native tactile grouped fields and subtle motion. Ingot Vigil and Axon details adapted from supplied reference; no decorative chart or repeated navigation/action. No permanent readiness or verification badge; readiness failures offer Retry. Real request-linked spinner with no manufactured stages. Action feedback for actual receipt download initiation and command copy. Use visible focus, dynamic heading focus, keyboard operation, 44px targets, no horizontal overflow, reduced motion, no-JS safe fallback and adequate contrast. Mobile stacks the same content. No external network requests or new runtime dependencies.
 
 ## Demo
 

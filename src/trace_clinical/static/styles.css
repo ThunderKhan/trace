@@ -30,7 +30,6 @@
   --radius-shell: 14px;
   --radius-rule: 12px;
   --radius-control: 10px;
-  --surface-shadow: 2px 4px 12px 0 rgb(0 0 0 / .08);
   --hover-duration: 300ms;
   --hover-ease: cubic-bezier(0, 0, .5, 1);
   --s1: .25rem;
@@ -73,13 +72,11 @@ a { color: var(--action); text-underline-offset: .22em; text-decoration-thicknes
   --sb-band: calc(var(--sb-row) + 2 * var(--sb-pad));
   --sidebar-width-icon: var(--sb-band);
   --sb-section: calc(var(--sb-row) / 2);
-  margin: var(--s5) auto; inline-size: calc(100% - 2 * var(--s5)); max-inline-size: 90rem;
-  min-block-size: calc(100svh - 2 * var(--s5)); border-radius: var(--radius-shell); background: var(--fu-selected);
-  box-shadow: var(--surface-shadow);
+  inline-size: 100%; min-block-size: 100svh; background: var(--fu-selected);
   display: grid; grid-template-columns: minmax(0, var(--sidebar-width)) minmax(0, 1fr); align-items: start;
 }
-.site-header { align-self: stretch; min-block-size: calc(100svh - 2 * var(--s5)); box-shadow: inset -1px 0 var(--line); border-start-start-radius: var(--radius-shell); border-end-start-radius: var(--radius-shell); background: #f7f8fa; }
-.header-inner { position: sticky; inset-block-start: var(--s5); padding: var(--sb-pad); display: flex; flex-direction: column; align-items: stretch; gap: var(--sb-section); }
+.site-header { align-self: stretch; min-block-size: 100svh; box-shadow: inset -1px 0 var(--line); background: #f7f8fa; }
+.header-inner { position: sticky; inset-block-start: 0; padding: var(--sb-pad); display: flex; flex-direction: column; align-items: stretch; gap: var(--sb-section); }
 .sidebar-brand { position: relative; min-block-size: var(--sb-row); }
 .wordmark { display: inline-flex; align-items: center; gap: var(--sb-gap); color: var(--ink); min-block-size: var(--sb-row); padding: 0 var(--sb-inset); font-size: 1.25rem; font-weight: 700; letter-spacing: -.035em; text-decoration: none; }
 .wordmark img { flex: none; inline-size: var(--sb-icon); block-size: var(--sb-icon); }
@@ -111,7 +108,7 @@ nav a[aria-current] { color: var(--action); font-weight: 600; }
   }
 }
 
-main { inline-size: 100%; min-inline-size: 0; max-inline-size: 76rem; margin-inline: auto; padding: var(--s10) var(--s10) var(--s12); }
+main { inline-size: 100%; min-inline-size: 0; max-inline-size: 100rem; margin-inline: auto; padding: var(--s10) var(--s10) var(--s12); }
 #js-notice { margin-block-end: var(--s8); color: var(--muted); max-inline-size: 60ch; }
 .connection-notice { border-block-end: 1px solid var(--line); padding-block-end: var(--s4); margin-block-end: var(--s8); display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; color: var(--error); }
 .connection-notice p { max-inline-size: 65ch; }
@@ -271,7 +268,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 }
 @media(max-width: 58rem) {
   .workspace-shell { display: block; }
-  .site-header { position: static; min-block-size: 0; box-shadow: none; border-block-end: 1px solid var(--line); border-start-end-radius: var(--radius-shell); border-end-start-radius: 0; }
+  .site-header { position: static; min-block-size: 0; box-shadow: none; border-block-end: 1px solid var(--line); }
   .sidebar-toggle { display: none; }
   .header-inner { position: static; min-block-size: var(--sb-band); padding: var(--sb-pad); flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sb-gap); flex-wrap: wrap; }
   nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-inline-size: 100%; }
@@ -282,7 +279,6 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
   .result-count { font-size: 4rem; }
 }
 @media(max-width: 43rem) {
-  .workspace-shell { inline-size: calc(100% - 2 * var(--s2)); margin: var(--s2) auto; min-block-size: calc(100svh - 2 * var(--s2)); }
   .header-inner { min-block-size: var(--sb-band); padding: var(--sb-pad); gap: var(--sb-gap); }
   .wordmark { padding-inline: 0; }
   nav a { min-block-size: var(--sb-row); padding-inline: var(--s2); }
@@ -364,11 +360,10 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 /* Owner-supplied Apple-inspired surface specification. Existing circular radii
    remain the fallback; only supporting browsers receive compensated squircles. */
 @supports (corner-shape: squircle) and (border-radius: calc(1px * 1.840896415)) {
-  .workspace-shell { --r: var(--radius-shell); }
   .research-card, .builder form, .criterion .fields { --r: var(--radius-rule); }
   nav a, nav::before, .sidebar-toggle { --r: var(--sb-radius); }
   .primary, .receipt, .field input, .field select, .command .copy, .completed-trace, .action-toast { --r: var(--radius-control); }
-  .workspace-shell, .research-card, .builder form, .criterion .fields, nav a, nav::before, .sidebar-toggle, .primary, .receipt, .field input, .field select, .command .copy, .completed-trace, .action-toast {
+  .research-card, .builder form, .criterion .fields, nav a, nav::before, .sidebar-toggle, .primary, .receipt, .field input, .field select, .command .copy, .completed-trace, .action-toast {
     corner-shape: squircle;
     border-radius: calc(var(--r) * 1.840896415);
   }

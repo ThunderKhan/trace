@@ -684,6 +684,45 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#inline-source-proof")).to_be_empty()
         expect(self.page.locator("#inline-query-time")).to_be_empty()
 
+    def test_workspace_fills_viewport_without_detached_frame(self):
+        self.ready()
+        geometry = """() => {
+          const shell=document.querySelector('.workspace-shell'), rail=document.querySelector('.site-header'), main=document.querySelector('main');
+          const r=shell.getBoundingClientRect(), s=rail.getBoundingClientRect(), m=main.getBoundingClientRect();
+          return {x:r.x,y:r.y,w:r.width,h:r.height,viewport:document.documentElement.clientWidth,
+            height:innerHeight,railX:s.x,railY:s.y,railW:s.width,railH:s.height,
+            mainX:m.x,mainW:m.width,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
+            radius:getComputedStyle(shell).borderTopLeftRadius,shadow:getComputedStyle(shell).boxShadow};
+        }"""
+        for width,height in ((1920,972),(1440,900),(390,844),(320,720)):
+            self.page.set_viewport_size({"width":width,"height":height})
+            self.page.emulate_media(reduced_motion="reduce")
+            dimensions = self.page.evaluate(geometry)
+            for key in ('x','y','railX','railY'):
+                self.assertAlmostEqual(dimensions[key],0,delta=.5)
+            self.assertAlmostEqual(dimensions['w'],dimensions['viewport'],delta=.5)
+            self.assertGreaterEqual(dimensions['h'],dimensions['height'])
+            self.assertFalse(dimensions['overflow'])
+            self.assertEqual(dimensions['radius'],'0px')
+            self.assertEqual(dimensions['shadow'],'none')
+            if width >= 1440:
+                self.assertAlmostEqual(dimensions['railH'],dimensions['h'],delta=.5)
+                self.page.get_by_role('button',name='Collapse sidebar').click()
+                collapsed = self.page.evaluate(geometry)
+                self.assertAlmostEqual(collapsed['railW'],64,delta=.5)
+                self.assertEqual(collapsed['railX'],0)
+                self.assertAlmostEqual(collapsed['w'],collapsed['viewport'],delta=.5)
+                self.assertLess(collapsed['mainX'],dimensions['mainX'])
+                self.assertFalse(collapsed['overflow'])
+                self.page.get_by_role('button',name='Expand sidebar').click()
+            else:
+                self.assertAlmostEqual(dimensions['railW'],dimensions['viewport'],delta=.5)
+        self.page.set_viewport_size({"width":960,"height":600})
+        self.page.evaluate("document.documentElement.style.fontSize='200%'")
+        self.assertFalse(self.page.evaluate(geometry)['overflow'])
+        self.assertEqual(self.page.evaluate(geometry)['x'],0)
+        self.page.evaluate("document.documentElement.style.fontSize=''")
+
     def test_dashboard_navigation_and_reflow(self):
         self.ready()
         for width, height in ((320, 720), (390, 844), (768, 1024), (1024, 768),
@@ -753,8 +792,10 @@ class BrowserChecks(unittest.TestCase):
         self.ready()
         shell = self.page.locator('.workspace-shell')
         supports = self.page.evaluate('CSS.supports("corner-shape", "squircle") && CSS.supports("border-radius", "calc(1px * 1.840896415)")')
-        self.assertAlmostEqual(shell.evaluate('el => parseFloat(getComputedStyle(el).borderTopLeftRadius)'),
-                               14 * 1.840896415 if supports else 14, delta=.1)
+        self.assertEqual(shell.evaluate('el => getComputedStyle(el).borderTopLeftRadius'), '0px')
+        self.assertEqual(shell.evaluate('el => getComputedStyle(el).boxShadow'), 'none')
+        self.assertAlmostEqual(self.page.locator('.research-card').first.evaluate('el => parseFloat(getComputedStyle(el).borderTopLeftRadius)'),
+                               12 * 1.840896415 if supports else 12, delta=.1)
         self.assertEqual(shell.evaluate('el => getComputedStyle(el).transform'), 'none')
         run = self.page.locator('#run-query')
         initial = run.bounding_box()
