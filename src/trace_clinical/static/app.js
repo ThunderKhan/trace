@@ -172,7 +172,13 @@ function thinkingLoader(message) {
   const label = document.createElement("span");
   label.className = "tl-shine tl-anim";
   label.textContent = message;
-  wrapper.append(spinner, label);
+  const line = document.createElement("span");
+  line.className = "thinking-line";
+  line.append(spinner, label);
+  const elapsed = document.createElement("span");
+  elapsed.className = "request-elapsed";
+  elapsed.setAttribute("aria-hidden", "true");
+  wrapper.append(line, elapsed);
   return wrapper;
 }
 
@@ -216,9 +222,10 @@ function animateReleasedCount(value) {
     value.classList.remove("rolling");
     value.textContent = digits;
   };
-  exact.addEventListener("animationend", settle, {once: true});
-  exact.addEventListener("animationcancel", settle, {once: true});
-  setTimeout(() => { if (value.isConnected && value.classList.contains("rolling")) settle(); }, 400);
+  const firstDigit = reels.querySelector(".digit-roller");
+  firstDigit.addEventListener("animationend", settle, {once: true});
+  firstDigit.addEventListener("animationcancel", settle, {once: true});
+  setTimeout(() => { if (value.isConnected && value.classList.contains("rolling")) settle(); }, 320);
 }
 
 function setResult(message, state = "idle", count = null) {
@@ -369,8 +376,9 @@ async function runQuery(event) {
   event.preventDefault();
   if (!ready || activeQuery) return;
   invalidateQuery();
+  queryAnnouncement.textContent = "Validating query criteria…";
   const query = buildQuery();
-  if (!query) return;
+  if (!query) { queryAnnouncement.textContent = ""; return; }
   const fromBuilder = activePage === "builder";
   const generation = queryGeneration;
   const controller = new AbortController();
@@ -379,7 +387,16 @@ async function runQuery(event) {
   const start = performance.now();
   syncControls();
   if (fromBuilder) goTo("research", false);
-  setResult("Running query and checking agreement…", "running");
+  // The API is atomic: show only observed client stages, not imagined internal
+  // progress. Elapsed time is measured locally and never a live announcement.
+  const updateElapsed = () => {
+    if (generation !== queryGeneration || result.dataset.state !== "running") return;
+    const elapsed = result.querySelector(".request-elapsed");
+    if (elapsed) elapsed.textContent = ((performance.now() - start) / 1000).toFixed(1) + " s elapsed";
+  };
+  const pending = message => { setResult(message, "running"); updateElapsed(); };
+  pending("Running SQL and independent Python checks…");
+  const elapsedTimer = setInterval(updateElapsed, 100);
   if (fromBuilder) resultPanel.focus();
   try {
     const response = await fetch("/query/verified", {
@@ -394,6 +411,7 @@ async function runQuery(event) {
       setResult(response.status === 422 ? "Query invalid. Review the criteria and try again." : UNAVAILABLE, "unavailable");
       return;
     }
+    pending("Checking returned result and receipt…");
     const data = await response.json();
     if (generation !== queryGeneration) return;
     if (data?.status === "withheld") {
@@ -411,6 +429,7 @@ async function runQuery(event) {
     if (generation === queryGeneration) setResult(UNAVAILABLE, "unavailable");
   } finally {
     clearTimeout(timeout);
+    clearInterval(elapsedTimer);
     if (generation === queryGeneration) {
       activeQuery = null;
       syncControls();

@@ -289,6 +289,30 @@ class BrowserChecks(unittest.TestCase):
         expect(self.receipt_button()).to_be_disabled()
         self.assertEqual(self.page.locator(".result-count").count(), 0)
 
+    def test_pending_query_shows_real_stage_and_elapsed_in_result_region(self):
+        self.ready()
+        self.fixture.delay_first = True
+        self.run_query()
+        expect(self.page.locator(".thinking-loader")).to_be_visible()
+        expect(self.page.locator(".tl-shine")).to_have_text("Running SQL and independent Python checks…")
+        expect(self.page.locator(".request-elapsed")).to_have_attribute("aria-hidden","true")
+        self.assertTrue(self.fixture.first_started.wait(timeout=3))
+        initial = self.page.locator("#result-panel").bounding_box()
+        self.assertGreaterEqual(initial['height'],350)
+        first = self.page.locator(".request-elapsed").text_content()
+        self.page.wait_for_timeout(350)
+        self.assertNotEqual(self.page.locator(".request-elapsed").text_content(),first)
+        expect(self.page.locator("#query-announcement")).to_have_text("Running SQL and independent Python checks…")
+        self.assertEqual(self.page.locator(".result-count, .digit-reels").count(),0)
+        expect(self.receipt_button()).to_be_disabled()
+        self.fixture.release_first.set()
+        self.released(99)
+        expect(self.page.locator(".request-elapsed")).to_have_count(0)
+        final = self.page.locator("#result-panel").bounding_box()
+        self.assertAlmostEqual(initial['x'],final['x'],delta=1)
+        self.assertAlmostEqual(initial['y'],final['y'],delta=1)
+        self.assertAlmostEqual(initial['height'],final['height'],delta=12)
+
     def test_stale_response_cannot_overwrite_later_query(self):
         self.ready()
         self.fixture.delay_first = True
@@ -462,6 +486,29 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#demo")).to_contain_text("not run by this browser")
         self.assertNotIn("Passed", self.page.locator("#demo").inner_text())
 
+    def test_compact_builder_uses_content_width_fields_and_real_and_only(self):
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.ready(customize=True)
+        widths = {"#diagnosis-code":(155,185), "#ingredient":(190,240), "#min-age":(95,145),
+                  "#lab-code":(140,180), "#lab-operator":(140,180), "#lab-threshold":(85,115),
+                  "#lab-unit":(70,105), "#lab-timing":(180,225)}
+        for selector,(minimum,maximum) in widths.items():
+            box = self.page.locator(selector).bounding_box()
+            self.assertTrue(minimum <= box['width'] <= maximum, (selector,box))
+            self.assertGreaterEqual(box['height'],44)
+        box=self.page.locator('#builder-run').bounding_box()
+        self.assertLessEqual(box['y']+box['height'],760)
+        expect(self.page.locator('#and-medication')).to_be_visible()
+        expect(self.page.locator('#and-lab')).to_be_visible()
+        self.page.locator('#include-medication').uncheck()
+        expect(self.page.locator('#and-medication')).not_to_be_visible()
+        expect(self.page.locator('#and-lab')).to_be_visible()
+        self.page.locator('#include-diagnosis').uncheck()
+        expect(self.page.locator('#and-lab')).not_to_be_visible()
+        self.run_query()
+        self.released()
+        self.assertEqual(self.fixture.requests[-1], {"lab": {"code":"4548-4","unit":"%","operator":">","threshold":"5.7","timing":"any"}})
+
     def test_brand_and_favicon_share_local_svg(self):
         self.ready()
         icon = self.page.locator('link[rel="icon"]')
@@ -613,7 +660,7 @@ class BrowserChecks(unittest.TestCase):
                 window.reelCaptures.push({target: digits.map(el => el.dataset.digit).join(''),
                     exact: document.querySelector('.count-exact').textContent,
                     hidden: reels.getAttribute('aria-hidden'),
-                    animation: getComputedStyle(digits[0]).animationName,
+                    animation: getComputedStyle(digits[0]).animationName, duration: getComputedStyle(digits[0]).animationDuration,
                     aligned: [...reels.children].every((el, i, all) => {const r=el.getBoundingClientRect(); return r.width > 0 && Math.abs(r.top - all[0].getBoundingClientRect().top) < 1 && (i===0 || Math.abs(r.left - all[i-1].getBoundingClientRect().right) < 1);})});
             }).observe(document.getElementById('query-result'), {childList:true, subtree:true});
         }""")
@@ -624,7 +671,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator(".digit-reels")).to_have_count(0, timeout=2000)
         captures = self.page.evaluate("window.reelCaptures")
         self.assertTrue(captures)
-        self.assertTrue(all(c == {"target":"66", "exact":"66", "hidden":"true", "animation":"digit-roll", "aligned":True} for c in captures))
+        self.assertTrue(all(c == {"target":"66", "exact":"66", "hidden":"true", "animation":"digit-roll", "duration":"0.22s", "aligned":True} for c in captures))
         # A fresh real receipt with a different count rolls only the new target.
         self.fixture.query_response = {"status":"released","count":198}
         self.run_query()
