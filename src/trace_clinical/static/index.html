@@ -76,11 +76,11 @@
                   <input id="ingredient" name="ingredient" value="metformin" maxlength="96" spellcheck="false">
                 </div>
                 <div class="field">
-                  <label for="min-age">Minimum age at first medication start <span class="optional">(optional)</span></label>
-                  <input id="min-age" name="minAgeAtFirstUse" type="number" inputmode="numeric" min="0" max="150" step="1" value="18">
+                  <label for="min-age">Minimum age <span class="optional">(optional)</span></label>
+                  <input id="min-age" name="minAgeAtFirstUse" aria-describedby="age-help" type="number" inputmode="numeric" min="0" max="150" step="1" value="18">
                 </div>
               </div>
-              <p class="field-help">Earliest accepted start.</p>
+              <p class="field-help" id="age-help">Age at earliest accepted medication start.</p>
             </div>
           </div>
         </fieldset>
@@ -114,7 +114,7 @@
                   <input id="lab-unit" name="labUnit" value="%" maxlength="64" spellcheck="false">
                 </div>
                 <div class="field timing-field">
-                  <label for="lab-timing">Lab timing from first start</label>
+                  <label for="lab-timing">Lab timing from first medication start</label>
                   <select id="lab-timing" name="labTiming">
                     <option value="any">Any date</option>
                     <option value="before">Earlier calendar day</option>
@@ -141,7 +141,7 @@
       <section class="method-section" aria-labelledby="source-heading">
         <h2 id="source-heading">Official question</h2>
         <p id="verify-status" data-state="checking" role="status" aria-atomic="true">Raw-source check not yet available.</p>
-        <p>An independent evaluator checks the original four files against the normalized SQL result. This check applies to the official question and the approved snapshot, not to arbitrary custom queries.</p>
+        <p>For the official question only, an independent evaluator compares patient membership from the original four files with normalized SQL on the approved snapshot.</p>
         <button id="refresh-status" class="text-button" type="button" aria-label="Refresh dataset status" disabled>Refresh verification status</button>
       </section>
       <section class="method-section" aria-labelledby="membership-heading">
@@ -157,12 +157,12 @@
       </section>
       <section id="demo" class="method-section" aria-labelledby="demo-heading">
         <h2 id="demo-heading">Bad-input tests</h2>
-        <p>Run the generated-data demonstration in a terminal. It checks invalid dates, orphan references, unsupported units, target-linked ambiguity and deliberately wrong membership without modifying the approved dataset. These tests are not run by this browser.</p>
+        <p>Run the generated-data demo in a terminal. It tests invalid dates, orphan references, unsupported units, target-linked ambiguity and deliberately wrong cohort membership. The approved dataset is unchanged; these tests are not run by this browser.</p>
         <div class="command"><code id="demo-command">uv run --locked python -m trace_clinical.demo</code><button class="text-button copy" type="button" data-copy-command="demo-command" aria-label="Copy bad-input test command">Copy</button></div>
       </section>
       <section class="method-section" aria-labelledby="audit-heading">
         <h2 id="audit-heading">Operator report</h2>
-        <p>Stop the server and run the local audit on the approved private state. It reconciles source rows and reports counts by rejected and duplicate reasons and normalization-rule hits. Keep the report private.</p>
+        <p>Stop the server, then run the local audit on the approved private state. Replace the placeholder with that folder. It reports source reconciliation and counts by rejection, duplicate reason and normalization rule. Keep the report private.</p>
         <div class="command"><code id="audit-command">uv run --locked trace audit --state-dir &lt;private-state&gt;</code><button class="text-button copy" type="button" data-copy-command="audit-command" aria-label="Copy operator audit command">Copy</button></div>
       </section>
       </div>

@@ -194,7 +194,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#scope")).to_have_text(SCOPE)
         expect(self.page.locator("#scope")).to_be_visible()
         expect(self.receipt_button()).to_be_enabled()
-        expect(self.page.locator("#query-verification")).to_contain_text("exact membership")
+        expect(self.page.locator("#query-verification")).to_contain_text("exactly the same patients")
 
     def absent(self):
         expect(self.page.locator("#result-panel")).not_to_be_visible()
@@ -295,6 +295,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.result()).to_contain_text("Running")
         expect(self.page.locator(".tl-spin rect")).to_have_count(8)
         self.assertEqual(self.page.locator(".tl-spin").evaluate("el => getComputedStyle(el).animationDuration"), "0.8s")
+        self.assertEqual(self.page.locator(".tl-shine").evaluate("el => getComputedStyle(el).animationName"), "tl-shine, tl-in")
         self.assertTrue(self.fixture.first_started.wait(timeout=3))
         expect(self.page.locator("#run-query")).to_be_disabled()
         self.open_customization()
@@ -424,7 +425,7 @@ class BrowserChecks(unittest.TestCase):
         self.page.get_by_role("link",name="Edit criteria").focus()
         self.page.keyboard.press("Enter")
         expect(self.page.locator("#builder-heading")).to_be_focused()
-        for name in ("SNOMED diagnosis code", "Medication ingredient", "Minimum age at first medication",
+        for name in ("SNOMED diagnosis code", "Medication ingredient", "Minimum age",
                      "LOINC lab code", "Lab comparison", "Lab threshold", "Lab unit", "Lab timing"):
             expect(self.page.get_by_label(name)).to_have_count(1)
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))

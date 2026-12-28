@@ -145,7 +145,7 @@ def main():
                     run.click()
                 assert response.value.status == 200 and response.value.json() == expected
                 expect(result).to_have_text(displayed(expected), timeout=25000)
-                expect(page.locator("#query-verification")).to_contain_text("exact membership")
+                expect(page.locator("#query-verification")).to_contain_text("exactly the same patients")
                 expect(download_button).to_be_enabled()
                 download_button.focus()
                 with page.expect_download() as pending:

@@ -137,7 +137,8 @@ function clearFormError() {
   formError.textContent = "";
   for (const field of Object.values(fields)) {
     field.removeAttribute("aria-invalid");
-    field.removeAttribute("aria-describedby");
+    if (field === fields.age) field.setAttribute("aria-describedby", "age-help");
+    else field.removeAttribute("aria-describedby");
   }
 }
 
@@ -146,7 +147,7 @@ function showFormError(message, field) {
   formError.textContent = message;
   if (field) {
     field.setAttribute("aria-invalid", "true");
-    field.setAttribute("aria-describedby", "form-error");
+    field.setAttribute("aria-describedby", field === fields.age ? "age-help form-error" : "form-error");
     field.focus();
   }
   return null;
@@ -207,7 +208,7 @@ function showVerifiedMembership(elapsedMs) {
   queryVerification.hidden = false;
   const proof = document.createElement("span");
   proof.className = "tl-anim";
-  proof.textContent = "SQL and independent Python agree on exact membership in the accepted snapshot.";
+  proof.textContent = "SQL and independent Python found exactly the same patients in the accepted snapshot.";
   queryVerification.replaceChildren(completionCheck(), proof);
   queryElapsed.textContent = "Last completed query · " + (elapsedMs / 1000).toFixed(2) + " s end-to-end.";
   completedTrace.hidden = false;
