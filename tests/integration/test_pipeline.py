@@ -14,7 +14,7 @@ from tests.support.fixture_contract import build_fixture
 from trace_clinical.cli import main, research_app
 from trace_clinical.contracts import KEY_FILE, PRESET, PRESET_ID, QuerySpec, SCOPE, SNAPSHOT_FILE
 from trace_clinical.query import qualifying_membership
-from trace_clinical.snapshot import state_lock
+from trace_clinical.snapshot import SnapshotError, state_lock
 
 
 def fixture(tmp_path, n=10, conflict=False):
@@ -227,6 +227,55 @@ def test_serve_fails_closed_when_snapshot_verification_or_key_is_invalid(tmp_pat
     (state / KEY_FILE).unlink()
     assert main(["serve", "--state-dir", str(state)]) == 1
     assert len(calls) == 1
+
+
+def test_single_start_rebuilds_current_input_and_holds_lock_during_serve(tmp_path, monkeypatch, capsys):
+    first, state, _ = fixture(tmp_path, 10)
+    assert run_ingest(first, state) == 0
+    with client(state) as c:
+        prior = c.post("/query/verified", json=PRESET).json()
+    second = tmp_path / "second input"
+    labels = build_fixture(second, qualifying=11)
+    before = source_hashes(second)
+    calls = []
+
+    def run(app, **options):
+        calls.append(options)
+        with pytest.raises(SnapshotError, match="state is busy"):
+            with state_lock(state):
+                pass
+        with TestClient(app, base_url="http://127.0.0.1") as c:
+            assert c.get("/").status_code == 200
+            assert c.get("/health").json() == {"status": "ready"}
+            body = c.post("/query/verified", json=PRESET).json()
+            assert {k: body[k] for k in ("status", "count")} == labels.response
+            assert body["receipt"]["snapshotRef"] != prior["receipt"]["snapshotRef"]
+
+    monkeypatch.setattr("trace_clinical.cli.uvicorn.run", run)
+    assert main(["start", "--data-dir", str(second), "--state-dir", str(state), "--port", "8123"]) == 0
+    assert source_hashes(second) == before
+    assert calls == [{"host":"127.0.0.1", "port":8123, "workers":1, "access_log":False,
+                      "log_level":"critical", "server_header":False}]
+    assert "Open http://127.0.0.1:8123/" in capsys.readouterr().out
+    with state_lock(state):  # clean shutdown releases the same lock
+        pass
+
+
+def test_start_fatal_input_or_busy_state_never_serves_previous_snapshot(tmp_path, monkeypatch, capsys):
+    data, state, _ = fixture(tmp_path, 10)
+    assert run_ingest(data, state) == 0
+    before = digest(state)
+    calls = []
+    monkeypatch.setattr("trace_clinical.cli.uvicorn.run", lambda *args, **kw: calls.append(kw))
+    with state_lock(state):
+        assert main(["start", "--data-dir", str(data), "--state-dir", str(state)]) == 1
+    (data / "observations.csv").unlink()
+    assert main(["start", "--data-dir", str(data), "--state-dir", str(state)]) == 1
+    assert digest(state) == before
+    assert calls == []
+    output = capsys.readouterr()
+    assert "Open http://" not in output.out
+    assert "TEST_ONLY_PRIVATE_CANARY" not in output.err
 
 
 def test_windows_acl_uses_native_executable_and_clean_module_path(tmp_path, monkeypatch):

@@ -1,5 +1,6 @@
 """One producer pipeline. The snapshot writer remains the only publication owner."""
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 import re
 
@@ -12,7 +13,7 @@ from .intake import read_rows, source_fingerprint
 from .medications import MedicationProfile, process_medication
 from .observations import normalize_observation
 from .query import qualifying_membership, supports_query
-from .snapshot import RowResult, publish_snapshot, state_lock
+from .snapshot import RowResult, StateLock, publish_snapshot, state_lock
 from .state import StateError, prepare_state_directory
 from .verify import verify_preset
 
@@ -76,29 +77,41 @@ def _verify(candidate: Path, data_dir: Path, key: bytes) -> Verification:
     return verify_preset(data_dir, key, members)
 
 
-def ingest(data_dir: Path, state_dir: Path) -> None:
+def _build_snapshot_locked(data_dir: Path, lock: StateLock) -> None:
+    key = private_key(lock.directory)
+    source_hash = source_fingerprint(data_dir)
+    patients, patient_rows = _patient_stream(read_rows(data_dir, "patients"), key)
+    profile = MedicationProfile()
+    for row in read_rows(data_dir, "medications"):
+        # Unlinked rows are still audited, but cannot define accepted product identity.
+        if isinstance(row, SourceRow) and row.fields["PATIENT"] in patients:
+            profile.observe(row)
+    rows = {
+        "patients": patient_rows,
+        "conditions": _event_stream(read_rows(data_dir, "conditions"),
+                                    lambda row: normalize_condition(row, patients)),
+        "medications": _event_stream(read_rows(data_dir, "medications"),
+                                     lambda row: process_medication(row, patients, profile)),
+        "observations": _event_stream(read_rows(data_dir, "observations"),
+                                       lambda row: normalize_observation(row, patients)),
+    }
+    publish_snapshot(
+        lock, data_dir=data_dir, source_fingerprint_before=source_hash,
+        rows=rows, key_fingerprint=key_fingerprint(key), rules_version=RULES_VERSION,
+        verify=lambda candidate: _verify(candidate, data_dir, key),
+    )
+
+
+@contextmanager
+def ingested_snapshot(data_dir: Path, state_dir: Path) -> Iterator[Path]:
+    """Build the current input and retain only the private state lock through serving."""
     data_dir = data_dir.resolve()
     state = prepare_state_directory(state_dir, create=True, data_dir=data_dir)
     with state_lock(state) as lock:
-        key = private_key(state)
-        source_hash = source_fingerprint(data_dir)
-        patients, patient_rows = _patient_stream(read_rows(data_dir, "patients"), key)
-        profile = MedicationProfile()
-        for row in read_rows(data_dir, "medications"):
-            # Unlinked rows are still audited, but cannot define accepted product identity.
-            if isinstance(row, SourceRow) and row.fields["PATIENT"] in patients:
-                profile.observe(row)
-        rows = {
-            "patients": patient_rows,
-            "conditions": _event_stream(read_rows(data_dir, "conditions"),
-                                        lambda row: normalize_condition(row, patients)),
-            "medications": _event_stream(read_rows(data_dir, "medications"),
-                                         lambda row: process_medication(row, patients, profile)),
-            "observations": _event_stream(read_rows(data_dir, "observations"),
-                                           lambda row: normalize_observation(row, patients)),
-        }
-        publish_snapshot(
-            lock, data_dir=data_dir, source_fingerprint_before=source_hash,
-            rows=rows, key_fingerprint=key_fingerprint(key), rules_version=RULES_VERSION,
-            verify=lambda candidate: _verify(candidate, data_dir, key),
-        )
+        _build_snapshot_locked(data_dir, lock)
+        yield state
+
+
+def ingest(data_dir: Path, state_dir: Path) -> None:
+    with ingested_snapshot(data_dir, state_dir):
+        pass

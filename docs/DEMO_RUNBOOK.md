@@ -4,7 +4,7 @@ The verified T014 `trace-v2` installed-wheel candidate returned 66 with raw-sour
 
 ## Before recording
 
-1. On the chosen final candidate, install with `uv sync --locked`. Extract the organizer CSVs outside Git; choose an owner-private state directory outside the input and checkout.
+1. On the chosen final candidate, `uv run --locked` automatically installs the locked project environment. One-command startup is `uv run --locked trace start --data-dir <input-folder> --state-dir <private-state>`; the following separate ingest/audit/serve steps are useful for private preflight verification. Extract the organizer CSVs outside Git; choose an owner-private state directory outside the input and checkout.
 2. Run `uv run --locked trace ingest --data-dir <input-folder> --state-dir <private-state>`. Wait for successful publication. Don't reuse an old-version snapshot or claim an earlier result as current.
 3. On the freshly ingested current-rules candidate, run `uv run --locked trace audit --state-dir <private-state>` with no server running. Confirm reconciliation and rule hit counts privately; do not capture this supplied-data output. Show the command with placeholders or use only derived-fixture reporting when filming.
 4. Serve: `uv run --locked trace serve --state-dir <private-state>`. Open `http://127.0.0.1:8000/`; check readiness, actual official query, visible caveat and exact receipt, then open Verification for the official raw-source proof. Preflight an alternate query and safe withheld result.

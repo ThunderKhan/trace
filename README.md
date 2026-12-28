@@ -8,11 +8,7 @@ A local, privacy-gated clinical data pipeline for Dumroo Hackathon 2026, Problem
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.12. The committed `uv.lock` pins the dependency resolution.
 
-Clone this repository and run from its root:
-
-```bash
-uv sync --locked
-```
+Clone this repository and run from its root. `uv run --locked` automatically installs the locked environment and project when needed; no separate dependency installation command is required.
 
 Extract **only the organizer-supplied dataset** into a folder containing exactly these source files:
 
@@ -30,18 +26,18 @@ Choose a separate, owner-private **state directory outside Git and outside the i
 ### Windows (PowerShell)
 
 ```powershell
-uv run --locked trace ingest --data-dir "D:\Dataset CSV" --state-dir "$env:LOCALAPPDATA\TRACE-private"
-uv run --locked trace serve --state-dir "$env:LOCALAPPDATA\TRACE-private"
+uv run --locked trace start --data-dir "D:\Dataset CSV" --state-dir "$env:LOCALAPPDATA\TRACE-private"
 ```
 
 ### Linux (POSIX shell syntax)
 
 ```bash
-uv run --locked trace ingest --data-dir "$HOME/trace-input" --state-dir "$HOME/.local/share/trace-private"
-uv run --locked trace serve --state-dir "$HOME/.local/share/trace-private"
+uv run --locked trace start --data-dir "$HOME/trace-input" --state-dir "$HOME/.local/share/trace-private"
 ```
 
-The ingest command performs the complete pipeline once, including private verification and atomic publication. Re-ingest the original or alternate compatible input before serving/reporting after any rules-version change (current `trace-v2`): stop the server first and build using the current installed code. A previous-version snapshot is not evidence that the current rules ran. The server binds to loopback only. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser, run the official preset or select custom research criteria. Stop the server before rebuilding. A failed rebuild does not replace the previous approved snapshot. If you need another local port, use `trace serve --state-dir ... --port 8001`.
+The single `start` command performs a fresh complete ingest (including independent private verification and atomic publication), then serves that newly approved snapshot. It holds the same private state lock through publication and server shutdown, so a concurrent command cannot replace the input between the two steps. A failed rebuild stops without serving a previous snapshot. The full supplied dataset can take several minutes to ingest; the terminal prints the local URL when the build succeeds. Open [http://127.0.0.1:8000](http://127.0.0.1:8000/) for the research workbench. Stop with Ctrl+C. Use `--port 8001` if the default port is busy. The server binds to loopback only.
+
+For operator workflows, the separate commands remain available: `trace ingest --data-dir <input-folder> --state-dir <private-state>` and `trace serve --state-dir <private-state>` using the same `uv run --locked` prefix. Run an audit after ingest and before starting the server. Re-ingest under any new rules version (current `trace-v2`) before serving or reporting; a previous-version snapshot is not evidence that the current rules ran. A failed rebuild preserves the previous approved snapshot but does not automatically serve it.
 
 For a previously downloaded locked environment, add `--offline` to `uv sync --locked` / `uv run --locked`. With standard pip you may install `python -m pip install -e .` and run `python -m trace_clinical ...`; the direct dependencies are pinned, but uv is the recommended reproducible transitive lock path.
 
@@ -57,7 +53,7 @@ For a previously downloaded locked environment, add `--offline` to `uv sync --lo
 
 See the [architecture decision](docs/10_ARCHITECTURE_DECISION.md), [exact contract](docs/contract.md) and [verification plan](docs/06_VERIFICATION.md).
 
-The browser workbench uses the owner-supplied Ingot UI Vigil shell/control details and Axon request loader in a dedicated question-first interface. Prior design iterations adapted MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs (current results use plain digits); see the [packaged design credits and full license notices](src/trace_clinical/static/credits.html). The self-hosted [Geist Sans font](https://github.com/vercel/geist-font/tree/d07fbc10040381664adb11ca590ba9402ee1914c) includes its original [OFL-1.1 license](src/trace_clinical/static/geist-OFL.txt). Only actual verified aggregate results are rendered.
+The browser workbench uses the owner-supplied Ingot UI Vigil shell/control details and Axon request loader in a dedicated question-first interface. Prior design iterations adapted MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs (current results use exact plain digits with a short accessible reel entrance); see the [packaged design credits and full license notices](src/trace_clinical/static/credits.html). The self-hosted [Geist Sans font](https://github.com/vercel/geist-font/tree/d07fbc10040381664adb11ca590ba9402ee1914c) includes its original [OFL-1.1 license](src/trace_clinical/static/geist-OFL.txt). Only actual verified aggregate results are rendered.
 
 ## Local operator audit (T014)
 

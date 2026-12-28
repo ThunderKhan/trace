@@ -26,7 +26,7 @@
 - [01_TEMPLATE.md](tickets/01_TEMPLATE.md) — structured ticket template.
 - [Implementation backlog](11_IMPLEMENTATION_PLAN.md#ticket-ledger) — approved T000–T009, one file per ticket.
 - Extension tickets: [T010 query verification](tickets/T010_QUERY_VERIFICATION.md), [T011 receipt](tickets/T011_RESEARCH_RECEIPT.md), [T012 demo](tickets/T012_CORRUPTION_DEMO.md).
-- Post-release corrections and submission gate: [T014 requirements audit](tickets/T014_AUDIT_FOLLOWUP.md), [T015 research brief redesign](tickets/T015_RESEARCH_BRIEF.md).
+- Post-release corrections and submission gate: [T014 requirements audit](tickets/T014_AUDIT_FOLLOWUP.md), [T015 research brief redesign](tickets/T015_RESEARCH_BRIEF.md), [T016 one-command native startup](tickets/T016_NATIVE_STARTUP.md).
 
 ## Root guidance
 
