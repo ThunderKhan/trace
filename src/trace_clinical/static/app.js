@@ -25,7 +25,7 @@ const presetValues = Object.values(fields).map((field) => {
 const summary = byId("cohort-summary");
 const presetSummary = summary.textContent;
 const runButtons = [byId("run-query"), byId("builder-run")];
-const refreshButtons = [byId("refresh-status"), byId("retry-status")];
+const refreshButtons = [byId("refresh-status"), byId("retry-status"), byId("data-refresh-status")];
 const resultPanel = byId("result-panel");
 const result = byId("query-result");
 const queryVerification = byId("query-verification");
@@ -50,9 +50,20 @@ const readiness = byId("readiness");
 const verifyStatus = byId("verify-status");
 const scopeElement = byId("scope");
 const scope = scopeElement.textContent;
-const pages = {research: byId("research"), builder: byId("builder"), verification: byId("verification")};
-const headings = {research: summary, builder: byId("builder-heading"), verification: byId("verification-heading")};
-const pageTitles = {research: "Research", builder: "Build a query", verification: "Verification"};
+const pages = {research: byId("research"), builder: byId("builder"), library: byId("library"), data: byId("data"), verification: byId("verification")};
+const headings = {research: summary, builder: byId("builder-heading"), library: byId("library-heading"), data: byId("data-heading"), verification: byId("verification-heading")};
+const pageTitles = {research: "Research", builder: "Build a query", library: "Research library", data: "Data sources", verification: "Verification"};
+const dataSnapshotStatus = byId("data-snapshot-status");
+const dataSourceProof = byId("data-source-proof");
+const recentQuestions = byId("recent-questions");
+const clearRecent = byId("clear-recent");
+const recentDefinitions = [];
+const protocols = [
+  {id: "official", title: "Official research question", detail: "Type 2 diabetes (44054006), first metformin start at age ≥18, HbA1c (4548-4) >5.7% on a later calendar day.", query: null},
+  {id: "diagnosis", title: "Type 2 diabetes", detail: "SNOMED 44054006 on any date, no medication or lab requirement.", query: {diagnosisCode: "44054006"}},
+  {id: "medication", title: "Recorded metformin exposure", detail: "Any accepted metformin start, no minimum age or laboratory requirement.", query: {ingredient: "metformin"}},
+  {id: "lab", title: "Recorded HbA1c above 5.7%", detail: "LOINC 4548-4 >5.7% on any date, no diagnosis or medication requirement.", query: {lab: {code: "4548-4", unit: "%", operator: ">", threshold: "5.7", timing: "any"}}},
+];
 const navLinks = document.querySelectorAll("nav a");
 const shell = document.querySelector(".workspace-shell");
 const sidebarToggle = byId("sidebar-toggle");
@@ -108,7 +119,7 @@ function showPage(page, focus = true) {
   if (activePage === page) return;
   closeReceiptView();
   activePage = page;
-  byId("navigation").dataset.active = page === "verification" ? "docs" : "research";
+  byId("navigation").dataset.active = page === "verification" ? "docs" : page === "builder" ? "research" : page;
   for (const [name, section] of Object.entries(pages)) section.hidden = page !== name;
   for (const link of navLinks) {
     const current = link.hash === "#" + (page === "builder" ? "research" : page);
@@ -188,6 +199,102 @@ function syncInlineSourceProof() {
     ? "Official question · " + verifyStatus.textContent.replace(/^Raw-source check: /, "Last checked raw-source status: ") : "";
 }
 
+function loadResearchDefinition(query) {
+  form.reset();
+  if (query !== null) {
+    fields.includeDiagnosis.checked = Object.hasOwn(query, "diagnosisCode");
+    if (fields.includeDiagnosis.checked) fields.diagnosis.value = query.diagnosisCode;
+    fields.includeMedication.checked = Object.hasOwn(query, "ingredient");
+    if (fields.includeMedication.checked) fields.ingredient.value = query.ingredient;
+    fields.age.value = Object.hasOwn(query, "minAgeAtFirstUse") ? String(query.minAgeAtFirstUse) : "";
+    fields.includeLab.checked = Object.hasOwn(query, "lab");
+    if (fields.includeLab.checked) {
+      fields.labCode.value = query.lab.code;
+      fields.operator.value = query.lab.operator;
+      fields.threshold.value = query.lab.threshold;
+      fields.unit.value = query.lab.unit;
+      fields.timing.value = query.lab.timing;
+    } else fields.timing.value = "any";
+  }
+  invalidateQuery();
+  goTo("builder");
+}
+
+function describeDefinition(query) {
+  const parts = [];
+  if (query.diagnosisCode) parts.push("SNOMED " + query.diagnosisCode + " (any date)");
+  if (query.ingredient) parts.push(query.ingredient + (Object.hasOwn(query, "minAgeAtFirstUse") ? ", age ≥" + query.minAgeAtFirstUse + " at first start" : ", any accepted start"));
+  if (query.lab) {
+    const timing = {any: "any date", before: "earlier calendar day than first start", after: "later calendar day than first start"};
+    parts.push("LOINC " + query.lab.code + " " + query.lab.operator + " " + query.lab.threshold + " " + query.lab.unit + " (" + timing[query.lab.timing] + ")");
+  }
+  return parts.join(" AND ");
+}
+
+function questionItem(title, detail, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "question-item";
+  const copy = document.createElement("span");
+  copy.className = "question-copy";
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  copy.append(heading);
+  if (detail) {
+    const text = document.createElement("span");
+    text.textContent = detail;
+    copy.append(text);
+  }
+  const label = document.createElement("span");
+  label.className = "question-action";
+  label.textContent = action;
+  button.append(copy, label);
+  return button;
+}
+
+function renderLibrary() {
+  const list = byId("protocol-list");
+  for (const protocol of protocols) {
+    const button = questionItem(protocol.title, protocol.detail, "Use question");
+    button.dataset.protocol = protocol.id;
+    button.addEventListener("click", () => loadResearchDefinition(protocol.query));
+    list.append(button);
+  }
+  renderRecentDefinitions();
+}
+
+function renderRecentDefinitions() {
+  recentQuestions.replaceChildren();
+  recentDefinitions.forEach((query, index) => {
+    const button = questionItem(describeDefinition(query), "", "Reopen");
+    button.dataset.historyEntry = String(index);
+    button.addEventListener("click", () => loadResearchDefinition(query));
+    recentQuestions.append(button);
+  });
+  clearRecent.disabled = recentDefinitions.length === 0;
+  byId("recent-empty").hidden = recentDefinitions.length > 0;
+}
+
+function rememberDefinition(query) {
+  // Only the locally validated canonical definition, never a result or receipt.
+  const canonical = {...query};
+  if (query.lab) canonical.lab = {...query.lab, threshold: canonicalDecimal(query.lab.threshold)};
+  const key = JSON.stringify(canonical);
+  const existing = recentDefinitions.findIndex(item => JSON.stringify(item) === key);
+  if (existing !== -1) recentDefinitions.splice(existing, 1);
+  recentDefinitions.unshift(canonical);
+  recentDefinitions.length = Math.min(recentDefinitions.length, 5);
+  renderRecentDefinitions();
+}
+
+function syncDataOverview() {
+  const message = ready ? "Last readiness check: approved snapshot available."
+    : refreshController ? "Checking dataset status…" : "Last readiness check: approved snapshot unavailable.";
+  if (dataSnapshotStatus.textContent !== message) dataSnapshotStatus.textContent = message;
+  dataSourceProof.hidden = !ready;
+  dataSourceProof.textContent = ready ? "All four source files were reconciled during ingestion. This is not a fresh audit." : "";
+}
+
 function syncControls() {
   fields.diagnosis.disabled = !fields.includeDiagnosis.checked;
   fields.ingredient.disabled = fields.age.disabled = !fields.includeMedication.checked;
@@ -216,6 +323,7 @@ function syncControls() {
   syncQuestion();
   syncCriteriaSummary();
   syncInlineSourceProof();
+  syncDataOverview();
 }
 
 function clearFormError() {
@@ -546,11 +654,13 @@ async function runQuery(event) {
     if (generation !== queryGeneration) return;
     if (data?.status === "withheld") {
       setResult(WITHHELD, "withheld");
+      if (sameJson(data, {status: "withheld"})) rememberDefinition(query);
     } else {
       capturedReceipt = verifiedReceipt(data, query);
       if (capturedReceipt !== null) {
         setResult("", "released", data.count);
         showVerifiedMembership(performance.now() - start);
+        rememberDefinition(query);
       } else {
         setResult(UNAVAILABLE, "unavailable");
       }
@@ -588,7 +698,7 @@ async function refreshStatus() {
     const health = await fetch("/health", {cache: "no-store", signal: controller.signal});
     const healthData = health.ok ? await health.json() : null;
     if (refreshController !== controller) return;
-    ready = healthData?.status === "ready";
+    ready = sameJson(healthData, {status: "ready"});
     connectionState(ready ? "" : "Dataset not ready. Run local ingestion, then retry.", ready ? "ready" : "unavailable");
     if (ready && retryFocused && (document.activeElement === document.body || document.activeElement === byId("retry-status"))) headings[activePage].focus();
     if (!ready) {
@@ -602,7 +712,7 @@ async function refreshStatus() {
       const data = await quality.json();
       if (refreshController !== controller) return;
       const states = {passed: "Passed", failed: "Failed", not_run: "Not run", withheld: "Withheld"};
-      if (data?.scope !== scope || data.preset !== PRESET_ID || !Object.hasOwn(states, data.verification)) throw new Error();
+      if (!data || !Object.hasOwn(states, data.verification) || !sameJson(data, {scope, preset: PRESET_ID, verification: data.verification})) throw new Error();
       setStatus(verifyStatus, "Raw-source check: " + states[data.verification] + ".", data.verification);
     } catch {
       if (refreshController === controller) setStatus(verifyStatus, "Raw-source check: unavailable.", "unavailable");
@@ -688,7 +798,7 @@ byId("skip-link").addEventListener("click", (event) => {
   headings[activePage].focus();
 });
 window.addEventListener("offline", handleOffline);
-for (const link of [...navLinks, byId("edit-criteria"), brand]) {
+for (const link of [...navLinks, byId("edit-criteria"), byId("data-docs-link"), brand]) {
   link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -714,5 +824,12 @@ byId("edit-criteria").hidden = false;
 byId("js-notice").hidden = true;
 byId("reset-query").disabled = false;
 byId("refresh-status").disabled = false;
+byId("data-refresh-status").disabled = false;
+clearRecent.addEventListener("click", () => {
+  recentDefinitions.length = 0;
+  renderRecentDefinitions();
+  headings.library.focus();
+});
+renderLibrary();
 syncNavigation();
 refreshStatus();

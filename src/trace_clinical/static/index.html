@@ -21,6 +21,8 @@
       </div>
       <nav id="navigation" aria-label="Workspace" data-active="research" hidden>
         <a href="#research" aria-label="Research" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></svg><span>Research</span></a>
+        <a href="#library" aria-label="Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14"/><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14"/><path d="M5 8h4"/><path d="M9 16h4"/><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041"/><path d="M14 9l4 -1"/><path d="M16 16l3.923 -.98"/></svg><span>Library</span></a>
+        <a href="#data" aria-label="Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg><span>Data</span></a>
         <a href="#verification" aria-label="Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></svg><span>Docs</span></a>
       </nav>
     </div>
@@ -160,6 +162,46 @@
           <button id="reset-query" class="text-button" type="button" disabled>Reset to official preset</button>
         </div>
       </form>
+    </section>
+
+    <section id="library" class="page library" aria-labelledby="library-heading" hidden>
+      <h1 id="library-heading" tabindex="-1">Research library</h1>
+      <p class="intro">Start with a protocol or reopen a definition from this session. Review and run the question in the editor.</p>
+      <div class="library-grid">
+        <section class="library-section" aria-labelledby="protocol-heading">
+          <header class="card-heading"><h2 id="protocol-heading">Question templates</h2></header>
+          <div id="protocol-list" class="question-list"></div>
+        </section>
+        <section class="library-section" aria-labelledby="recent-heading">
+          <header class="card-heading"><h2 id="recent-heading">Recent questions</h2><button id="clear-recent" class="text-button" type="button" disabled>Clear recent</button></header>
+          <p class="intro library-hint">Only question definitions from this open session. Reopen to run again.</p>
+          <p id="recent-empty" class="empty-questions">No completed question definitions yet.</p>
+          <div id="recent-questions" class="question-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="data" class="page data-page" aria-labelledby="data-heading" hidden>
+      <h1 id="data-heading" tabindex="-1">Data sources</h1>
+      <p class="intro">The four compatible clinical CSV schemas and the approved local snapshot.</p>
+      <section class="data-status" aria-labelledby="data-status-heading">
+        <div><h2 id="data-status-heading">Approved snapshot</h2><p id="data-snapshot-status" role="status" aria-atomic="true">Checking dataset status…</p><p id="data-source-proof" hidden></p></div>
+        <button id="data-refresh-status" class="text-button" type="button" disabled>Refresh snapshot status</button>
+      </section>
+      <section class="data-sources-section" aria-labelledby="data-sources-heading">
+        <h2 id="data-sources-heading">Expected source files</h2>
+        <div id="data-sources" class="data-sources">
+          <article class="data-source-row"><h3>patients.csv</h3><p>Birth dates and stable keyed private linkage.</p></article>
+          <article class="data-source-row"><h3>conditions.csv</h3><p>SNOMED diagnosis codes and written calendar dates.</p></article>
+          <article class="data-source-row"><h3>medications.csv</h3><p>Accepted medication starts and explicit generic ingredients.</p></article>
+          <article class="data-source-row"><h3>observations.csv</h3><p>LOINC codes, exact numeric values, supported canonical units; categorical text is redacted.</p></article>
+        </div>
+      </section>
+      <section class="data-sources-section" aria-labelledby="publication-heading">
+        <h2 id="publication-heading">Publication rules</h2>
+        <p>Every input row is accounted for as accepted, rejected or duplicate before a snapshot can be approved. Events link privately to accepted patients; unknown or conflicting links are rejected. Ambiguous drug identities or lab units are never guessed.</p>
+        <p>The scope is accepted records, not complete patient histories. Exact operator audit counts remain private. <a id="data-docs-link" class="text-link" href="#verification">See verification and audit instructions.</a></p>
+      </section>
     </section>
 
     <section id="verification" class="page method" aria-labelledby="verification-heading" hidden>

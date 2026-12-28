@@ -55,6 +55,14 @@ See the [architecture decision](docs/10_ARCHITECTURE_DECISION.md), [exact contra
 
 The browser workbench uses the owner-supplied Ingot UI Vigil shell/control details and Axon request loader in a question-first researcher dashboard with selected criteria, exact aggregate and proof visible together and a dedicated native editor. Prior design iterations adapted MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs (current results use exact plain digits with a short accessible reel entrance); see the [packaged design credits and full license notices](src/trace_clinical/static/credits.html). The self-hosted [Public Sans variable font](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/publicsans) includes its original [OFL-1.1 license](src/trace_clinical/static/public-sans-OFL.txt); [Tabler outline icon paths](https://github.com/tabler/tabler-icons/tree/169bd1f5f60ebfd2db9c9f74b8eb0f10fd860621/icons/outline) retain the original [MIT notice](src/trace_clinical/static/tabler-MIT.txt). Only actual verified aggregate results are rendered.
 
+## Research workspace (T019 candidate)
+
+Research runs a deliberately submitted query against the currently approved snapshot. Library offers four fixed, editable definitions: the official cohort, diabetes diagnosis (any date), metformin exposure (no age filter), and HbA1c above 5.7% (any date). “Use question” prepares the builder; it does not execute a query or prefill a count. A bounded current-page-session list retains the last five validated, completed submitted definitions only. Reopen a definition to edit and explicitly run it again, or clear the list. It is not a record of results: no counts, release/withheld states, proof, timing, receipts, patient identifiers or persistent/browser storage are retained in Library.
+
+Data describes the four fixed input sources, their linkage and normalization policies, and the last actual readiness check. A healthy approved snapshot means row reconciliation completed during ingestion; Data does not run a fresh operator audit or expose its exact counts or reasons. Offline/unavailable state cannot present current approval as proof. Docs explains the two verification scopes, private operator report and actual generated corruption command. The existing receipt view/copy/download always uses one validated captured released response, not a retained result from Library.
+
+The approved T019 workspace is undergoing independent release verification; see [its acceptance ticket](docs/tickets/T019_RESEARCH_LIBRARY_DATA.md) before claiming exact candidate results.
+
 ## Local operator audit (T014)
 
 With the server stopped and an approved snapshot freshly built under the current rules:

@@ -180,6 +180,14 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#builder")).to_be_visible()
         expect(self.page.locator("#builder-heading")).to_be_focused()
 
+    def open_library(self):
+        self.page.get_by_role("link", name="Library", exact=True).click()
+        expect(self.page.locator("#library")).to_be_visible()
+
+    def open_data(self):
+        self.page.get_by_role("link", name="Data", exact=True).click()
+        expect(self.page.locator("#data")).to_be_visible()
+
     def open_verification(self):
         self.page.get_by_role("link", name="Docs", exact=True).click()
         expect(self.page.locator("#verification")).to_be_visible()
@@ -460,17 +468,17 @@ class BrowserChecks(unittest.TestCase):
           return {values,duration:getComputedStyle(nav,'::before').transitionDuration};
         }""")
         self.assertEqual(motion['duration'],'0.2s')
-        self.assertTrue(any(0.5 < y < 43.5 for y in motion['values']),motion['values'])
+        self.assertTrue(any(0.5 < y < 131.5 for y in motion['values']),motion['values'])
         expect(self.page.get_by_role("link",name="Docs",exact=True)).to_have_attribute("aria-current","page")
         self.page.wait_for_timeout(240)
-        self.assertAlmostEqual(self.page.locator('#navigation').evaluate("el=>new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m42"),44,delta=.5)
+        self.assertAlmostEqual(self.page.locator('#navigation').evaluate("el=>new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m42"),132,delta=.5)
         self.page.set_viewport_size({"width":390,"height":844})
         self.page.emulate_media(reduced_motion="reduce")
         self.open_research()
         expect(self.page.get_by_role("link",name="Research",exact=True)).to_have_attribute("aria-current","page")
         self.assertEqual(self.page.locator('#navigation').evaluate("el=>getComputedStyle(el,'::before').transitionDuration"),'0s')
         self.open_verification()
-        position=self.page.locator('#navigation').evaluate("el=>{const r=el.getBoundingClientRect();return [new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m41,r.width/2]}")
+        position=self.page.locator('#navigation').evaluate("el=>{const r=el.getBoundingClientRect();return [new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m41,r.width*3/4]}")
         self.assertAlmostEqual(*position,delta=.5)
         self.page.emulate_media(forced_colors="active")
         self.assertEqual(self.page.locator('#navigation').evaluate("el=>getComputedStyle(el,'::before').display"),'none')
@@ -571,7 +579,8 @@ class BrowserChecks(unittest.TestCase):
             self.assertAlmostEqual(icon['x']+icon['w']/2,spine,delta=.5)
         for label in boxes['labels']:
             self.assertAlmostEqual(label['x'],edge,delta=.5)
-        self.assertAlmostEqual(boxes['rows'][0]['b'],boxes['rows'][1]['y'],delta=.5)
+        for before,after in zip(boxes['rows'],boxes['rows'][1:]):
+            self.assertAlmostEqual(before['b'],after['y'],delta=.5)
         self.assertTrue(all(row['h']>=44 for row in boxes['rows']))
         self.page.get_by_role('link',name='Docs',exact=True).click()
         expect(self.page.locator('#verification')).to_be_visible()
@@ -785,7 +794,7 @@ class BrowserChecks(unittest.TestCase):
         for width, height in ((320, 720), (390, 844), (768, 1024), (1024, 768),
                               (1280, 800), (1440, 900), (1920, 1080)):
             self.page.set_viewport_size({"width": width, "height": height})
-            for nav in (self.open_research, self.open_customization, self.open_verification):
+            for nav in (self.open_research, self.open_customization, self.open_library, self.open_data, self.open_verification):
                 nav()
                 self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width)
                 self.assertTrue(self.page.locator("input:not([type=checkbox]), select, button, .check, nav a").evaluate_all(
