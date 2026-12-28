@@ -75,8 +75,11 @@ function syncSidebar() {
 }
 function toggleSidebar() {
   if (mobileNavigation.matches) return;
-  shell.dataset.sidebarCollapsed = String(shell.dataset.sidebarCollapsed !== "true");
+  const collapsing = shell.dataset.sidebarCollapsed !== "true";
+  const brandFocused = collapsing && document.activeElement === brand;
+  shell.dataset.sidebarCollapsed = String(collapsing);
   syncSidebar();
+  if (brandFocused) sidebarToggle.focus();
 }
 sidebarToggle.addEventListener("click", toggleSidebar);
 window.addEventListener("keydown", event => {
