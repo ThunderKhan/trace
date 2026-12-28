@@ -3,7 +3,7 @@
 % Source: https://github.com/vEnhance/dotfiles/blob/main/texmf/tex/latex/evan/evan.sty
 % Pinned upstream Git blob: 755777f599d370b01a54abb1e31588ce5f6e51b0
 % Adaptation: retain KOMA title/subtitle/author/date treatment and academic page
-% design; remove theorem machinery, author injection, Asymptote, math shortcuts
+% design and the bluebox theorem treatment; remove unused theorem machinery, author injection, Asymptote, math shortcuts
 % and unrelated packages. Adjust page dimensions/heading gaps for this one-page A4.
 % 
 % BOOST SOFTWARE LICENSE - VERSION 1.0 - 17 AUGUST 2003
@@ -45,12 +45,32 @@
 \RequirePackage{lmodern}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{microtype}
-\RequirePackage[a4paper,left=18mm,right=18mm,top=14mm,bottom=13mm]{geometry}
-\RequirePackage{xcolor}
+\RequirePackage[a4paper,left=18mm,right=18mm,top=15mm,bottom=12mm]{geometry}
+\RequirePackage[svgnames,dvipsnames,table]{xcolor}
 \RequirePackage{booktabs,tabularx,array}
-\RequirePackage{tikz}
-\usetikzlibrary{arrows.meta}
+\RequirePackage{graphicx,tikz}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
 \RequirePackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+% Adapt evan.sty's original evanbox, evanbg and bluebox options
+% (the thmbluebox heading is retained without unrelated keytheorems machinery).
+% The original 9pt/10pt arcs, TealBlue!5 background and 1pt blue border are kept.
+\tcbset{
+  tracebox/.style={
+    enhanced, coltitle=black, fonttitle=\bfseries,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    before upper={\parindent10.95pt\noindent},
+    before skip=4pt, after skip=4pt,
+  },
+  tracebg/.style={colback=#1,colbacktitle=#1},
+  tracebluebox/.style={
+    tracebox, tracebg=TealBlue!5, arc=9pt, outer arc=10pt,
+    colframe=blue, boxrule=1pt,
+  },
+}
+\newtcolorbox{traceverify}{tracebluebox}
+\newcommand{\traceverifyhead}[1]{\textcolor{MidnightBlue}{\sffamily\bfseries #1}\par\smallskip}
 
 \newcommand{\trace@ifkoma}[2]{\@ifundefined{KOMAClassName}{#2}{#1}}
 \trace@ifkoma{
@@ -65,13 +85,31 @@
 }{}
 
 % Evan's restrained ordinary academic page treatment, without a decorative header.
+% Compact version of the KOMA title block using the same Evan-derived fonts.
+\newcommand{\tracemaketitle}{%
+  \begin{center}
+    % Exact approved TRACE vector wordmark beside the academic title.
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=north east,inner sep=0pt]
+        at ([xshift=-18mm,yshift=-10mm]current page.north east)
+        {\includegraphics[width=28mm]{trace-wordmark.pdf}};
+    \end{tikzpicture}%
+    {\usekomafont{title}\@title\par}
+    \vspace{0.25em}
+    {\usekomafont{subtitle}\@subtitle\par}
+    \vspace{0.62em}
+    {\usekomafont{author}\@author}\enspace $\cdot$\enspace
+    {\usekomafont{date}\@date}\par
+  \end{center}%
+  \vspace{-0.55em}%
+}
 \setlength{\headsep}{10pt}
 \setlength{\footskip}{0.3in}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.3em}
 \setlength{\emergencystretch}{1em}
-\renewcommand{\arraystretch}{1.13}
+\renewcommand{\arraystretch}{1.05}
 \hypersetup{
   pdftitle={TRACE: Transparent Research Analytics and Cohort Evaluation},
   pdfauthor={Ayan Khan},

@@ -7,55 +7,33 @@
 \date{Dumroo Hackathon 2026 $\cdot$ Problem 3}
 
 \begin{document}
-\maketitle
+\tracemaketitle
 \thispagestyle{empty}
-\vspace{-2em}
-\section{Design}
+\section{Design and architecture}
 
-TRACE converts the supplied patients, conditions, medications and observations CSVs into a private DuckDB snapshot. It accounts for accepted, rejected and duplicate rows, normalizes dates, supported drug ingredients and lab units, replaces patient links with stable keyed pseudonyms, and redacts free text. An operator-only report records rule impact counts. FastAPI serves bounded aggregate queries locally; unsupported or small results are withheld.
+One native command ingests any compatible four-CSV folder into private DuckDB. TRACE accounts for all rows, records rejection and duplicate reasons, rejects orphans and invalid required fields, handles optional blanks, and normalizes dates, generic drug ingredients and lab units. It drops direct identifiers, HMAC-pseudonymizes links and redacts retained categorical text. Rule-impact counts stay operator-only.
 
-\noindent\makebox[\linewidth][c]{%
-\begin{tikzpicture}[
-  x=1mm,y=1mm,
-  tracenode/.style={draw=black!55,line width=.38pt,align=center,
-    inner sep=.65mm,minimum height=14mm,font=\fontsize{7.2}{8.4}\selectfont},
-  conn/.style={-{Stealth[length=1.2mm]},draw=black!65,line width=.5pt}
-]
-\node[tracenode,text width=17mm] (raw) at (10,15)
-  {\textbf{Four CSVs}\\validate input};
-\node[tracenode,text width=24mm] (norm) at (36.5,15)
-  {\textbf{Normalize}\\HMAC, redact,\\row accounting};
-\node[tracenode,text width=28mm] (proof) at (67.5,15)
-  {\textbf{4 raw protocols}\\Python vs SQL\\exact private sets};
-\node[tracenode,text width=19mm] (db) at (96.5,15)
-  {\textbf{Publish}\\approved\\DuckDB};
-\node[tracenode,text width=27mm] (query) at (125.5,15)
-  {\textbf{Each query}\\SQL vs Python\\accepted snapshot};
-\node[tracenode,text width=23mm] (release) at (156.5,15)
-  {\textbf{Release gate}\\agree, $\geq10$: receipt\\else withheld};
-\foreach \u/\v in {raw/norm,norm/proof,proof/db,db/query,query/release}
-  \draw[conn] (\u.east)--(\v.west);
-\draw[black!50,line width=.35pt] (proof.south)--++(0,-1.5);
-\node[font=\fontsize{7.2}{8.4}\selectfont,anchor=north] at (67.5,6.5)
-  {Mismatch: preserve prior snapshot.};
-\end{tikzpicture}}
-\vspace{-0.3em}
+\smallskip
+\noindent\includegraphics[width=\linewidth]{trace-proposal-architecture.pdf}
+\par\vspace{-0.65em}
 
 \section{Independent verification and results}
 
-Equal counts can conceal different patients. This prompted Verify: an independent raw-source Python evaluator compares exact private membership and availability with normalized SQL for the official cohort, diabetes only, metformin only and HbA1c $>5.7\%$ on any date. Disagreement prevents publication. For every supported query, SQL and independent Python also compare exact membership over the same accepted snapshot before release. Its receipt records the query, count, version, scope and method without identifiers.
+\begin{traceverify}
+\traceverifyhead{Verify.}
+Equal counts can hide different patients. Verify compares private raw Python and normalized SQL memberships/availability for four protocols: official, diagnosis only, metformin only and HbA1c $>5.7\%$ any date. Mismatch blocks publication. Each supported query compares independent accepted-snapshot SQL/Python sets; agreement and count $\geq10$ release, else count-free withheld. Receipt: query, count, scope, version, method, no patient IDs.
 
-The official result is \textbf{66 distinct patients} over accepted records: diabetes (SNOMED 44054006) on any date, age $\geq18$ at earliest accepted metformin START, and HbA1c (LOINC 4548-4) $>5.7\%$ on a strictly later written day. All four raw-source checks matched.
+\textbf{66 distinct patients} on accepted records: any-date diabetes (SNOMED 44054006), age $\geq18$ at earliest accepted metformin START, and HbA1c (LOINC 4548-4) $>5.7\%$ on a strictly later written day. All four raw checks matched.
+\end{traceverify}
 
-\smallskip
 \noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{32mm}X@{}}
 \toprule
 Supplied dataset & 1,891,032 rows reconciled; ingest 290.75 s, peak RSS 1.16 GiB. Seven real HTTP query shapes: median/max 246.33/453.88 ms.\\
-Independent tests & 11/11 adversarial/invariant checks, including an equal-count standalone membership swap that refused publication while the official cohort stayed unchanged; 8/8 corruption cases (invalid date, orphan, unsupported unit, etc.). Chromium 32/32; Linux 399 passed/2 skips, Windows 397 passed/4 skips.\\
-Generated stress & Separate 5,000,000-row test: four-set agreement, 562.13 s, 2.50 GiB (not a production benchmark or controlled speed comparison).\\
+Independent tests & 11/11 adversarial checks (same-count standalone swap blocked publication, official cohort unchanged); 8/8 corruption cases (invalid date, orphan, unsupported unit); Chromium 32/32; Linux 399 passed/2 skips, Windows 397 passed/4 skips.\\
+Generated stress & Separate 5,000,000-row test: four-set agreement; 562.13 s, 2.50 GiB (not a production benchmark or controlled speed comparison).\\
 \bottomrule
 \end{tabularx}
-\par\smallskip
+\par
 \href{https://github.com/ThunderKhan/trace/commit/c520da3586092d8f69e05d2c18b5acaad02685cb}{Tested code}
 \enspace $\cdot$ \enspace
 \href{https://github.com/ThunderKhan/trace/actions/runs/52270104686}{Linux/Windows CI}
@@ -64,16 +42,10 @@ Generated stress & Separate 5,000,000-row test: four-set agreement, 562.13 s, 2.
 
 \section{Limits and omissions}
 
-The count describes accepted records, not complete clinical histories. Uncertain medication identities or incompatible units are excluded or block affected queries. Sensitivity to hypothetical unresolved drug identities could not be ruled out, and none were imputed. Arbitrary queries verify accepted-snapshot agreement, not raw-source completeness. Pseudonyms and threshold suppression do not prevent differencing; production would need authentication, overlapping-query controls and a disclosure ledger or privacy budget. Date shifting was omitted to avoid changing calendar boundaries. Real-patient use, public hosting and multiuser infrastructure are outside scope.
+Accepted records do not establish complete clinical histories. Uncertain drugs or incompatible units are excluded or block affected queries; invariance to hypothetical unresolved identities could not be established; none were imputed. Other supported queries verify accepted-snapshot agreement. Suppression and pseudonyms cannot prevent differencing; production needs authentication, overlap controls and a disclosure ledger or privacy budget. Date shifting was omitted to preserve exact calendar-age boundaries. Real-patient use and public or multiuser operation are out of scope.
 
 \section{AI log and provenance}
 
-I used ChatGPT/JARVIS and GPT-6.2 Astra Ultra agents for research, implementation and independent review. Review found decimal coercion, drug matching, receipt validation and Windows permissions errors; the fixes are regression-tested. It also corrected orphan evidence, text retention and missing operator reporting. I rejected speculative caching, external clinical mappings and unmeasured speed claims. Only the organizer's MITRE/Synthea Coherent data (CC BY 4.0) and derived fixtures are ingested. The 833036/captopril veto was informed by NLM/DailyMed, not imported mapping data. Core code is new; reused tooling is attributed.
-
-\href{https://github.com/ThunderKhan/trace}{Repository}
-\enspace $\cdot$ \enspace
-\href{https://github.com/ThunderKhan/trace/blob/main/docs/08_AI_LOG.md}{Full AI log}
-\enspace $\cdot$ \enspace
-\href{https://github.com/ThunderKhan/trace/blob/main/docs/RELEASE_EVIDENCE.md}{Release evidence}
+I used ChatGPT/JARVIS and GPT-6.2 Astra Ultra for research, implementation and review. AI mishandled decimals, drug identity, receipts and Windows ACLs. Fixes used exact decimals, conservative identity checks, strict receipts and ACL ownership; regression tests cover orphan evidence, redaction and private audit. I rejected speculative caching and external mappings. Data: only organizer MITRE/Synthea Coherent (CC BY 4.0) and derived fixtures; NLM/DailyMed informed the 833036/captopril veto. \href{https://github.com/ThunderKhan/trace}{Code and attribution}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/08_AI_LOG.md}{AI log}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/RELEASE_EVIDENCE.md}{proof}.
 
 \end{document}
