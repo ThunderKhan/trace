@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/trace-research.png" alt="Live TRACE workspace showing the official cohort criteria, 66 distinct patients, independent membership agreement, and receipt controls" width="100%">
+  <img src="docs/assets/trace-research-rounded.svg" alt="Live TRACE workspace showing the official cohort criteria, 66 distinct patients, independent membership agreement, and receipt controls" width="100%">
 </p>
 
 <p align="center"><em>A real official query on the organizer-supplied synthetic dataset. Only the aggregate result, selected criteria and verification evidence are shown.</em></p>
