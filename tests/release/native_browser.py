@@ -45,7 +45,7 @@ def receipt_matches(body, query):
 
 def displayed(body):
     if body["status"] == "released":
-        return f"Released: {body['count']} distinct patients."
+        return f"{body['count']} distinct patients."
     assert body == WITHHELD
     return "Withheld. No count is available."
 
@@ -126,11 +126,17 @@ def main():
             page.on("request", lambda req: external.append(req.url)
                     if not req.url.startswith((origin + "/", "blob:" + origin + "/")) else None)
             page.goto(origin)
-            run = page.get_by_role("button", name="Run query")
+            run = page.get_by_role("button", name="Run query", exact=True)
+            def edit():
+                page.get_by_role("link", name="Research", exact=True).click()
+                page.get_by_role("link", name="Edit criteria").click()
+                expect(page.locator("#builder-heading")).to_be_focused()
             download_button = page.locator("#download-receipt")
             result = page.locator("#query-result")
             expect(run).to_be_enabled(timeout=20000)
+            page.get_by_role("link",name="Verification",exact=True).click()
             expect(page.locator("#verify-status")).to_contain_text("Passed", timeout=20000)
+            page.get_by_role("link",name="Research",exact=True).click()
             expect(download_button).to_be_disabled()
 
             def run_and_download(expected):
@@ -139,7 +145,7 @@ def main():
                     run.click()
                 assert response.value.status == 200 and response.value.json() == expected
                 expect(result).to_have_text(displayed(expected), timeout=25000)
-                expect(page.locator("#query-verification")).to_contain_text("independent membership")
+                expect(page.locator("#query-verification")).to_contain_text("exact membership")
                 expect(download_button).to_be_enabled()
                 download_button.focus()
                 with page.expect_download() as pending:
@@ -151,17 +157,19 @@ def main():
 
             run_and_download(preset)
             assert preset["receipt"] == expected_receipt
-            page.locator("#customize-query > summary").click()
+            edit()
             page.locator("#ingredient").fill("unrecognized")
-            expect(result).to_have_text("Run a query to view its aggregate result.")
+            expect(page.locator("#result-panel")).not_to_be_visible()
             expect(download_button).to_be_disabled()
             run.click()
             expect(result).to_have_text(displayed(WITHHELD), timeout=25000)
             expect(download_button).to_be_disabled()
+            edit()
             page.get_by_role("button", name="Reset to official preset").click()
             page.locator("#include-medication").uncheck()
             page.locator("#include-lab").uncheck()
             run_and_download(alternate)
+            edit()
             page.get_by_role("button", name="Reset to official preset").click()
             expect(download_button).to_be_disabled()
             page.locator("#lab-threshold").fill("NaN")
@@ -174,9 +182,10 @@ def main():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             server.terminate()
             server.wait(timeout=20)
+            page.get_by_role("link",name="Verification",exact=True).click()
             page.get_by_role("button", name="Refresh dataset status").click()
             expect(page.locator("#readiness")).to_contain_text("unavailable", ignore_case=True)
-            expect(run).to_be_disabled()
+            expect(page.locator("#run-query")).to_be_disabled()
             expect(download_button).to_be_disabled()
             assert not errors and not external
             browser.close()

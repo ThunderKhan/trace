@@ -2,7 +2,6 @@
 
 const byId = (id) => document.getElementById(id);
 const form = byId("query-form");
-const customize = byId("customize-query");
 const fields = {
   includeDiagnosis: byId("include-diagnosis"),
   diagnosis: byId("diagnosis-code"),
@@ -23,100 +22,73 @@ const presetValues = Object.values(fields).map((field) => {
   if (field instanceof HTMLSelectElement) return [...field.options].find((option) => option.defaultSelected)?.value;
   return field.defaultValue;
 });
-const presetSummary = byId("cohort-summary").textContent;
-const runButton = byId("run-query");
-const refreshButton = byId("refresh-status");
+const summary = byId("cohort-summary");
+const presetSummary = summary.textContent;
+const runButtons = [byId("run-query"), byId("builder-run")];
+const refreshButtons = [byId("refresh-status"), byId("retry-status")];
+const resultPanel = byId("result-panel");
 const result = byId("query-result");
-const viewResult = byId("view-result");
 const queryVerification = byId("query-verification");
 const downloadButton = byId("download-receipt");
-const receiptStatus = byId("receipt-status");
+const queryAnnouncement = byId("query-announcement");
+const actionAnnouncement = byId("action-announcement");
+const toast = byId("action-toast");
+const completedTrace = byId("completed-query-trace");
+const queryElapsed = byId("query-elapsed");
 const formError = byId("form-error");
+const connectionNotice = byId("connection-notice");
 const readiness = byId("readiness");
 const verifyStatus = byId("verify-status");
-const scope = byId("scope").textContent;
+const scopeElement = byId("scope");
+const scope = scopeElement.textContent;
+const pages = {research: byId("research"), builder: byId("builder"), verification: byId("verification")};
+const headings = {research: summary, builder: byId("builder-heading"), verification: byId("verification-heading")};
+const pageTitles = {research: "Research", builder: "Build a query", verification: "Verification"};
+const navLinks = document.querySelectorAll("nav a");
 const CODE = /^[A-Za-z0-9][A-Za-z0-9.:-]{0,39}$/;
 const INGREDIENT = /^[a-z0-9][a-z0-9 (),.'/-]{0,95}$/;
 const DECIMAL = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?$/;
 const PRESET_ID = "metformin-hba1c-v1";
-const EMPTY_RESULT = "Run a query to view its aggregate result.";
 const WITHHELD = "Withheld. No count is available.";
-const UNAVAILABLE = "Query unavailable. Check dataset status and try again.";
+const UNAVAILABLE = "Query unavailable. Try again or recheck verification.";
 
-// Numeric glyphs and geometry from Dot Tiles by Louis Studios (MIT).
-// Source and full notice: static/credits.html. Adapted to static, verified counts only.
-const GLYPHS = {
-  "0": [".XXX.", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
-  "1": ["..X..", ".XX..", "X.X..", "..X..", "..X..", "..X..", "XXXXX"],
-  "2": [".XXX.", "X...X", "....X", "..XX.", ".X...", "X....", "XXXXX"],
-  "3": ["XXXXX", "....X", "...X.", "..XX.", "....X", "X...X", ".XXX."],
-  "4": ["...X", "..XX", ".X.X", "X..X", "XXXX", "...X", "...X"],
-  "5": ["XXXXX", "X....", "X.XX.", "XX..X", "....X", "X...X", ".XXX."],
-  "6": ["..XX.", ".X...", "X....", "X.XX.", "XX..X", "X...X", ".XXX."],
-  "7": ["XXXXX", "....X", "...X.", "...X.", "..X..", ".X...", ".X..."],
-  "8": [".XXX.", "X...X", "X...X", ".XXX.", "X...X", "X...X", ".XXX."],
-  "9": [".XXX.", "X...X", "X..XX", ".XX.X", "....X", "...X.", ".XX.."],
-};
-const PITCH = 7.35;
-const DOT_R = 3.08;
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-// Preserve Dot Tiles' one-column spacing, using coordinates instead of a fixed stride.
-function layoutText(text) {
-  const points = [];
-  let cols = 0;
-  let first = true;
-  for (const ch of text) {
-    if (!first) cols += 1;
-    first = false;
-    const glyph = GLYPHS[ch];
-    const width = glyph[0].length;
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < width; col++) {
-        if (glyph[row][col] === "X") points.push([cols + col + .5, row + .5]);
-      }
-    }
-    cols += width;
-  }
-  return {cols, points};
-}
-
-function dotCount(count) {
-  const text = String(count);
-  // Long safe integers retain the readable text treatment even on a small screen.
-  if (!Number.isSafeInteger(count) || count < 10 || text.length > 4) return null;
-  const {cols, points} = layoutText(text);
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", "dot-count-svg");
-  svg.setAttribute("viewBox", "0 0 " + cols + " 7");
-  svg.setAttribute("width", String(cols * 10));
-  svg.setAttribute("height", "70");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  for (const [x, y] of points) {
-    const circle = document.createElementNS(SVG_NS, "circle");
-    circle.setAttribute("cx", String(x));
-    circle.setAttribute("cy", String(y));
-    circle.setAttribute("r", String(DOT_R / PITCH));
-    circle.setAttribute("fill", "currentColor");
-    svg.append(circle);
-  }
-  return svg;
-}
-
-
+let activePage = null;
 let ready = false;
 let refreshController = null;
 let queryGeneration = 0;
 let activeQuery = null;
 let capturedReceipt = null;
+let toastTimer = null;
+
+function showPage(page, focus = true) {
+  if (activePage === page) return;
+  activePage = page;
+  for (const [name, section] of Object.entries(pages)) section.hidden = page !== name;
+  for (const link of navLinks) {
+    const current = link.hash === "#" + (page === "builder" ? "research" : page);
+    if (current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title = "TRACE — " + pageTitles[page];
+  if (focus) {
+    headings[page].focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+
+function goTo(page, focus = true) {
+  if (location.hash !== "#" + page) history.pushState(null, "", "#" + page);
+  showPage(page, focus);
+}
+
+function syncNavigation() {
+  const page = location.hash.slice(1);
+  showPage(Object.hasOwn(pages, page) ? page : "research", activePage !== null);
+}
 
 function syncQuestion() {
-  const official = controlValues().every((value, i) => value === presetValues[i]);
-  byId("question-kind").textContent = official ? "Official research question" : "Custom research question";
-  byId("cohort-title").textContent = official ? "Metformin and HbA1c" : "Selected clinical criteria";
-  if (official) {
-    byId("cohort-summary").textContent = presetSummary;
+  if (controlValues().every((value, i) => value === presetValues[i])) {
+    summary.textContent = presetSummary;
     return;
   }
   const criteria = [];
@@ -132,7 +104,7 @@ function syncQuestion() {
       + (fields.threshold.value || "not set") + " " + (fields.unit.value || "unit not set")
       + " " + timing[fields.timing.value]);
   }
-  byId("cohort-summary").textContent = criteria.length ? "Count distinct patients with " + criteria.join("; ") + "." : "No criteria selected.";
+  summary.textContent = criteria.length ? "How many distinct patients match " + criteria.join("; ") + "?" : "No criteria selected.";
 }
 
 function syncControls() {
@@ -143,10 +115,21 @@ function syncControls() {
   }
   fields.timing.disabled = !fields.includeLab.checked || !fields.includeMedication.checked;
   if (!fields.includeMedication.checked) fields.timing.value = "any";
-  runButton.disabled = !ready;
-  if (activeQuery) runButton.setAttribute("aria-disabled", "true");
-  else runButton.removeAttribute("aria-disabled");
+  let previousIncluded = false;
+  for (const [name, enabled] of [["diagnosis", fields.includeDiagnosis.checked],
+    ["medication", fields.includeMedication.checked], ["lab", fields.includeLab.checked]]) {
+    byId(name + "-criterion").dataset.included = String(enabled);
+    const connector = byId("and-" + name);
+    if (connector) connector.hidden = !enabled || !previousIncluded;
+    if (enabled) previousIncluded = true;
+  }
+  for (const button of runButtons) {
+    button.disabled = !ready;
+    if (activeQuery) button.setAttribute("aria-disabled", "true");
+    else button.removeAttribute("aria-disabled");
+  }
   downloadButton.disabled = capturedReceipt === null;
+  downloadButton.hidden = capturedReceipt === null;
   syncQuestion();
 }
 
@@ -159,9 +142,9 @@ function clearFormError() {
 }
 
 function showFormError(message, field) {
+  goTo("builder", false);
   formError.textContent = message;
   if (field) {
-    customize.open = true;
     field.setAttribute("aria-invalid", "true");
     field.setAttribute("aria-describedby", "form-error");
     field.focus();
@@ -169,39 +152,65 @@ function showFormError(message, field) {
   return null;
 }
 
+// Native port of the supplied Ingot UI Axon Thinking Loader, plain variant.
+// The visual begins/ends with the actual request, not simulated phase timers.
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgElement(name, attributes) {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+  return node;
+}
+
+function thinkingLoader(message) {
+  const wrapper = document.createElement("span");
+  wrapper.className = "thinking-loader";
+  const spinner = svgElement("svg", {width: 15, height: 15, viewBox: "0 0 15 15", class: "tl-spin", "aria-hidden": "true", focusable: "false"});
+  [1, .85, .7, .55, .42, .32, .24, .18].forEach((opacity, i) => {
+    spinner.append(svgElement("rect", {x: 6.5, y: .5, width: 2, height: 4, rx: .83, fill: "currentColor", opacity, transform: `rotate(${-i * 45} 7.5 7.5)`}));
+  });
+  const label = document.createElement("span");
+  label.className = "tl-shine tl-anim";
+  label.textContent = message;
+  wrapper.append(spinner, label);
+  return wrapper;
+}
+
+function completionCheck() {
+  const svg = svgElement("svg", {viewBox: "0 0 24 24", width: 14, height: 14, class: "tl-check", "aria-hidden": "true", focusable: "false"});
+  const strokes = svgElement("g", {fill: "none", stroke: "currentColor", "stroke-width": 1.5});
+  strokes.append(svgElement("path", {d: "M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12s4.477 10 10 10s10-4.477 10-10Z"}), svgElement("path", {"stroke-linecap": "round", "stroke-linejoin": "round", d: "m8 12.5l2.5 2.5L16 9"}));
+  svg.append(strokes);
+  return svg;
+}
+
 function setResult(message, state = "idle", count = null) {
+  resultPanel.hidden = state === "idle";
   result.dataset.state = state;
-  viewResult.hidden = state === "idle" || state === "running";
+  scopeElement.hidden = state !== "released" && state !== "withheld";
+  queryAnnouncement.textContent = count === null ? message : String(count) + " distinct patients. Independently verified.";
   if (count === null) {
-    result.textContent = message;
+    if (state === "running") result.replaceChildren(thinkingLoader(message));
+    else result.textContent = message;
     return;
   }
-  const leading = document.createElement("span");
-  leading.className = "result-leading";
-  leading.textContent = "Released: ";
   const value = document.createElement("strong");
   value.className = "result-count";
   value.textContent = String(count);
+  if (value.textContent.length > 7) value.classList.add("long");
   const description = document.createElement("span");
   description.className = "result-description";
   description.textContent = " distinct patients.";
-  const dots = dotCount(count);
-  if (dots) {
-    value.classList.add("dot-value");
-    result.replaceChildren(leading, value, dots, description);
-  } else {
-    result.replaceChildren(leading, value, description);
-  }
+  result.replaceChildren(value, description);
 }
 
-function showVerifiedMembership() {
-  const methods = document.createElement("span");
-  methods.className = "proof-methods";
-  methods.textContent = "SQL + independent Python";
-  const verdict = document.createElement("span");
-  verdict.className = "proof-verdict";
-  verdict.textContent = "Verified: independent membership comparison agrees exactly on the accepted snapshot.";
-  queryVerification.replaceChildren(methods, verdict);
+function showVerifiedMembership(elapsedMs) {
+  queryVerification.hidden = false;
+  const proof = document.createElement("span");
+  proof.className = "tl-anim";
+  proof.textContent = "SQL and independent Python agree on exact membership in the accepted snapshot.";
+  queryVerification.replaceChildren(completionCheck(), proof);
+  queryElapsed.textContent = "Last completed query · " + (elapsedMs / 1000).toFixed(2) + " s end-to-end.";
+  completedTrace.hidden = false;
 }
 
 function setStatus(element, message, state) {
@@ -214,9 +223,13 @@ function invalidateQuery() {
   if (activeQuery) activeQuery.abort();
   activeQuery = null;
   clearFormError();
-  setResult(EMPTY_RESULT);
+  if (resultPanel.contains(document.activeElement)) headings[activePage].focus({preventScroll: true});
+  setResult("");
   queryVerification.textContent = "";
-  receiptStatus.textContent = "";
+  queryVerification.hidden = true;
+  completedTrace.hidden = true;
+  queryElapsed.textContent = "";
+  clearActionNotice();
   capturedReceipt = null;
   syncControls();
 }
@@ -274,7 +287,7 @@ function downloadReceipt() {
   link.download = "trace-research-receipt.json";
   link.click();
   URL.revokeObjectURL(url);
-  receiptStatus.textContent = "Receipt download requested.";
+  actionNotice("Receipt download requested.");
 }
 
 function buildQuery() {
@@ -319,12 +332,16 @@ async function runQuery(event) {
   invalidateQuery();
   const query = buildQuery();
   if (!query) return;
+  const fromBuilder = activePage === "builder";
   const generation = queryGeneration;
   const controller = new AbortController();
   activeQuery = controller;
   const timeout = setTimeout(() => controller.abort(), 20000);
+  const start = performance.now();
   syncControls();
-  setResult("Running query…", "running");
+  if (fromBuilder) goTo("research", false);
+  setResult("Running query and checking agreement…", "running");
+  if (fromBuilder) resultPanel.focus();
   try {
     const response = await fetch("/query/verified", {
       method: "POST",
@@ -346,7 +363,7 @@ async function runQuery(event) {
       capturedReceipt = verifiedReceipt(data, query);
       if (capturedReceipt !== null) {
         setResult("", "released", data.count);
-        showVerifiedMembership();
+        showVerifiedMembership(performance.now() - start);
       } else {
         setResult(UNAVAILABLE, "unavailable");
       }
@@ -362,24 +379,32 @@ async function runQuery(event) {
   }
 }
 
+function connectionState(message, state) {
+  connectionNotice.hidden = state === "ready" || (state === "checking" && connectionNotice.hidden);
+  byId("retry-status").hidden = state !== "unavailable" && state !== "checking";
+  setStatus(readiness, message, state);
+}
+
 async function refreshStatus() {
   if (refreshController) return;
   const controller = new AbortController();
   refreshController = controller;
   const timeout = setTimeout(() => controller.abort(), 15000);
-  refreshButton.setAttribute("aria-disabled", "true");
+  const retryFocused = document.activeElement === byId("retry-status");
+  for (const button of refreshButtons) button.setAttribute("aria-disabled", "true");
   ready = false;
   invalidateQuery();
-  setStatus(readiness, "Checking dataset status…", "checking");
-  setStatus(verifyStatus, "Official preset raw-source verification: checking…", "checking");
+  connectionState("Checking dataset…", "checking");
+  setStatus(verifyStatus, "Raw-source check: checking…", "checking");
   try {
     const health = await fetch("/health", {cache: "no-store", signal: controller.signal});
     const healthData = health.ok ? await health.json() : null;
     if (refreshController !== controller) return;
     ready = healthData?.status === "ready";
-    setStatus(readiness, ready ? "Dataset ready." : "Dataset not ready. Run the local ingestion command, then refresh.", ready ? "ready" : "unavailable");
+    connectionState(ready ? "" : "Dataset not ready. Run local ingestion, then retry.", ready ? "ready" : "unavailable");
+    if (ready && retryFocused && (document.activeElement === document.body || document.activeElement === byId("retry-status"))) headings[activePage].focus();
     if (!ready) {
-      setStatus(verifyStatus, "Official preset raw-source verification: not available.", "unavailable");
+      setStatus(verifyStatus, "Raw-source check: not available.", "unavailable");
       return;
     }
     syncControls();
@@ -390,20 +415,20 @@ async function refreshStatus() {
       if (refreshController !== controller) return;
       const states = {passed: "Passed", failed: "Failed", not_run: "Not run", withheld: "Withheld"};
       if (data?.scope !== scope || data.preset !== PRESET_ID || !Object.hasOwn(states, data.verification)) throw new Error();
-      setStatus(verifyStatus, "Official preset raw-source verification: " + states[data.verification] + ".", data.verification);
+      setStatus(verifyStatus, "Raw-source check: " + states[data.verification] + ".", data.verification);
     } catch {
-      if (refreshController === controller) setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
+      if (refreshController === controller) setStatus(verifyStatus, "Raw-source check: unavailable.", "unavailable");
     }
   } catch {
     if (refreshController === controller) {
-      setStatus(readiness, "Dataset status unavailable. Refresh to try again.", "unavailable");
-      setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
+      connectionState("Dataset status unavailable. Retry to reconnect.", "unavailable");
+      setStatus(verifyStatus, "Raw-source check: unavailable.", "unavailable");
     }
   } finally {
     clearTimeout(timeout);
     if (refreshController === controller) {
       refreshController = null;
-      refreshButton.removeAttribute("aria-disabled");
+      for (const button of refreshButtons) button.removeAttribute("aria-disabled");
       syncControls();
     }
   }
@@ -412,19 +437,44 @@ async function refreshStatus() {
 function handleOffline() {
   if (refreshController) refreshController.abort();
   refreshController = null;
-  refreshButton.removeAttribute("aria-disabled");
+  for (const button of refreshButtons) button.removeAttribute("aria-disabled");
   ready = false;
   invalidateQuery();
-  setStatus(readiness, "Connection unavailable. Refresh dataset status to try again.", "unavailable");
-  setStatus(verifyStatus, "Official preset raw-source verification: unavailable.", "unavailable");
+  connectionState("Connection unavailable. Retry to reconnect.", "unavailable");
+  setStatus(verifyStatus, "Raw-source check: unavailable.", "unavailable");
 }
 
-function syncNavigation() {
-  const links = document.querySelectorAll("nav a");
-  const active = [...links].find((link) => link.hash === window.location.hash) || links[0];
-  for (const link of links) {
-    if (link === active) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
+function clearActionNotice() {
+  clearTimeout(toastTimer);
+  toast.hidden = true;
+  toast.textContent = "";
+  actionAnnouncement.textContent = "";
+}
+
+function actionNotice(message, confirmed = false) {
+  clearTimeout(toastTimer);
+  toast.hidden = false;
+  toast.textContent = "";
+  if (confirmed) toast.append(completionCheck());
+  const text = document.createElement("span");
+  text.textContent = message;
+  toast.append(text);
+  actionAnnouncement.textContent = message;
+  toastTimer = setTimeout(clearActionNotice, 3500);
+}
+
+async function copyCommand(button) {
+  const command = byId(button.dataset.copyCommand);
+  try {
+    await navigator.clipboard.writeText(command.textContent);
+    actionNotice("Command copied.", true);
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(command);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    actionNotice("Command selected. Copy it using your keyboard or menu.");
   }
 }
 
@@ -434,12 +484,39 @@ byId("reset-query").addEventListener("click", () => {
   form.reset();
   invalidateQuery();
 });
-refreshButton.addEventListener("click", refreshStatus);
+for (const button of refreshButtons) button.addEventListener("click", refreshStatus);
 downloadButton.addEventListener("click", downloadReceipt);
+for (const button of document.querySelectorAll("[data-copy-command]")) {
+  button.addEventListener("click", () => copyCommand(button));
+}
+byId("skip-link").addEventListener("click", (event) => {
+  event.preventDefault();
+  headings[activePage].focus();
+});
 window.addEventListener("offline", handleOffline);
+for (const link of [...navLinks, byId("edit-criteria"), document.querySelector(".wordmark")]) {
+  link.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goTo(link.hash.slice(1));
+  });
+}
 window.addEventListener("hashchange", syncNavigation);
-syncNavigation();
-refreshButton.disabled = false;
-byId("reset-query").disabled = false;
+window.addEventListener("popstate", () => {
+  syncNavigation();
+  const page = activePage;
+  // Focus restoration follows popstate; defer until hidden prior targets are settled.
+  setTimeout(() => {
+    if (activePage === page && (document.activeElement === document.body ||
+        document.activeElement.closest("[hidden]"))) {
+      headings[page].focus({preventScroll: true});
+    }
+  }, 0);
+});
+byId("navigation").hidden = false;
+byId("edit-criteria").hidden = false;
 byId("js-notice").hidden = true;
+byId("reset-query").disabled = false;
+byId("refresh-status").disabled = false;
+syncNavigation();
 refreshStatus();

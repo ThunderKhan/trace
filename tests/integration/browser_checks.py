@@ -31,7 +31,7 @@ def request(origin, path, query=None):
 def expected_text(body):
     if body.get("status") == "released":
         assert isinstance(body["count"], int) and body["count"] >= 10
-        return f"Released: {body['count']} distinct patients."
+        return f"{body['count']} distinct patients."
     assert body == {"status": "withheld"}
     return "Withheld. No count is available."
 
@@ -76,23 +76,31 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("request", lambda req: external.append(req.url) if not req.url.startswith(origin + "/") else None)
             page.goto(origin)
-            run = page.get_by_role("button", name="Run query")
+            run = page.get_by_role("button", name="Run query", exact=True)
+            def edit():
+                page.get_by_role("link", name="Research", exact=True).click()
+                page.get_by_role("link", name="Edit criteria").click()
+                expect(page.locator("#builder-heading")).to_be_focused()
             result = page.locator("#query-result")
             expect(run).to_be_enabled()
             expect(page.locator("#scope")).to_have_text(quality["scope"])
+            page.get_by_role("link",name="Verification",exact=True).click()
             expect(page.locator("#verify-status")).to_contain_text(quality["verification"], ignore_case=True)
+            page.get_by_role("link",name="Research",exact=True).click()
             run.click()
             expect(result).to_have_text(expected_text(preset))
-            page.locator("#customize-query > summary").click()
+            edit()
             page.locator("#ingredient").fill("unknown ingredient")
-            expect(result).to_have_text("Run a query to view its aggregate result.")
+            expect(page.locator("#result-panel")).not_to_be_visible()
             run.click()
             expect(result).to_have_text("Withheld. No count is available.")
+            edit()
             page.get_by_role("button", name="Reset to official preset").click()
             page.locator("#include-medication").uncheck()
             page.locator("#include-lab").uncheck()
             run.click()
             expect(result).to_have_text(expected_text(alternate))
+            edit()
             page.get_by_role("button", name="Reset to official preset").click()
             page.locator("#lab-threshold").fill("NaN")
             run.click()
@@ -105,10 +113,11 @@ def main():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             server.terminate()
             server.wait(timeout=15)
+            page.get_by_role("link",name="Verification",exact=True).click()
             page.get_by_role("button", name="Refresh dataset status").click()
             expect(page.locator("#readiness")).to_contain_text("unavailable", ignore_case=True)
-            expect(run).to_be_disabled()
-            expect(result).to_have_text("Run a query to view its aggregate result.")
+            expect(page.locator("#run-query")).to_be_disabled()
+            expect(page.locator("#result-panel")).not_to_be_visible()
             assert not errors and not external
             browser.close()
         print("Actual native server + Chromium: preset, alternate, withheld, stale, invalid, offline, mobile and privacy checks passed.")

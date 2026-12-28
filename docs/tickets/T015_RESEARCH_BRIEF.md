@@ -1,0 +1,22 @@
+# T015 — Research brief, structured builder and verification
+
+Status: implemented candidate, owner visual approval and final regression gates pending. This replaces the owner-rejected T013 visual direction; the original draft remains a separate checkpoint. Core T014 `trace-v2` clinical rules, verified-result contracts and privacy boundaries are unchanged.
+
+## Goal and scope
+
+- Default Research shows the exact question and deliberate Run. Only a receipt-validated released count and its independent membership proof, accepted-record caveat and exact receipt download appear after a successful run. No badge wall, expandable panels, mock analytics, decorated digits or claim of complete clinical histories.
+- Edit criteria goes to a dedicated native form with three optional conjunctive criteria (diagnosis, medication, laboratory). Preserve the approved API shape, exact decimal representation, minimum age at earliest medication start, one-event lab conditions and strict calendar days; disable dependent criteria when medication is absent. No invented OR, unlimited conditions, code catalogue or natural-language parsing.
+- Verification explains the official-preset raw-source check separately from per-query accepted-snapshot verification. Completed request trace shows facts and measured client end-to-end duration after a receipt-valid release; the pending loader tracks actual request lifetime, not simulated stages. Copyable terminal commands describe generated bad-input tests and private operator reporting without claiming browser execution or exposing private outputs.
+- Apply owner-supplied Ingot UI Vigil and Axon component details to a simple local HTML/CSS/JS workspace, using native controls, neutral reference colors, tactile buttons and an actual eight-bar spinner. Retain historical component notices and local OFL Geist. No runtime framework, extra network dependencies or patient data.
+
+## Acceptance and gate
+
+- [ ] Owner approves screenshots and actual interface.
+- [ ] Full locked regression, wheel packaging and exact hosted Linux/Windows CI pass.
+- [ ] Generated HTTP fixture and installed real approved state browser checks pass: query, alternate, invalid, suppressed, stale receipt, offline, actual command copy and history/focus.
+- [ ] Independent clinical, visual, keyboard/privacy, functional and editorial review, responsive 320–1920, 200% text, reduced motion and no-script fail closed.
+- [ ] Freeze exact commit; no changes to clinical/API/backend or submission before approval.
+
+## Handoff
+
+The prior T013 draft is retained without modification. Candidate screenshots and test evidence are separate from the owner approval and final recording.

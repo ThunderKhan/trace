@@ -1,20 +1,23 @@
 # UI / UX Specification
 
-Status: functional web specification approved; final dashboard appearance explicitly deferred pending the owner's reference and supervised design pass. No visual implementation approved. One focused clinical research workbench, not a generic admin dashboard. The UI is optional in the competition but supports a strong demo. Use the actual API; never fabricate data, statistics, times, or statuses.
+Status: verified functional core; T015 redesigned visual candidate pending owner approval. One focused clinical research workbench, not a generic admin dashboard. The UI is optional for the competition; its job is to make the actual research API and verification proof easy to use and explain. Never fabricate counts, timings, proof or statuses.
 
-## Preliminary visual direction (non-binding; owner to replace)
-The ideas below are exploratory only. T007 must implement plain functional structure and accessible states, not finalize this look or perform a visual polish pass before the owner supplies the exact reference.
-Restrained, scientific, editorial. Soft off-white background (#F7F8FA), deep slate (#17232D), muted teal (#145A5A) for primary controls; amber for caution and red for errors, with accessible contrast. System sans text, monospaced/tabular figures and clinical code labels. 8px spacing rhythm, quiet dividers, subtle corner radius, almost no shadows. Avoid generic gradients, decoration, endless cards, sidebars, fictional metrics. Max content width ~1200px; desktop two columns, narrow widths stack naturally; no clutter.
+## Research
 
-## Surfaces
-**Header:** TRACE wordmark, dataset readiness/short fingerprint, Research and Data quality tabs. No login, avatar or navigation to fictional features.
+The exact question, one Run query button and a single Edit criteria link form the default experience. The result is initially absent. On a receipt-validated release, render plain tabular count, independent SQL/Python exact membership check over accepted records, fixed scope caveat and download of the exact captured receipt. Withheld is always count-free and shows the fixed accepted-record caveat without a cause. No patient-level data, low-count charts, history-completeness claims or dummy cards.
 
-**Research:** left form with editable diagnosis code/name; medication ingredient; age on earliest medication; lab code, comparator, threshold and unit; later-date relation. Preset loads official question; optional controls only appear when meaningful. Run explicitly; Reset restores preset. Fields have labels and inline validation; changing criteria invalidates stale result until rerun. Right panel displays permitted count prominently with rule trace (text, not cohort breakdown counts), source version and privacy status. Withheld state identical for all <10 and unsupported/target-blocked cases; no exact count in response, markup, downloads, logs or chart. Visible Verify PASS/FAIL/Not run only from actual check for exact preset/snapshot and accepted-source scope. Fixed caveat: excluded or unresolved source records not included; no claim of complete raw histories. Provide privacy-safe receipt only if it meets release constraints.
+## Build a query
 
-**Data quality:** table of four input files and safely disclosable accounting; normalization rules and summary of observed issues; original datasets never shown. Three or more controlled derived fixture demonstrations (invalid date, orphan, unsupported unit) with expected outcome, actual outcome and status. Don't mutate baseline data. Exact technical totals only when non-identifying; withhold sensitive breakdowns.
+Separate native editor with optional diagnosis, medication and lab criteria joined by AND, no arbitrary OR or NLP. Fields are labelled; diagnosis may occur on any date; age is at earliest accepted medication start; one lab event must meet all its code/comparator/exact decimal/unit/timing conditions. Without medication the age and relative timing criteria are unrepresented (timing resets to any date). Reset restores preset. Editing or reset invalidates the prior answer and receipt; navigation alone keeps values. Invalid input focuses the first affected field without a query request. Run returns to Research with the actual result state.
 
-## Interaction and states
-Loading, no dataset, invalid query, empty/missing configuration, error, withheld, verified and mismatch states are designed. A query runs once per deliberate action; clear loading and feedback, prevent duplicate execution, preserve form values. Readiness errors tell users the documented local run step. Use keyboard/focus, visible labels, accessible contrast, live status announcements and touch targets ≥44px. Respect reduced motion. No raw records, pseudo-ID drilldown, low-count charts, or leaking differences via related counts. No overbuilt animation. Run genuine browser checks at desktop and mobile width.
+## Verification
+
+Actual official-preset raw-source status is separate from accepted-snapshot per-query proof. Explain the proof boundaries and privacy limitation; show an actual completed-query trace and measured client end-to-end time only for verified released results. Refresh retrieves actual health and quality status. Copyable generated corruption-demo and private operator-report terminal commands never imply browser execution or show supplied-data private counts. No raw/pseudonymous IDs.
+
+## Visual and interaction guidance
+
+Neutral single-shell editorial workspace, original paired-trace mark, self-hosted Geist, one dark-blue action, native tactile grouped fields and subtle motion. Ingot Vigil and Axon details adapted from supplied reference; no decorative chart or repeated navigation/action. No permanent readiness or verification badge; readiness failures offer Retry. Real request-linked spinner with no manufactured stages. Action feedback for actual receipt download initiation and command copy. Use visible focus, dynamic heading focus, keyboard operation, 44px targets, no horizontal overflow, reduced motion, no-JS safe fallback and adequate contrast. Mobile stacks the same content. No external network requests or new runtime dependencies.
 
 ## Demo
-Load official preset, show why criteria are strict, change lab threshold, inspect data quality and Verify, demonstrate test fixture failure and small-cohort suppression. Use real screenshots and results once built. No claim of working product before validation.
+
+Run the exact official question, inspect the permitted count, membership proof and downloadable receipt. Edit a real criterion and rerun; show safe withheld result. Use the Verification view to distinguish proof scope and actual generated terminal demo. Freeze tested commit and obtain owner visual approval before merge or recording.

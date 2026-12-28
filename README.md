@@ -57,7 +57,7 @@ For a previously downloaded locked environment, add `--offline` to `uv sync --lo
 
 See the [architecture decision](docs/10_ARCHITECTURE_DECISION.md), [exact contract](docs/contract.md) and [verification plan](docs/06_VERIFICATION.md).
 
-The browser workbench adapts MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs; see the [packaged design credits and full license notices](src/trace_clinical/static/credits.html). The self-hosted [Geist Sans font](https://github.com/vercel/geist-font/tree/d07fbc10040381664adb11ca590ba9402ee1914c) includes its original [OFL-1.1 license](src/trace_clinical/static/geist-OFL.txt). Only actual verified aggregate results are rendered.
+The browser workbench uses the owner-supplied Ingot UI Vigil shell/control details and Axon request loader in a dedicated question-first interface. Prior design iterations adapted MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs (current results use plain digits); see the [packaged design credits and full license notices](src/trace_clinical/static/credits.html). The self-hosted [Geist Sans font](https://github.com/vercel/geist-font/tree/d07fbc10040381664adb11ca590ba9402ee1914c) includes its original [OFL-1.1 license](src/trace_clinical/static/geist-OFL.txt). Only actual verified aggregate results are rendered.
 
 ## Local operator audit (T014)
 
