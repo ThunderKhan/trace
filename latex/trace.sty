@@ -45,10 +45,10 @@
 \RequirePackage{lmodern}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{microtype}
-\RequirePackage[a4paper,left=18mm,right=18mm,top=15mm,bottom=12mm]{geometry}
+\RequirePackage[a4paper,left=15mm,right=15mm,top=12mm,bottom=12mm]{geometry}
 \RequirePackage[svgnames,dvipsnames,table]{xcolor}
 \RequirePackage{booktabs,tabularx,array}
-\RequirePackage{graphicx,tikz}
+\RequirePackage{graphicx}
 \RequirePackage{tcolorbox}
 \tcbuselibrary{skins}
 \RequirePackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
@@ -80,28 +80,24 @@
   \setkomafont{author}{\large\scshape}
   \setkomafont{date}{\normalsize}
   \setkomafont{section}{\normalfont\large\bfseries}
-  \RedeclareSectionCommand[beforeskip=0.72em,afterskip=0.30em]{section}
+  \RedeclareSectionCommand[beforeskip=0.58em,afterskip=0.25em]{section}
   \KOMAoptions{numbers=noenddot}
 }{}
 
 % Evan's restrained ordinary academic page treatment, without a decorative header.
 % Compact version of the KOMA title block using the same Evan-derived fonts.
 \newcommand{\tracemaketitle}{%
-  \begin{center}
-    % Exact approved TRACE vector wordmark beside the academic title.
-    \begin{tikzpicture}[remember picture,overlay]
-      \node[anchor=north east,inner sep=0pt]
-        at ([xshift=-18mm,yshift=-10mm]current page.north east)
-        {\includegraphics[width=28mm]{trace-wordmark.pdf}};
-    \end{tikzpicture}%
-    {\usekomafont{title}\@title\par}
-    \vspace{0.25em}
+  {\centering
+    % The exact approved TRACE wordmark is the title; remove only its
+    % surrounding white margin for a centered academic title block.
+    \includegraphics[width=45mm,trim=8bp 11bp 8bp 11bp,clip]{trace-wordmark.pdf}\par
+    \vspace{0.30em}
     {\usekomafont{subtitle}\@subtitle\par}
-    \vspace{0.62em}
+    \vspace{0.48em}
     {\usekomafont{author}\@author}\enspace $\cdot$\enspace
     {\usekomafont{date}\@date}\par
-  \end{center}%
-  \vspace{-0.55em}%
+  }%
+  \vspace{0.20em}%
 }
 \setlength{\headsep}{10pt}
 \setlength{\footskip}{0.3in}

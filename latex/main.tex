@@ -21,7 +21,7 @@ One native command ingests any compatible four-CSV folder into private DuckDB. T
 
 \begin{traceverify}
 \traceverifyhead{Verify.}
-Equal counts can hide different patients. Verify compares private raw Python and normalized SQL memberships/availability for four protocols: official, diagnosis only, metformin only and HbA1c $>5.7\%$ any date. Mismatch blocks publication. Each supported query compares independent accepted-snapshot SQL/Python sets; agreement and count $\geq10$ release, else count-free withheld. Receipt: query, count, scope, version, method, no patient IDs.
+Equal counts can hide different patients. Verify compares private raw Python and normalized SQL \mbox{memberships/availability} for four protocols: official, diagnosis only, metformin only and HbA1c $>5.7\%$ any date. Mismatch blocks publication. Each supported query compares independent accepted-snapshot SQL/Python sets; agreement and count $\geq10$ release, else count-free withheld. Receipt: query, count, scope, version, method, no patient IDs.
 
 \textbf{66 distinct patients} on accepted records: any-date diabetes (SNOMED 44054006), age $\geq18$ at earliest accepted metformin START, and HbA1c (LOINC 4548-4) $>5.7\%$ on a strictly later written day. All four raw checks matched.
 \end{traceverify}
@@ -46,6 +46,6 @@ Accepted records do not establish complete clinical histories. Uncertain drugs o
 
 \section{AI log and provenance}
 
-I used ChatGPT/JARVIS and GPT-6.2 Astra Ultra for research, implementation and review. AI mishandled decimals, drug identity, receipts and Windows ACLs. Fixes used exact decimals, conservative identity checks, strict receipts and ACL ownership; regression tests cover orphan evidence, redaction and private audit. I rejected speculative caching and external mappings. Data: only organizer MITRE/Synthea Coherent (CC BY 4.0) and derived fixtures; NLM/DailyMed informed the 833036/captopril veto. \href{https://github.com/ThunderKhan/trace}{Code and attribution}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/08_AI_LOG.md}{AI log}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/RELEASE_EVIDENCE.md}{proof}.
+I used ChatGPT and Codex for research, implementation and review. AI mishandled decimals, drug identity, receipts and Windows ACLs. Fixes used exact decimals, conservative identity checks, strict receipts and ACL ownership; regression tests cover orphan evidence, redaction and private audit. I rejected speculative caching and external mappings. Data: only organizer MITRE/Synthea Coherent (CC BY 4.0) and derived fixtures; NLM/DailyMed informed the 833036/captopril veto. \href{https://github.com/ThunderKhan/trace}{Code and attribution}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/08_AI_LOG.md}{AI log}, \href{https://github.com/ThunderKhan/trace/blob/main/docs/RELEASE_EVIDENCE.md}{proof}.
 
 \end{document}

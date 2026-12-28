@@ -1,102 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="405" viewBox="0 0 1260 405" role="img" aria-labelledby="title desc">
-<title id="title">TRACE architecture — source assurance and accepted-snapshot query assurance</title>
-<desc id="desc">The four source CSVs are independently read. The ingestion branch strictly validates streaming records, normalizes written dates, units and drug ingredients, uses keyed HMAC linkage, redacts categorical text, and keeps a private reject and duplicate row ledger. The independent source Python parser and SQL on the candidate DuckDB compare exact private memberships, or unsupported status, for four fixed research protocols. Only agreement allows atomic publication with a private scope marker; failure retains the prior snapshot. The local research UI uses the typed query API. SQL and independent Python evaluate the same approved accepted snapshot; supported queries whose exact membership agrees and whose count is at least ten may release an aggregate and research receipt. Otherwise a valid query is uniformly withheld without a count or receipt. No raw-source proof is claimed for arbitrary custom queries.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="436" viewBox="0 0 1280 436" role="img" aria-labelledby="title desc">
+<title id="title">TRACE top-to-bottom architecture</title>
+<desc id="desc">The four raw clinical CSVs independently feed two parallel paths. The ingestion path strictly validates streaming records, normalizes written dates, supported lab units and generic drug ingredients, uses stable HMAC patient pseudonyms and redacts categorical text, records private rejection and duplicate reasons and row accounting, and evaluates four fixed protocols using SQL on a candidate DuckDB. Independent Python separately parses the original raw CSVs. The publication gate compares exact private memberships or unsupported status for all four fixed protocols. Only agreement permits atomic approval of the local DuckDB snapshot with a private scope marker; a mismatch aborts and preserves the prior snapshot. The local research UI and typed aggregate API query the same approved accepted snapshot with independent SQL and Python evaluations. A supported query with exact private membership agreement and at least ten distinct patients can release a verified aggregate and a research receipt; otherwise it is withheld without count or receipt. Arbitrary queries do not rerun the raw-source proof.</desc>
 <defs>
-  <marker id="arrow" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6.5 3.25 0 6.5Z" fill="#6B8298"/></marker>
-  <marker id="greenarrow" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6.5 3.25 0 6.5Z" fill="#508061"/></marker>
-  <marker id="redarrow" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6.5 3.25 0 6.5Z" fill="#AD7777"/></marker>
+  <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#6B8298"/></marker>
+  <marker id="greenarrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#508061"/></marker>
+  <marker id="redarrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#AD7777"/></marker>
   <style>
     text {font-family:Arial,Helvetica,sans-serif;fill:#233546;}
-    .stage {font-size:15px;font-weight:700;letter-spacing:1px;fill:#45627D;}
-    .head {font-size:20.5px;font-weight:700;letter-spacing:-.35px;}
-    .body {font-size:19px;fill:#3C5060;}
-    .note {font-size:17px;fill:#526679;}
-    .blue {fill:#F0F5FB;stroke:#9AB0C8;stroke-width:1.4;}
-    .white {fill:#FFFFFF;stroke:#A9B8C6;stroke-width:1.4;}
-    .green {fill:#EDF7F0;stroke:#8AB29B;stroke-width:1.4;}
-    .red {fill:#FFF4F3;stroke:#D4A3A3;stroke-width:1.35;}
-    .ghead {fill:#37694B;font-size:20.5px;font-weight:700;letter-spacing:-.3px;}
-    .rhead {fill:#8F4848;font-size:20.5px;font-weight:700;letter-spacing:-.3px;}
-    .line {fill:none;stroke:#6B8298;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+    .head {font-size:22px;font-weight:700;letter-spacing:-.35px;}
+    .body {font-size:20.5px;fill:#3C5060;}
+    .blue {fill:#F0F5FB;stroke:#9AB0C8;stroke-width:1.45;}
+    .white {fill:#FFFFFF;stroke:#A9B8C6;stroke-width:1.45;}
+    .green {fill:#EDF7F0;stroke:#8AB29B;stroke-width:1.45;}
+    .red {fill:#FFF4F3;stroke:#D4A3A3;stroke-width:1.45;}
+    .ghead {fill:#37694B;font-size:22px;font-weight:700;letter-spacing:-.3px;}
+    .rhead {fill:#8F4848;font-size:22px;font-weight:700;letter-spacing:-.3px;}
+    .line {fill:none;stroke:#6B8298;stroke-width:1.7;stroke-linecap:round;}
   </style>
 </defs>
-<rect x=".7" y=".7" width="1258.6" height="403.6" rx="10" fill="#FFFFFF" stroke="#B9C8D4" stroke-width="1.4"/>
-<text class="stage" x="24" y="24">01 / DATA PREPARATION &amp; ATOMIC PUBLICATION</text>
-<!-- Source paths. -->
-<path class="line" d="M190 128 H205 V92 H219" marker-end="url(#arrow)"/>
-<path class="line" d="M205 128 V195 H219" marker-end="url(#arrow)"/>
-<circle cx="205" cy="128" r="3" fill="#6B8298"/>
-<path class="line" d="M490 92 H521" marker-end="url(#arrow)"/>
-<path class="line" d="M705 96 H735" marker-end="url(#arrow)"/>
-<path class="line" d="M490 195 H718 V165 H735" marker-end="url(#arrow)"/>
-<path d="M986 126 H1019" stroke="#508061" stroke-width="1.8" fill="none" marker-end="url(#greenarrow)"/>
-<!-- Four input sources. -->
-<rect class="white" x="24" y="66" width="166" height="124" rx="7"/>
-<text class="head" x="37" y="88">Four raw CSVs</text>
-<text class="body" x="37" y="110">patients.csv</text>
-<text class="body" x="37" y="129">conditions.csv</text>
-<text class="body" x="37" y="148">medications.csv</text>
-<text class="body" x="37" y="167">observations.csv</text>
-<!-- Normalization and independent raw branch. -->
-<rect class="blue" x="220" y="34" width="270" height="116" rx="7"/>
-<text class="head" x="233" y="56">Normalize &amp; protect</text>
-<text class="body" x="233" y="77">Stream + validate CSV</text>
-<text class="body" x="233" y="96">Dates · units · generic drugs</text>
-<text class="body" x="233" y="115">Stable HMAC · redact text</text>
-<text class="body" x="233" y="134">Reject/dedup row accounting</text>
-<rect class="white" x="220" y="169" width="270" height="52" rx="7"/>
-<text class="head" x="233" y="190">Independent raw Python</text>
-<text class="body" x="233" y="211">Separate raw-source parser</text>
-<!-- Candidate SQL and publication boundary. -->
-<rect class="blue" x="522" y="52" width="183" height="88" rx="7"/>
-<text class="head" x="535" y="75">SQL candidate</text>
-<text class="body" x="535" y="97">Private DuckDB</text>
-<text class="body" x="535" y="118">4 protocol sets</text>
-<rect class="blue" x="736" y="52" width="250" height="148" rx="7"/>
-<text class="head" x="750" y="76">Publication proof</text>
-<text class="body" x="750" y="99">Four fixed protocols</text>
-<text class="body" x="750" y="121">Exact private sets agree</text>
-<text class="body" x="750" y="142">or both unsupported</text>
-<rect class="red" x="745" y="155" width="232" height="35" rx="4"/>
-<text x="754" y="178" font-size="18" font-weight="700" fill="#914B4B">Mismatch → keep prior</text>
-<rect class="green" x="1020" y="68" width="216" height="120" rx="7"/>
-<text class="ghead" x="1033" y="91">Atomic publish</text>
-<text class="body" x="1033" y="114">Approved DuckDB</text>
-<text class="body" x="1033" y="136">Private scope marker</text>
-<text class="body" x="1033" y="158">Read-only serving</text>
-<!-- Local query stage. -->
-<path d="M24 233 H1236" stroke="#D2DDE6" stroke-width="1"/>
-<text class="stage" x="24" y="253">02 / ACCEPTED-SNAPSHOT QUERY &amp; PRIVACY</text>
-<text class="note" x="510" y="253">Custom queries use accepted snapshot, not raw-source proof.</text>
-<path class="line" d="M190 323 H219" marker-end="url(#arrow)"/>
-<path class="line" d="M394 323 H422" marker-end="url(#arrow)"/>
-<path class="line" d="M703 312 H735" marker-end="url(#arrow)"/>
-<path class="line" d="M703 355 H735" marker-end="url(#arrow)"/>
-<path d="M986 326 H1003 V291 H1019" fill="none" stroke="#508061" stroke-width="1.7" marker-end="url(#greenarrow)"/>
-<path d="M1003 326 V357 H1019" fill="none" stroke="#AD7777" stroke-width="1.7" marker-end="url(#redarrow)"/>
-<rect class="white" x="24" y="277" width="166" height="92" rx="7"/>
-<text class="head" x="37" y="301">Research UI</text>
-<text class="body" x="37" y="325">Local workbench</text>
-<text class="body" x="37" y="347">Query &amp; receipt</text>
-<rect class="blue" x="220" y="277" width="174" height="92" rx="7"/>
-<text class="head" x="233" y="301">Typed query API</text>
-<text class="body" x="233" y="325">Diagnosis / drug</text>
-<text class="body" x="233" y="347">Lab criteria</text>
-<rect class="blue" x="423" y="264" width="280" height="120" rx="7"/>
-<text class="head" x="437" y="287">Approved snapshot</text>
-<rect class="white" x="436" y="296" width="254" height="32" rx="4"/>
-<text class="body" x="447" y="317" font-weight="700">DuckDB SQL cohort</text>
-<rect class="white" x="436" y="339" width="254" height="32" rx="4"/>
-<text class="body" x="447" y="360" font-weight="700">Independent Python</text>
-<rect class="blue" x="736" y="277" width="250" height="104" rx="7"/>
-<text class="head" x="750" y="300">Exact membership</text>
-<text class="body" x="750" y="324">Supported · sets agree</text>
-<text class="body" x="750" y="345">≥10 distinct patients</text>
-<text class="note" x="750" y="367">No member sets exposed</text>
-<rect class="green" x="1020" y="264" width="216" height="54" rx="7"/>
-<text class="ghead" x="1033" y="286">Verified release</text>
-<text class="body" x="1033" y="306">Count + exact receipt</text>
-<rect class="red" x="1020" y="330" width="216" height="54" rx="7"/>
-<text class="rhead" x="1033" y="352">Otherwise withheld</text>
-<text class="body" x="1033" y="373">No count or receipt</text>
+<rect x=".7" y=".7" width="1278.6" height="434.6" rx="10" fill="#FFFFFF" stroke="#B9C8D4" stroke-width="1.4"/>
+<!-- All arrows point straight down; branches are parallel, never sequential. -->
+<path class="line" d="M324 46 V57" marker-end="url(#arrow)"/>
+<path class="line" d="M956 46 V57" marker-end="url(#arrow)"/>
+<path class="line" d="M324 152 V163" marker-end="url(#arrow)"/>
+<path class="line" d="M956 152 V163" marker-end="url(#arrow)"/>
+<path d="M475 206 V217" stroke="#508061" stroke-width="1.8" fill="none" marker-end="url(#greenarrow)"/>
+<path d="M1107 206 V217" stroke="#AD7777" stroke-width="1.8" fill="none" marker-end="url(#redarrow)"/>
+<path class="line" d="M324 262 V273" marker-end="url(#arrow)"/>
+<path class="line" d="M885 262 V273" marker-end="url(#arrow)"/>
+<path class="line" d="M324 332 V343" marker-end="url(#arrow)"/>
+<path class="line" d="M956 332 V343" marker-end="url(#arrow)"/>
+<path d="M324 386 V397" stroke="#508061" stroke-width="1.8" fill="none" marker-end="url(#greenarrow)"/>
+<path d="M956 386 V397" stroke="#AD7777" stroke-width="1.8" fill="none" marker-end="url(#redarrow)"/>
+<!-- Raw source row. -->
+<rect class="white" x="24" y="10" width="1232" height="36" rx="6"/>
+<text text-anchor="middle" x="640" y="34" class="body"><tspan font-weight="700">Four raw CSVs</tspan><tspan dx="8">• patients.csv · conditions.csv · medications.csv · observations.csv</tspan></text>
+<!-- Parallel raw-source and normalized candidate branches. -->
+<rect class="blue" x="24" y="58" width="600" height="94" rx="6"/>
+<text class="head" text-anchor="middle" x="324" y="80">Normalize + private DuckDB candidate SQL</text>
+<text class="body" text-anchor="middle" x="324" y="102">Strict streaming validation · dates, units, generic drugs</text>
+<text class="body" text-anchor="middle" x="324" y="123">Stable HMAC linkage · categorical text redaction</text>
+<text class="body" text-anchor="middle" x="324" y="144">Private reject/dedup row accounting · 4 protocol sets</text>
+<rect class="white" x="656" y="58" width="600" height="94" rx="6"/>
+<text class="head" text-anchor="middle" x="956" y="80">Independent raw Python</text>
+<text class="body" text-anchor="middle" x="956" y="102">Separate parser reads original CSVs directly</text>
+<text class="body" text-anchor="middle" x="956" y="123">Four fixed protocols · private membership sets</text>
+<text class="body" text-anchor="middle" x="956" y="144">Never reads the normalized candidate</text>
+<!-- Exact raw-source verification gate and mutually exclusive publication outcomes. -->
+<rect class="blue" x="24" y="164" width="1232" height="42" rx="6"/>
+<text class="head" text-anchor="middle" x="640" y="183">Four-protocol publication proof: candidate SQL vs independent raw Python</text>
+<text class="body" text-anchor="middle" x="640" y="201">Exact private sets must agree for each protocol, or both be unsupported.</text>
+<rect class="green" x="24" y="218" width="902" height="44" rx="6"/>
+<text class="ghead" text-anchor="middle" x="475" y="237">Atomic publish · approved local DuckDB + private scope marker</text>
+<text class="body" text-anchor="middle" x="475" y="256">Read-only while serving · local research UI + typed aggregate API</text>
+<rect class="red" x="958" y="218" width="298" height="44" rx="6"/>
+<text class="rhead" text-anchor="middle" x="1107" y="237">Mismatch: abort</text>
+<text class="body" text-anchor="middle" x="1107" y="256">Preserve prior snapshot</text>
+<!-- Only approved state proceeds to query verification. -->
+<rect class="blue" x="24" y="274" width="600" height="58" rx="6"/>
+<text class="head" text-anchor="middle" x="324" y="297">DuckDB SQL query evaluation</text>
+<text class="body" text-anchor="middle" x="324" y="320">Read the approved accepted snapshot</text>
+<rect class="blue" x="656" y="274" width="600" height="58" rx="6"/>
+<text class="head" text-anchor="middle" x="956" y="297">Independent Python query evaluation</text>
+<text class="body" text-anchor="middle" x="956" y="320">Read the same approved accepted snapshot</text>
+<!-- Exact query verification and privacy release boundary. -->
+<rect class="blue" x="24" y="344" width="1232" height="42" rx="6"/>
+<text class="head" text-anchor="middle" x="640" y="363">Query release gate: supported · exact private sets agree · at least 10 distinct patients</text>
+<text class="body" text-anchor="middle" x="640" y="381">Accepted-snapshot proof, not arbitrary raw-source proof. No member sets exposed.</text>
+<rect class="green" x="24" y="398" width="600" height="28" rx="6"/>
+<text class="ghead" text-anchor="middle" x="324" y="419">Release verified count + research receipt</text>
+<rect class="red" x="656" y="398" width="600" height="28" rx="6"/>
+<text class="rhead" text-anchor="middle" x="956" y="419">Otherwise withheld: no count or receipt</text>
 </svg>

@@ -17,6 +17,6 @@ personal author settings have been omitted.
 Upstream: https://github.com/vEnhance/dotfiles/blob/main/texmf/tex/latex/evan/evan.sty
 Exact upstream Git blob: `755777f599d370b01a54abb1e31588ce5f6e51b0`.
 
-The wordmark is the exact repository `docs/assets/trace-wordmark.svg` (Git blob
+The centered title wordmark is the exact repository `docs/assets/trace-wordmark.svg` (Git blob
 `d2fa5b2607ac743357e6b3934de868c3bd6892e1`), converted to PDF without rasterization.
-The detailed architecture figure is original to TRACE.
+The detailed top-to-bottom architecture figure is original to TRACE; each flow arrow is vertical.
