@@ -1,10 +1,10 @@
 # UI / UX Specification
 
-Status: verified functional core; T015 redesigned visual candidate pending owner approval. One focused clinical research workbench, not a generic admin dashboard. The UI is optional for the competition; its job is to make the actual research API and verification proof easy to use and explain. Never fabricate counts, timings, proof or statuses.
+Status: verified functional core; T017 researcher-dashboard candidate pending owner approval. One focused clinical research workbench, not a generic admin dashboard. The UI is optional for the competition; its job is to make the actual research API and verification proof easy to use and explain. Never fabricate counts, timings, proof or statuses.
 
 ## Research
 
-The exact question, one Run query button and a single Edit criteria link form the default experience. The result is initially absent. On a receipt-validated release, render plain tabular count, independent SQL/Python exact membership check over accepted records, fixed scope caveat and download of the exact captured receipt. Withheld is always count-free and shows the fixed accepted-record caveat without a cause. No patient-level data, low-count charts, history-completeness claims or dummy cards.
+The desktop sidebar contains only Research and Verification, retaining the same icon spine and label edge; mobile uses a compact top navigation. The default workspace presents the exact question, selected clinical criteria summary, one Run query button and a single Edit criteria link, alongside the result/proof region. The result is initially absent; the panel explains that running the query reveals a verified aggregate. On a receipt-validated release, render plain tabular count, independent SQL/Python exact membership check over accepted records, fixed scope caveat and download of the exact captured receipt. Withheld is always count-free and shows the fixed accepted-record caveat without a cause. No patient-level data, low-count charts, history-completeness claims or dummy cards.
 
 ## Build a query
 
@@ -12,11 +12,11 @@ Separate native editor with optional diagnosis, medication and lab criteria join
 
 ## Verification
 
-Actual official-preset raw-source status is separate from accepted-snapshot per-query proof. Explain the proof boundaries and privacy limitation; show an actual completed-query trace and measured client end-to-end time only for verified released results. Refresh retrieves actual health and quality status. Copyable generated corruption-demo and private operator-report terminal commands never imply browser execution or show supplied-data private counts. No raw/pseudonymous IDs.
+Actual official-preset raw-source status is separate from accepted-snapshot per-query proof; inline official proof appears only for an exact released official preset. The dashboard explains the real source-to-normalization-to-criteria-to-release evaluation path, without intermediate patient counts or imagined stages. Explain the proof boundaries and privacy limitation; show an actual completed-query trace and measured client end-to-end time only for verified released results. Refresh retrieves actual health and quality status. Copyable generated corruption-demo and private operator-report terminal commands never imply browser execution or show supplied-data private counts. No raw/pseudonymous IDs.
 
 ## Visual and interaction guidance
 
-Neutral single-shell editorial workspace, original paired-trace mark, self-hosted Geist, one dark-blue action, native tactile grouped fields and subtle motion. Ingot Vigil and Axon details adapted from supplied reference; no decorative chart or repeated navigation/action. No permanent readiness or verification badge; readiness failures offer Retry. Real request-linked spinner with no manufactured stages. Action feedback for actual receipt download initiation and command copy. Use visible focus, dynamic heading focus, keyboard operation, 44px targets, no horizontal overflow, reduced motion, no-JS safe fallback and adequate contrast. Mobile stacks the same content. No external network requests or new runtime dependencies.
+Neutral single-shell research dashboard, original paired-trace mark, self-hosted Geist, one dark-blue action, native tactile grouped fields and subtle motion. Ingot Vigil and Axon details adapted from supplied reference; no decorative chart or repeated navigation/action. No permanent readiness or verification badge; readiness failures offer Retry. Real request-linked spinner with no manufactured stages. Action feedback for actual receipt download initiation and command copy. Use visible focus, dynamic heading focus, keyboard operation, 44px targets, no horizontal overflow, reduced motion, no-JS safe fallback and adequate contrast. Mobile stacks the same content. No external network requests or new runtime dependencies.
 
 ## Demo
 

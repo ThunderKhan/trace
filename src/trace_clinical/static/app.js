@@ -29,6 +29,10 @@ const refreshButtons = [byId("refresh-status"), byId("retry-status")];
 const resultPanel = byId("result-panel");
 const result = byId("query-result");
 const queryVerification = byId("query-verification");
+const resultProof = byId("result-proof");
+const inlineSourceProof = byId("inline-source-proof");
+const inlineQueryTime = byId("inline-query-time");
+const resultEmpty = byId("result-empty");
 const downloadButton = byId("download-receipt");
 const queryAnnouncement = byId("query-announcement");
 const actionAnnouncement = byId("action-announcement");
@@ -86,8 +90,12 @@ function syncNavigation() {
   showPage(Object.hasOwn(pages, page) ? page : "research", activePage !== null);
 }
 
+function isOfficialPreset() {
+  return controlValues().every((value, i) => value === presetValues[i]);
+}
+
 function syncQuestion() {
-  if (controlValues().every((value, i) => value === presetValues[i])) {
+  if (isOfficialPreset()) {
     summary.textContent = presetSummary;
     return;
   }
@@ -105,6 +113,35 @@ function syncQuestion() {
       + " " + timing[fields.timing.value]);
   }
   summary.textContent = criteria.length ? "How many distinct patients match " + criteria.join("; ") + "?" : "No criteria selected.";
+}
+
+function syncCriteriaSummary() {
+  const diagnosis = fields.diagnosis.value;
+  const ingredient = fields.ingredient.value.toLowerCase();
+  const age = fields.age.value;
+  const code = fields.labCode.value;
+  const threshold = fields.threshold.value;
+  const unit = fields.unit.value;
+  const timing = {any: "Any date", before: "Strictly earlier calendar day before first start", after: "Strictly later calendar day after first start"};
+  const rows = [
+    ["diagnosis", fields.includeDiagnosis.checked, diagnosis === "44054006" ? "Diabetes" : (diagnosis || "Code not set"), "SNOMED " + (diagnosis || "not set") + " · Any date"],
+    ["medication", fields.includeMedication.checked, ingredient === "metformin" ? "Metformin" : (ingredient || "Ingredient not set"), age === "" ? "No minimum age" : "Age ≥" + age + " at earliest accepted start"],
+    ["lab", fields.includeLab.checked, (code === "4548-4" ? "HbA1c" : "LOINC " + (code || "not set")) + " " + fields.operator.value + " " + (threshold || "not set") + (unit === "%" ? "%" : " " + (unit || "unit not set")), (code === "4548-4" ? "LOINC 4548-4 · " : "") + timing[fields.timing.value]],
+  ];
+  for (const [name, enabled, value, detail] of rows) {
+    byId("summary-" + name).hidden = !enabled;
+    byId("summary-" + name + "-value").textContent = value;
+    byId("summary-" + name + "-detail").textContent = detail;
+  }
+  byId("no-criteria").hidden = rows.some(row => row[1]);
+  byId("criteria-summary").hidden = !rows.some(row => row[1]);
+}
+
+function syncInlineSourceProof() {
+  const show = capturedReceipt !== null && result.dataset.state === "released" && isOfficialPreset()
+    && verifyStatus.dataset.state !== "checking";
+  inlineSourceProof.hidden = !show;
+  inlineSourceProof.textContent = show ? "Official question · " + verifyStatus.textContent : "";
 }
 
 function syncControls() {
@@ -131,6 +168,8 @@ function syncControls() {
   downloadButton.disabled = capturedReceipt === null;
   downloadButton.hidden = capturedReceipt === null;
   syncQuestion();
+  syncCriteriaSummary();
+  syncInlineSourceProof();
 }
 
 function clearFormError() {
@@ -230,7 +269,12 @@ function animateReleasedCount(value) {
 
 function setResult(message, state = "idle", count = null) {
   resultPanel.hidden = state === "idle";
+  resultEmpty.hidden = state !== "idle";
   result.dataset.state = state;
+  resultProof.hidden = state !== "released";
+  inlineQueryTime.hidden = true;
+  inlineQueryTime.textContent = "";
+  syncInlineSourceProof();
   scopeElement.hidden = state !== "released" && state !== "withheld";
   queryAnnouncement.textContent = count === null ? message : String(count) + " distinct patients. Independently verified.";
   if (count === null) {
@@ -251,17 +295,23 @@ function setResult(message, state = "idle", count = null) {
 
 function showVerifiedMembership(elapsedMs) {
   queryVerification.hidden = false;
+  resultProof.hidden = false;
+  syncInlineSourceProof();
   const proof = document.createElement("span");
   proof.className = "tl-anim";
   proof.textContent = "SQL and independent Python found exactly the same patients in the accepted snapshot.";
   queryVerification.replaceChildren(completionCheck(), proof);
-  queryElapsed.textContent = "Last completed query · " + (elapsedMs / 1000).toFixed(2) + " s end-to-end.";
+  const elapsed = (elapsedMs / 1000).toFixed(2) + " s end-to-end";
+  queryElapsed.textContent = "Last completed query · " + elapsed + ".";
+  inlineQueryTime.textContent = elapsed;
+  inlineQueryTime.hidden = false;
   completedTrace.hidden = false;
 }
 
 function setStatus(element, message, state) {
   element.textContent = message;
   element.dataset.state = state;
+  if (element === verifyStatus) syncInlineSourceProof();
 }
 
 function invalidateQuery() {

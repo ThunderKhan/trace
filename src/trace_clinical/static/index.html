@@ -12,15 +12,15 @@
 <body>
   <a class="skip-link" id="skip-link" href="#main">Skip to content</a>
   <div class="workspace-shell">
-  <header class="site-header">
+  <aside class="site-header" aria-label="Workspace sidebar">
     <div class="header-inner">
-      <a class="wordmark" href="#research" aria-label="TRACE, research"><img src="/static/trace-mark.svg" width="24" height="24" alt="" aria-hidden="true">TRACE</a>
+      <a class="wordmark" href="#research" aria-label="TRACE, research"><img src="/static/trace-mark.svg" width="24" height="24" alt="" aria-hidden="true"><span class="brand-label">TRACE</span></a>
       <nav id="navigation" aria-label="Workspace" hidden>
-        <a href="#research" aria-current="page">Research</a>
-        <a href="#verification">Verification</a>
+        <a href="#research" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 5h13M3.5 10h8M3.5 15h13"/><rect x="13.2" y="8" width="3.3" height="4" rx=".8"/></svg><span>Research</span></a>
+        <a href="#verification"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m7 10 2 2.1 4-4.3"/></svg><span>Verification</span></a>
       </nav>
     </div>
-  </header>
+  </aside>
 
   <main id="main" tabindex="-1">
     <p id="js-notice">Enable JavaScript to run local aggregate queries. No result is available yet.</p>
@@ -30,22 +30,50 @@
     </div>
 
     <section id="research" class="brief" aria-labelledby="cohort-summary">
-      <div class="question">
+      <header class="question">
         <h1 id="cohort-summary" tabindex="-1">How many distinct patients had type 2 diabetes on any date, were at least 18 at first metformin start, and had HbA1c above 5.7% on a strictly later calendar day?</h1>
-        <div class="actions">
-          <button id="run-query" class="primary" form="query-form" type="submit" disabled>Run query</button>
-          <a id="edit-criteria" class="text-link" href="#builder" hidden>Edit criteria</a>
-        </div>
-      </div>
-      <section id="result-panel" class="result" aria-labelledby="result-heading" tabindex="-1" hidden>
-        <h2 id="result-heading" class="visually-hidden">Query result</h2>
-        <p id="query-result" class="result-value" data-state="idle"></p>
-        <p id="query-verification" hidden></p>
+      </header>
+      <div class="research-grid">
+        <section class="research-card criteria-card" aria-labelledby="criteria-heading">
+          <header class="card-heading"><h2 id="criteria-heading">Cohort criteria</h2></header>
+          <p class="card-description">All selected rules must match.</p>
+          <dl class="criteria-summary" id="criteria-summary">
+            <div id="summary-diagnosis" class="summary-row"><dt>Diagnosis</dt><dd><strong id="summary-diagnosis-value">Diabetes</strong><span id="summary-diagnosis-detail">SNOMED 44054006 · Any date</span></dd></div>
+            <div id="summary-medication" class="summary-row"><dt>Medication</dt><dd><strong id="summary-medication-value">Metformin</strong><span id="summary-medication-detail">Age ≥18 at earliest accepted start</span></dd></div>
+            <div id="summary-lab" class="summary-row"><dt>Laboratory result</dt><dd><strong id="summary-lab-value">HbA1c &gt; 5.7%</strong><span id="summary-lab-detail">LOINC 4548-4 · Strictly later calendar day after first start</span></dd></div>
+          </dl>
+          <p id="no-criteria" class="scope" hidden>No criteria selected.</p>
+          <div class="actions criteria-actions">
+            <button id="run-query" class="primary" form="query-form" type="submit" disabled>Run query</button>
+            <a id="edit-criteria" class="text-link" href="#builder" hidden>Edit criteria</a>
+          </div>
+        </section>
+        <section class="research-card result-card" aria-labelledby="result-heading">
+          <header class="card-heading"><h2 id="result-heading">Cohort result</h2><p id="inline-query-time" class="inline-query-time" hidden></p></header>
+          <p id="result-empty" class="result-empty">Run the query to see the verified aggregate.</p>
+          <section id="result-panel" class="result" aria-labelledby="result-heading" tabindex="-1" hidden>
+            <p id="query-result" class="result-value" data-state="idle"></p>
+            <div class="result-proof" id="result-proof" hidden>
+              <h3>Verification</h3>
+              <p id="query-verification" hidden></p>
+              <p id="inline-source-proof" hidden></p>
+            </div>
         <p id="scope" class="scope" hidden>Count from accepted, normalized records. Excluded or unresolved source records are not included. This result does not establish completeness of the original patient histories.</p>
         <button id="download-receipt" class="text-button receipt" aria-label="Download research receipt" type="button" disabled hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l.117 .007a1 1 0 0 1 .876 .876l.007 .117v4l.005 .15a2 2 0 0 0 1.838 1.844l.157 .006h4l.117 .007a1 1 0 0 1 .876 .876l.007 .117v9a3 3 0 0 1 -2.824 2.995l-.176 .005h-10a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-14a3 3 0 0 1 2.824 -2.995l.176 -.005zm0 8a1 1 0 0 0 -1 1v3.585l-.793 -.792a1 1 0 0 0 -1.32 -.083l-.094 .083a1 1 0 0 0 0 1.414l2.5 2.5l.044 .042l.068 .055l.11 .071l.114 .054l.105 .035l.15 .03l.116 .006l.117 -.007l.117 -.02l.108 -.033l.081 -.034l.098 -.052l.092 -.064l.094 -.083l2.5 -2.5a1 1 0 0 0 0 -1.414l-.094 -.083a1 1 0 0 0 -1.32 .083l-.793 .791v-3.584a1 1 0 0 0 -.883 -.993zm2.999 -7.001l4.001 4.001h-4z"/></svg>
           Download receipt (JSON)
         </button>
+          </section>
+        </section>
+      </div>
+      <section class="research-card evaluation-path" aria-labelledby="evaluation-heading">
+        <h2 id="evaluation-heading">How TRACE evaluates a cohort</h2>
+        <ol class="evaluation-steps">
+          <li><h3>Source records</h3><p>Four compatible CSVs: patients, conditions, medications and observations.</p></li>
+          <li><h3>Accepted snapshot</h3><p>Validated, normalized records, stable private IDs and explicit rejected-row accounting.</p></li>
+          <li><h3>Apply the rules</h3><p>Selected criteria combine with AND. Age or relative lab timing uses the earliest accepted medication start.</p></li>
+          <li><h3>Release verified result</h3><p>Independent membership agreement; unsafe or small cohorts are withheld.</p></li>
+        </ol>
       </section>
     </section>
 

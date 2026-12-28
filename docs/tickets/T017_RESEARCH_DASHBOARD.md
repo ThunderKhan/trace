@@ -1,0 +1,18 @@
+# T017 — Meaningful researcher dashboard
+
+Status: owner-requested redesign, exact engineering gate and visual approval pending in draft PR #22.
+
+The live T016 startup on the owner's laptop returned the actual 66-patient cohort. The owner found the minimal separate research screen insufficient: it needed a genuine sidebar, visible criteria/result/verification together, and a clear explanation of the evaluation path.
+
+## Scope
+
+- Persistent desktop sidebar with only actual Research and Verification routes; on mobile a compact top navigation. Shared icon spine, label edge, 44px targets, touching siblings and active state; no decorative menus or unrelated actions.
+- One research workspace: dynamic summary of selected diagnosis, medication/age-at-earliest-start and one-event lab/comparison/timing criteria, actual deliberate Run and dedicated Edit criteria route, exact receipt-validated result, independent accepted-snapshot membership proof and actual client end-to-end request time. Official raw-source status is shown inline only for the exact released official preset; custom queries cannot silently inherit that proof. The separate Verification view remains available.
+- Explain source records → accepted normalized snapshot → actual AND rules → verified release. This is a description of the real pipeline, not a simulated progress meter. No intermediate or unsafe patient counts, new quality API or operator-private totals, patient records, misleading charts, fake source/browse stages, or invented query capability. Empty, pending, withheld and unavailable remain honest; previous result and receipt clear on criteria change.
+- Preserve actual request lifecycle loader, synchronized exact-target reel, native criterion editor, privacy and T016 one-command startup; no backend or dependency changes.
+
+## Acceptance
+
+- Actual approved-state screenshots and independent owner approval.
+- Browser regressions: shared sidebar spine/labels/touch sizes, source-proof scope, selected criterion summary and dynamic invalidation, receipt, uniform withholding, loading/result stable layout, keyboard/history, reduced motion, forced colors and 320–1920 reflow.
+- Fresh exact hosted Linux/Windows checks and native one-command generated-fixture browser proof. No merge or submission before owner approval.

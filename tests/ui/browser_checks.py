@@ -459,6 +459,72 @@ class BrowserChecks(unittest.TestCase):
                 "els => els.filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().height >= 44)"))
         self.assertEqual(self.fixture.requests, [PRESET])
 
+    def test_sidebar_shared_icon_spine_and_label_edge(self):
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.ready()
+        boxes = self.page.evaluate("""() => {
+            const rect = el => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom};};
+            const icons = [document.querySelector('.wordmark img'), ...document.querySelectorAll('nav a svg')].map(rect);
+            const labels = [document.querySelector('.brand-label'), ...document.querySelectorAll('nav a span')].map(rect);
+            const rows=[...document.querySelectorAll('nav a')].map(rect);
+            return {icons,labels,rows};
+        }""")
+        spine=boxes['icons'][0]['x']+boxes['icons'][0]['w']/2
+        edge=boxes['labels'][0]['x']
+        for icon in boxes['icons']:
+            self.assertAlmostEqual(icon['x']+icon['w']/2,spine,delta=.5)
+        for label in boxes['labels']:
+            self.assertAlmostEqual(label['x'],edge,delta=.5)
+        self.assertAlmostEqual(boxes['rows'][0]['b'],boxes['rows'][1]['y'],delta=.5)
+        self.assertTrue(all(row['h']>=44 for row in boxes['rows']))
+        self.page.set_viewport_size({"width":390,"height":844})
+        expect(self.page.get_by_role('link',name='Research',exact=True)).to_be_visible()
+        expect(self.page.get_by_role('link',name='Verification',exact=True)).to_be_visible()
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+
+    def test_dashboard_live_summary_and_official_proof_are_scoped(self):
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.ready()
+        expect(self.page.locator(".site-header")).to_be_visible()
+        expect(self.page.get_by_role("link",name="Research",exact=True)).to_have_attribute("aria-current","page")
+        expect(self.page.locator("#criteria-summary")).to_be_visible()
+        expect(self.page.locator("#summary-diagnosis-value")).to_have_text("Diabetes")
+        expect(self.page.locator("#summary-diagnosis-detail")).to_contain_text("44054006")
+        expect(self.page.locator("#summary-medication-detail")).to_contain_text("18")
+        expect(self.page.locator("#summary-lab-value")).to_have_text("HbA1c > 5.7%")
+        expect(self.page.locator("#summary-lab-detail")).to_contain_text("4548-4")
+        expect(self.page.locator("#result-empty")).to_be_visible()
+        expect(self.page.locator("#inline-source-proof")).not_to_be_visible()
+        expect(self.page.locator("#inline-query-time")).not_to_be_visible()
+        expect(self.page.locator(".evaluation-steps li")).to_have_count(4)
+        self.run_query()
+        self.released()
+        expect(self.page.locator("#result-empty")).not_to_be_visible()
+        expect(self.page.locator("#inline-source-proof")).to_have_text("Official question · Raw-source check: Passed.")
+        expect(self.page.locator("#inline-source-proof")).to_be_visible()
+        expect(self.page.locator("#inline-query-time")).to_contain_text("end-to-end")
+        self.open_customization()
+        self.page.locator("#include-medication").uncheck()
+        self.page.locator("#include-lab").uncheck()
+        self.open_research()
+        expect(self.page.locator("#summary-diagnosis")).to_be_visible()
+        expect(self.page.locator("#summary-medication")).not_to_be_visible()
+        expect(self.page.locator("#summary-lab")).not_to_be_visible()
+        expect(self.page.locator("#result-empty")).to_be_visible()
+        expect(self.page.locator("#inline-source-proof")).to_be_empty()
+        expect(self.page.locator("#inline-query-time")).to_be_empty()
+        self.run_query()
+        self.released()
+        self.assertEqual(self.fixture.requests[-1], {"diagnosisCode":"44054006"})
+        expect(self.page.locator("#inline-source-proof")).not_to_be_visible()
+        expect(self.page.locator("#query-verification")).to_be_visible()
+        self.fixture.query_response = {"status":"withheld","count":3,"reason":"PRIVATE_CANARY"}
+        self.run_query()
+        self.withheld()
+        expect(self.page.locator("#result-proof")).not_to_be_visible()
+        expect(self.page.locator("#inline-source-proof")).to_be_empty()
+        expect(self.page.locator("#inline-query-time")).to_be_empty()
+
     def test_dashboard_navigation_and_reflow(self):
         self.ready()
         for width, height in ((320, 720), (390, 844), (768, 1024), (1024, 768),
