@@ -1,6 +1,6 @@
 # T020 — Four-protocol independent raw-source publication gate
 
-**Status:** Engineering verified, owner-approved implementation; final freeze approval pending. **Base:** verified trace-v2 core and T019 workspace. **Priority:** Final engineering assurance; not a new API or clinical estimand.
+**Status:** DONE — engineering verified, owner-approved implementation and final merge through PRs #23 and #22 into main `00c3f87`. **Base:** verified trace-v2 core and T019 workspace. **Priority:** Final engineering assurance; not a new API or clinical estimand.
 
 The official raw-source oracle and accepted-snapshot SQL/Python query checks cover different failure classes. Normalization defects outside the official intersection can affect standalone research queries while all previous checks agree. Extend the raw gate rather than adding infrastructure or guessing performance gains.
 
@@ -20,6 +20,6 @@ The official raw-source oracle and accepted-snapshot SQL/Python query checks cov
 - [x] Pre-T020 marker refusal in serve/audit; one-command native start rebuilds fresh state with original key, no stale fallback. Preserve existing receipt, uniform withholding and private audit policy; fresh actual supplied data reconciles 1,891,032 rows and official accepted-record 66 if independently reproduced, four private agreements and actual resource/time measurements (record observed, never hardcode).
 - [x] Exact installed-wheel generated alternate and eight corruption checks, browser/receipt/privacy, regression/native/hosted Linux/Windows tests and no data/key files or private diagnostics published. Record exact commit/CI and actual independent evidence in release notes and final proposal; no recording until owner approves readiness.
 
-The integrated native installed wheel reproduced 66 from all 1,891,032 source rows with four actual private raw-source/SQL agreements and unchanged original linkage key/source bytes. Actual code/launcher candidate [`c520da3`](https://github.com/ThunderKhan/trace/commit/c520da3586092d8f69e05d2c18b5acaad02685cb), [hosted CI](https://github.com/ThunderKhan/trace/actions/runs/52270104686), and [release evidence](../RELEASE_EVIDENCE.md#t020-four-protocol-publication-gate) record the measured gates. The final proposal PDF and recording are separate deliverables.
+The integrated native installed wheel reproduced 66 from all 1,891,032 source rows with four actual private raw-source/SQL agreements and unchanged original linkage key/source bytes. Actual code/launcher candidate [`c520da3`](https://github.com/ThunderKhan/trace/commit/c520da3586092d8f69e05d2c18b5acaad02685cb), [hosted CI](https://github.com/ThunderKhan/trace/actions/runs/52270104686), and [release evidence](../RELEASE_EVIDENCE.md#t020-four-protocol-publication-gate) record the measured gates. The final one-page proposal PDF is rendered and verified, including the separate [5M generated-row stress proof](../evidence/scale_stress_t020.md). Demo recording/submission remain separate outstanding deliverables.
 
 The organizer PDF remains authoritative. The accepted-record scope and repeated-query differencing caveat remain. No submission or recording made.

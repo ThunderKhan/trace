@@ -1,6 +1,6 @@
 # T017 — Meaningful researcher dashboard
 
-Status: owner-requested redesign, exact engineering gate and visual approval pending in draft PR #22.
+Status: DONE — owner-approved redesign, exact engineering gates passed; merged via PR #22.
 
 The live T016 startup on the owner's laptop returned the actual 66-patient cohort. The owner found the minimal separate research screen insufficient: it needed a genuine sidebar, visible criteria/result/verification together, and a clear explanation of the evaluation path.
 
@@ -15,4 +15,4 @@ The live T016 startup on the owner's laptop returned the actual 66-patient cohor
 
 - Actual approved-state screenshots and independent owner approval.
 - Browser regressions: shared sidebar spine/labels/touch sizes, source-proof scope, selected criterion summary and dynamic invalidation, receipt, uniform withholding, loading/result stable layout, keyboard/history, reduced motion, forced colors and 320–1920 reflow.
-- Fresh exact hosted Linux/Windows checks and native one-command generated-fixture browser proof. No merge or submission before owner approval.
+- Fresh exact hosted Linux/Windows checks and native one-command generated-fixture browser proof passed. Owner approved the final merge; submission remains separate.

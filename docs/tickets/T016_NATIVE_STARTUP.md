@@ -1,6 +1,6 @@
 # T016 — One-command native startup
 
-Status: implemented on draft PR #22; exact final regression/release review pending.
+Status: DONE — exact native startup and hosted Linux/Windows tests passed; owner-approved merge via PR #22.
 
 ## Goal
 
@@ -17,4 +17,4 @@ Use a separate owner-private state directory outside Git and the input directory
 - Fresh explicit `start` always runs existing ingestion and approved-snapshot verification; same private state lock held from build through server shutdown, transient ingestion objects released before serving.
 - Fatal input or verification failure never starts the server on the previous snapshot; existing approved state remains unchanged. Concurrent state activity fails closed. Loopback-only, no raw data or private diagnostics printed.
 - Actual `uv run --locked trace start` from a clean checkout/fresh environment with generated fixtures, different compatible input on the same state, private source hashes unchanged, stale-result and concurrent lock checks; existing native serve and core tests remain green.
-- Owner visual/release approval and current hosted Linux/Windows checks remain separate. No main merge or submission as part of this ticket.
+- Owner visual/release approval and current hosted Linux/Windows checks passed. The final approved release is merged to main; submission remains separate.

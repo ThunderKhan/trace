@@ -1,6 +1,6 @@
 # T015 — Research brief, structured builder and verification
 
-Status: implemented candidate, owner visual approval and final regression gates pending. This replaces the owner-rejected T013 visual direction; the original draft remains a separate checkpoint. Core T014 `trace-v2` clinical rules, verified-result contracts and privacy boundaries are unchanged.
+Status: DONE — owner-approved final workspace and exact engineering checks passed; merged through PR #22. This supersedes the owner-rejected T013 visual direction; earlier checkpoint remains in Git/PR history. Core T014 `trace-v2` clinical rules, verified-result contracts and privacy boundaries are unchanged.
 
 ## Goal and scope
 
@@ -11,12 +11,12 @@ Status: implemented candidate, owner visual approval and final regression gates 
 
 ## Acceptance and gate
 
-- [ ] Owner approves screenshots and actual interface.
-- [ ] Full locked regression, wheel packaging and exact hosted Linux/Windows CI pass.
-- [ ] Generated HTTP fixture and installed real approved state browser checks pass: query, alternate, invalid, suppressed, stale receipt, offline, actual command copy and history/focus.
-- [ ] Independent clinical, visual, keyboard/privacy, functional and editorial review, responsive 320–1920, 200% text, reduced motion and no-script fail closed.
-- [ ] Freeze exact commit; no changes to clinical/API/backend or submission before approval.
+- [x] Owner approves screenshots and actual interface.
+- [x] Full locked regression, wheel packaging and exact hosted Linux/Windows CI pass.
+- [x] Generated HTTP fixture and installed real approved state browser checks pass: query, alternate, invalid, suppressed, stale receipt, offline, actual command copy and history/focus.
+- [x] Independent clinical, visual, keyboard/privacy, functional and editorial review, responsive 320–1920, 200% text, reduced motion and no-script fail closed.
+- [x] Freeze exact commit; no changes to clinical/API/backend or submission before approval.
 
 ## Handoff
 
-The prior T013 draft is retained without modification. Candidate screenshots and test evidence are separate from the owner approval and final recording.
+The earlier T013 visual direction is superseded in the merged release. Actual screenshots and test evidence were reviewed and owner approved the frozen release. Demo recording and submission remain separate.
