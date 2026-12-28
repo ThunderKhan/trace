@@ -116,7 +116,7 @@ function verifiedReceipt(data, query) {
   const expected = {
     receiptVersion: "1",
     snapshotRef: receipt.snapshotRef,
-    rulesVersion: "trace-v1",
+    rulesVersion: "trace-v2",
     query: canonical,
     count: data.count,
     scope,

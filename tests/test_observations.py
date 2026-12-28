@@ -150,7 +150,8 @@ def test_unknown_code_not_normalized_by_single_observed_unit():
 )
 def test_categorical_observation_not_blanket_rejected_or_made_comparable(code, unit, stored):
     out = normalize_observation(row(CODE=code, TYPE="text", VALUE="not detected", UNITS=unit), PATIENTS)
-    assert out.record == Observation("test-key", code, date(2024, 1, 2), "text", None, "not detected", stored)
+    assert out.record == Observation("test-key", code, date(2024, 1, 2), "text", None, "<redacted>", stored)
+    assert "text_value_redacted" in out.hits
     assert out.capabilities == ()
     assert normalize_observation(row(CODE=code, TYPE="numeric", UNITS=unit), PATIENTS).reason == "unsupported_type"
 
@@ -184,4 +185,29 @@ def test_contract_schema_accepts_exact_observations_via_native_appender():
         assert db.execute("select count(*) from observations where code='4548-4' and numeric_value > 5.7").fetchone() == (1,)
         converted = db.execute("select numeric_value from observations where code='10834-0'").fetchone()[0]
         assert converted == Decimal("99999999999999999999.99999999999999999")
-        assert db.execute("select text_value, unit from observations where kind='text'").fetchone() == ("not detected", None)
+        assert db.execute("select text_value, unit from observations where kind='text'").fetchone() == ("<redacted>", None)
+        with pytest.raises(duckdb.ConstraintException):
+            db.execute("insert into observations values (?, ?, ?, ?, ?, ?, ?)",
+                       ("test-key", "10480-2", date(2024, 1, 2), "text", None,
+                        "SYNTHETIC_PRIVATE_VALUE_CANARY", None))
+        with pytest.raises(duckdb.ConstraintException):
+            db.execute("insert into observations values (?, ?, ?, ?, ?, ?, ?)",
+                       ("test-key", "10480-2", date(2024, 1, 2), "text", None, None, None))
+
+
+@pytest.mark.parametrize("value", ["not detected", "SYNTHETIC_PRIVATE_VALUE_CANARY",
+                                    " synthetic private name  "])
+def test_text_content_redacted_without_changing_event_metadata(value):
+    out = normalize_observation(row(CODE="10480-2", TYPE="text", VALUE=value, UNITS=""), PATIENTS)
+    assert out.record == Observation("test-key", "10480-2", date(2024, 1, 2), "text", None, "<redacted>", None)
+    assert out.capabilities == ()
+    assert out.hits.count("text_value_redacted") == 1
+    assert value not in repr(out.record)
+
+
+@pytest.mark.parametrize(("value", "reason"), [("", "missing_value"), ("   ", "missing_value"),
+                                                ("name\tidentifier", "unsupported_type")])
+def test_invalid_text_is_still_rejected(value, reason):
+    out = normalize_observation(row(CODE="10480-2", TYPE="text", VALUE=value, UNITS=""), PATIENTS)
+    assert (out.record, out.reason, out.capabilities) == (None, reason, ())
+    assert "text_value_redacted" not in out.hits

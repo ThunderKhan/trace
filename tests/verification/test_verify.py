@@ -284,17 +284,21 @@ def test_opaque_orphan_same_code_does_not_gate_valid_explicit_row(tmp_path):
 @pytest.mark.parametrize("description", [
     "Captopril 25 MG Oral Tablet", "captopril unknown form", "CaPToPrIL-25 mg",
 ])
-def test_documented_conflict_profiles_linked_orphan_descriptions(tmp_path, description):
+@pytest.mark.parametrize("patient_id", ["no-parent", "fixture-equal"])
+def test_documented_conflict_requires_accepted_patient(tmp_path, description, patient_id):
     source = tmp_path/"input"
-    labels = build_fixture(source)
-    # This alternate code is not intrinsically forbidden when its source label is
-    # explicit. The documented code/captopril contradiction changes that evidence.
+    labels = build_fixture(source, qualifying=11)
+    # The earlier prescription removes one patient; exactly ten remain.
     add(source/"medications.csv", {"PATIENT":"fixture-01","CODE":"833036",
         "START":"2018-01-01","DESCRIPTION":"Metformin 500 MG Oral Tablet"})
     expected = frozenset(pseudo(i) for i in labels.qualifying_ids-{"fixture-01"})
     assert reference_preset(source, TEST_KEY).members == expected
-    add(source/"medications.csv", {"PATIENT":"no-parent","CODE":"833036",
+    add(source/"medications.csv", {"PATIENT":patient_id,"CODE":"833036",
         "START":"2018-01-01","DESCRIPTION":description})
-    assert reference_preset(source, TEST_KEY).members is None
-    assert verify_preset(source, TEST_KEY, None) == "withheld"
-    assert verify_preset(source, TEST_KEY, expected) == "failed"
+    if patient_id == "no-parent":
+        assert reference_preset(source, TEST_KEY).members == expected
+        assert verify_preset(source, TEST_KEY, expected) == "passed"
+    else:
+        assert reference_preset(source, TEST_KEY).members is None
+        assert verify_preset(source, TEST_KEY, None) == "withheld"
+        assert verify_preset(source, TEST_KEY, expected) == "failed"

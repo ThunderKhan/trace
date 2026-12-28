@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from trace_clinical.api import create_app
-from trace_clinical.contracts import PRESET, PRESET_ID, SCOPE, SNAPSHOT_FILE
+from trace_clinical.contracts import PRESET, PRESET_ID, RULES_VERSION, SCOPE, SNAPSHOT_FILE
 from tests.test_query import seed
 
 
@@ -12,7 +12,7 @@ def make_snapshot(directory, *, n=10, approved="1", version="1", verification="p
     with duckdb.connect(str(directory / SNAPSHOT_FILE), config={"threads":1}) as db:
         seed(db, n)
         db.executemany("INSERT INTO metadata VALUES (?,?)", [
-            ("schema_version",version), ("rules_version","1"),
+            ("schema_version",version), ("rules_version",RULES_VERSION),
             ("key_fingerprint","a"*64), ("source_fingerprint","b"*64),
             ("snapshot_id","snapshot-test"), ("approved",approved),
             ("verification",verification), ("verification_preset",preset_binding),

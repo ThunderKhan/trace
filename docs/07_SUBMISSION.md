@@ -1,26 +1,21 @@
 # Hackathon Submission and Evidence Checklist
 
-Event: Dumroo Hackathon 2026 Problem 3. Start Dec 27 at 7 PM IST; suggested code freeze Dec 28 at 3 PM IST; deadline Dec 28 at 7 PM IST. Tracking website is the only submission route. Top ten internship opportunity is per organizer announcement, not a guaranteed offer. Do not include the private tracking link in public repository.
+Dumroo Hackathon 2026 Problem 3. Ends 28 Dec at 7 PM IST; suggested code freeze 3 PM IST. The official PDF governs deliverables; any tracker-specific requirements (including a privately submitted resume) are separate. Keep the private tracker link and resume out of Git.
 
-- [ ] Correct public GitHub repo and README with verified setup and one-command run using a compatible folder; no source dataset, dumped store, credentials, personal CV or raw patient data committed.
-- [x] Complete mandatory ingestion, normalization, privacy and aggregate query API; required research question computed over accepted-source snapshot with explicit limitation; ≥3 deliberate bad input cases exercised.
-- [x] Final local tests and verification, clean installed package, real browser behavior and small cohort suppression established. The owner still records the submission video.
-- [ ] Short demo video link: run preset, explain clinical criteria, demonstrate alternate query, bad inputs, privacy suppression and Verify. No fabricated result.
-- [ ] One-page proposal: problem, actual design, rationale, tests and measured result, limitations, omitted features and why, AI log (what tools helped, mistakes, corrections/rejected suggestions), upstream reuse attribution.
-- [ ] Resume PDF or DOCX (submitted privately through tracker, do not commit).
-- [ ] Optional live link only if safe; no PPT required.
-- [ ] Verify submission receipt before deadline. Finalist call: explain code, answer new research question and make small live modification. Prepare by understanding normalization, date/age logic, SQL criteria and privacy rules.
+## Existing evidence and pending release
 
-## Final release evidence gate
+The prior T000–T012 release contains the mandatory core pipeline/API and the three enhancements: independent query verification, receipts and generated corruption demo. [Historical release evidence](RELEASE_EVIDENCE.md) records the supplied-data 66 result, exact row reconciliation, wheel/browser tests and eight corruption outcomes. [T014](tickets/T014_AUDIT_FOLLOWUP.md) is an approved post-release requirements audit correction. Its independently verified `trace-v2` engineering evidence is now recorded [here](RELEASE_EVIDENCE.md#t014-rules-v2-audit-and-fresh-release-proof); final core merge/freeze, visual decision, demo and submission remain. Dashboard visual work is separate from the required pipeline and public API.
 
-- [x] T010 supported-query independent verification, T011 released receipt and T012 real corruption demo merged and independently verified.
-- [x] [One-page proposal](PROPOSAL.md) revised with exact final measured result and limits.
-- [x] [Demo runbook](DEMO_RUNBOOK.md) exercised on the final native app; video capture/review remains with the owner.
-- [x] Locked local tests on Linux and Windows, wheel installation outside the repo with paths containing spaces; no supplied dataset in hosted fixtures. Hosted CI is tracked separately on the release PR.
-- [x] Exact final source run (local), safe released result and verification; private reconciliation and resource measurements. No public diagnostic or suppressed count leakage.
-- [x] Final source audit (tracked files and relevant history) and attribution passed. Release commit/link recorded in PR; resume kept private.
+## Before submitting (in order)
 
-The [release evidence](RELEASE_EVIDENCE.md) records the final installed-wheel result and verified functionality. Hosted CI, final video link, private resume and actual submission receipt must be checked separately; the owner controls the recording and submission. No final dashboard visual redesign was performed.
+- [ ] Freeze the final repository commit after T014 merge and any separately approved visual change. T014 engineering gates passed on [PR #21](https://github.com/ThunderKhan/trace/pull/21): locked Linux and Windows CI, offline installed wheel, fresh supplied-data independent membership proof, old-rule refusal/rebuild, operator report, browser and generated demo. Repeat preflight if final candidate runtime changes.
+- [x] T014 candidate: private operator audit reconciled all source totals, named rejection/duplicate reasons and rule hit counts. Categorical redaction was checked across the approved store; public API withholding, receipt and privacy tests passed. Do not publish private reports.
+- [ ] Public GitHub repository: working one-command ingest on a compatible folder, accurate README and attribution. Check tracked files and relevant history for patient data, keys, credentials, snapshots and private diagnostics; no source dataset uploaded.
+- [ ] Record the real short demo: official aggregate answer with accepted-source scope, independent proof, alternate query/withholding and at least three actual generated bad-input outcomes. Use the [95-second runbook](DEMO_RUNBOOK.md). Review the resulting video/link with independent playback.
+- [ ] Finalize the [one-page proposal](PROPOSAL.md) against the chosen frozen commit; replace historical/pending evidence with the exact candidate results. Cover design, limits, omitted features and why, AI usage/errors/corrections, externally informed validation and attribution. Export/check a one-page PDF (not just the Markdown draft).
+- [ ] Provide any additional tracker-required materials privately, including resume if requested; safe demo link and repository link. No PPT or public hosting required by PDF. Verify actual submission receipt before 7 PM IST.
+- [ ] Prepare for finalists' 15-minute live call: explain code, answer a new question, and make a small tested change on derived fixtures.
 
-## AI and provenance log
-Maintain `08_AI_LOG.md`. Record actual work, not invented errors or outcomes; add a clear upstream license notice for reused files. Core project must be built during event. Use only supplied synthetic data and derived fixtures. No additional patient dataset. Frozen evidence corresponds to the exact submitted commit.
+## Provenance
+
+Maintain `08_AI_LOG.md` with real decisions and evidence. Use only supplied synthetic clinical data plus derived test data, never real patients or external patient datasets. Explain externally informed validation rules and attributed reusable components. The owner approves submission; no deployment or submission has occurred.
