@@ -12,7 +12,7 @@ Separate native editor with optional diagnosis, medication and lab criteria join
 
 ## Verification
 
-Actual official-preset raw-source status is separate from accepted-snapshot per-query proof; inline official proof appears only for an exact released official preset. The dashboard explains the real source-to-normalization-to-criteria-to-release evaluation path, without intermediate patient counts or imagined stages. Explain the proof boundaries and privacy limitation; show an actual completed-query trace and measured client end-to-end time only for verified released results. Refresh retrieves actual health and quality status. Copyable generated corruption-demo and private operator-report terminal commands never imply browser execution or show supplied-data private counts. No raw/pseudonymous IDs.
+Actual official-preset raw-source status is separate from accepted-snapshot per-query proof; the inline last-checked status appears only for an exact released official preset (not snapshot-bound to the receipt across server restarts). The dashboard explains the real source-to-normalization-to-criteria-to-release evaluation path, without intermediate patient counts or imagined stages. Explain the proof boundaries and privacy limitation; show an actual completed-query trace and measured client end-to-end time only for verified released results. Refresh retrieves actual health and quality status. Copyable generated corruption-demo and private operator-report terminal commands never imply browser execution or show supplied-data private counts. No raw/pseudonymous IDs.
 
 ## Visual and interaction guidance
 

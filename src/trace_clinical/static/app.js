@@ -141,7 +141,9 @@ function syncInlineSourceProof() {
   const show = capturedReceipt !== null && result.dataset.state === "released" && isOfficialPreset()
     && verifyStatus.dataset.state !== "checking";
   inlineSourceProof.hidden = !show;
-  inlineSourceProof.textContent = show ? "Official question · " + verifyStatus.textContent : "";
+  // Quality status is last fetched and cannot identify the receipt snapshot across a server restart.
+  inlineSourceProof.textContent = show
+    ? "Official question · " + verifyStatus.textContent.replace(/^Raw-source check: /, "Last checked raw-source status: ") : "";
 }
 
 function syncControls() {

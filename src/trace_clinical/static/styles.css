@@ -77,8 +77,8 @@ a { color: var(--action); text-underline-offset: .22em; text-decoration-thicknes
   box-shadow: var(--surface-shadow);
   display: grid; grid-template-columns: minmax(0, var(--sidebar-width)) minmax(0, 1fr); align-items: start;
 }
-.site-header { position: sticky; inset-block-start: var(--s5); min-block-size: calc(100svh - 2 * var(--s5)); border-inline-end: 1px solid var(--line); border-start-start-radius: var(--radius-shell); border-end-start-radius: var(--radius-shell); background: #f7f8fa; }
-.header-inner { padding: var(--sb-pad); display: flex; flex-direction: column; align-items: stretch; gap: var(--sb-section); }
+.site-header { align-self: stretch; min-block-size: calc(100svh - 2 * var(--s5)); border-inline-end: 1px solid var(--line); border-start-start-radius: var(--radius-shell); border-end-start-radius: var(--radius-shell); background: #f7f8fa; }
+.header-inner { position: sticky; inset-block-start: var(--s5); padding: var(--sb-pad); display: flex; flex-direction: column; align-items: stretch; gap: var(--sb-section); }
 .wordmark { display: inline-flex; align-items: center; gap: var(--sb-gap); color: var(--ink); min-block-size: var(--sb-row); padding: 0 var(--sb-inset); font-size: 1.25rem; font-weight: 700; letter-spacing: -.035em; text-decoration: none; }
 .wordmark img { flex: none; inline-size: var(--sb-icon); block-size: var(--sb-icon); }
 nav { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
@@ -234,7 +234,7 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; color: var(
 @media(max-width: 58rem) {
   .workspace-shell { display: block; }
   .site-header { position: static; min-block-size: 0; border-inline-end: 0; border-block-end: 1px solid var(--line); border-start-end-radius: var(--radius-shell); border-end-start-radius: 0; }
-  .header-inner { min-block-size: var(--sb-band); padding: var(--sb-pad); flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sb-gap); flex-wrap: wrap; }
+  .header-inner { position: static; min-block-size: var(--sb-band); padding: var(--sb-pad); flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sb-gap); flex-wrap: wrap; }
   nav { flex-direction: row; align-items: center; flex-wrap: wrap; }
   nav a { padding-inline: var(--sb-inset); }
   main { padding: var(--s6); }
