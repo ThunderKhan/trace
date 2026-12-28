@@ -147,12 +147,20 @@ def main():
                 expect(result).to_have_text(displayed(expected), timeout=25000)
                 expect(page.locator("#query-verification")).to_contain_text("exactly the same patients")
                 expect(download_button).to_be_enabled()
+                view = page.get_by_role("button", name="View research receipt")
+                view.click()
+                expect(page.get_by_role("dialog", name="Research receipt")).to_be_visible()
+                shown_receipt = page.locator("#receipt-json").text_content()
+                assert json.loads(shown_receipt) == expected["receipt"]
+                page.keyboard.press("Escape")
+                expect(page.locator("#receipt-json")).to_be_empty()
+                expect(view).to_be_focused()
                 download_button.focus()
                 with page.expect_download() as pending:
                     page.keyboard.press("Enter")
                 downloaded = pending.value
                 assert downloaded.suggested_filename == "trace-research-receipt.json"
-                assert json.loads(Path(downloaded.path()).read_text(encoding="utf-8")) == expected["receipt"]
+                assert Path(downloaded.path()).read_text(encoding="utf-8") == shown_receipt
                 expect(download_button).to_be_focused()
 
             run_and_download(preset)
@@ -163,6 +171,9 @@ def main():
             expect(download_button).to_be_disabled()
             run.click()
             expect(result).to_have_text(displayed(WITHHELD), timeout=25000)
+            expect(page.locator("#withheld-policy")).to_be_visible()
+            expect(page.locator("#view-receipt")).not_to_be_visible()
+            expect(page.locator("#receipt-json")).to_be_empty()
             expect(download_button).to_be_disabled()
             edit()
             page.get_by_role("button", name="Reset to official preset").click()

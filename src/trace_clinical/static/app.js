@@ -34,6 +34,11 @@ const inlineSourceProof = byId("inline-source-proof");
 const inlineQueryTime = byId("inline-query-time");
 const resultEmpty = byId("result-empty");
 const downloadButton = byId("download-receipt");
+const viewButton = byId("view-receipt");
+const receiptDialog = byId("receipt-dialog");
+const receiptJson = byId("receipt-json");
+const receiptFeedback = byId("receipt-feedback");
+const withheldPolicy = byId("withheld-policy");
 const queryAnnouncement = byId("query-announcement");
 const actionAnnouncement = byId("action-announcement");
 const toast = byId("action-toast");
@@ -91,7 +96,9 @@ let toastTimer = null;
 
 function showPage(page, focus = true) {
   if (activePage === page) return;
+  closeReceiptView();
   activePage = page;
+  byId("navigation").dataset.active = page === "verification" ? "docs" : "research";
   for (const [name, section] of Object.entries(pages)) section.hidden = page !== name;
   for (const link of navLinks) {
     const current = link.hash === "#" + (page === "builder" ? "research" : page);
@@ -192,8 +199,10 @@ function syncControls() {
     if (activeQuery) button.setAttribute("aria-disabled", "true");
     else button.removeAttribute("aria-disabled");
   }
-  downloadButton.disabled = capturedReceipt === null;
-  downloadButton.hidden = capturedReceipt === null;
+  for (const button of [downloadButton, viewButton]) {
+    button.disabled = capturedReceipt === null;
+    button.hidden = capturedReceipt === null;
+  }
   syncQuestion();
   syncCriteriaSummary();
   syncInlineSourceProof();
@@ -303,6 +312,7 @@ function setResult(message, state = "idle", count = null) {
   inlineQueryTime.textContent = "";
   syncInlineSourceProof();
   scopeElement.hidden = state !== "released" && state !== "withheld";
+  withheldPolicy.hidden = state !== "withheld";
   queryAnnouncement.textContent = count === null ? message : String(count) + " distinct patients. Independently verified.";
   if (count === null) {
     if (state === "running") result.replaceChildren(thinkingLoader(message));
@@ -342,6 +352,7 @@ function setStatus(element, message, state) {
 }
 
 function invalidateQuery() {
+  closeReceiptView();
   queryGeneration += 1;
   if (activeQuery) activeQuery.abort();
   activeQuery = null;
@@ -400,6 +411,38 @@ function verifiedReceipt(data, query) {
   };
   if (!sameJson(data, {status: "released", count: data.count, receipt: expected})) return null;
   return JSON.stringify(receipt, null, 2) + "\n";
+}
+
+function closeReceiptView() {
+  if (receiptDialog.open) receiptDialog.close();
+  receiptJson.textContent = "";
+  receiptFeedback.textContent = "";
+}
+
+function openReceiptView() {
+  if (capturedReceipt === null || result.dataset.state !== "released" || receiptDialog.open) return;
+  receiptJson.textContent = capturedReceipt;
+  receiptFeedback.textContent = "";
+  receiptDialog.showModal();
+}
+
+async function copyReceipt() {
+  const receipt = capturedReceipt;
+  const generation = queryGeneration;
+  if (receipt === null || !receiptDialog.open) return;
+  const stillCurrent = () => receiptDialog.open && generation === queryGeneration && receipt === capturedReceipt;
+  try {
+    await navigator.clipboard.writeText(receipt);
+    if (stillCurrent()) receiptFeedback.textContent = "Receipt copied.";
+  } catch {
+    if (!stillCurrent()) return;
+    const range = document.createRange();
+    range.selectNodeContents(receiptJson);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    receiptFeedback.textContent = "JSON selected. Copy it using your keyboard or menu.";
+  }
 }
 
 function downloadReceipt() {
@@ -621,6 +664,12 @@ byId("reset-query").addEventListener("click", () => {
 });
 for (const button of refreshButtons) button.addEventListener("click", refreshStatus);
 downloadButton.addEventListener("click", downloadReceipt);
+viewButton.addEventListener("click", openReceiptView);
+byId("close-receipt").addEventListener("click", closeReceiptView);
+byId("copy-receipt").addEventListener("click", copyReceipt);
+receiptDialog.addEventListener("close", () => {
+  if (!receiptDialog.open) closeReceiptView();
+});
 for (const button of document.querySelectorAll("[data-copy-command]")) {
   button.addEventListener("click", () => copyCommand(button));
 }

@@ -18,7 +18,7 @@
         <a class="wordmark" href="#research" aria-label="TRACE, research"><img src="/static/trace-mark.svg" width="24" height="24" alt="" aria-hidden="true"><span class="brand-label">TRACE</span></a>
         <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"/><path d="M7.25 4v12"/><path class="sidebar-chevron" d="m12.75 7.5-2.5 2.5 2.5 2.5"/></svg></button>
       </div>
-      <nav id="navigation" aria-label="Workspace" hidden>
+      <nav id="navigation" aria-label="Workspace" data-active="research" hidden>
         <a href="#research" aria-label="Research" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 5h13M3.5 10h8M3.5 15h13"/><rect x="13.2" y="8" width="3.3" height="4" rx=".8"/></svg><span>Research</span></a>
         <a href="#verification" aria-label="Docs"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 3.75h6.5l3.5 3.5v9H5zM11.5 3.75v3.5H15M7.5 10h5M7.5 13h5"/></svg><span>Docs</span></a>
       </nav>
@@ -61,11 +61,15 @@
               <p id="query-verification" hidden></p>
               <p id="inline-source-proof" hidden></p>
             </div>
+        <p id="withheld-policy" class="scope" hidden>TRACE only releases supported, independently verified counts of 10 or more. Other results receive the same withheld response.</p>
         <p id="scope" class="scope" hidden>Count from accepted, normalized records. Excluded or unresolved source records are not included. This result does not establish completeness of the original patient histories.</p>
+        <div class="receipt-actions">
+        <button id="view-receipt" class="text-button receipt" type="button" aria-label="View research receipt" disabled hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3.75h6.5l3.5 3.5v9H5zM11.5 3.75v3.5H15M7.5 10h5M7.5 13h5"/></svg>View receipt</button>
         <button id="download-receipt" class="text-button receipt" aria-label="Download research receipt" type="button" disabled hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l.117 .007a1 1 0 0 1 .876 .876l.007 .117v4l.005 .15a2 2 0 0 0 1.838 1.844l.157 .006h4l.117 .007a1 1 0 0 1 .876 .876l.007 .117v9a3 3 0 0 1 -2.824 2.995l-.176 .005h-10a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-14a3 3 0 0 1 2.824 -2.995l.176 -.005zm0 8a1 1 0 0 0 -1 1v3.585l-.793 -.792a1 1 0 0 0 -1.32 -.083l-.094 .083a1 1 0 0 0 0 1.414l2.5 2.5l.044 .042l.068 .055l.11 .071l.114 .054l.105 .035l.15 .03l.116 .006l.117 -.007l.117 -.02l.108 -.033l.081 -.034l.098 -.052l.092 -.064l.094 -.083l2.5 -2.5a1 1 0 0 0 0 -1.414l-.094 -.083a1 1 0 0 0 -1.32 .083l-.793 .791v-3.584a1 1 0 0 0 -.883 -.993zm2.999 -7.001l4.001 4.001h-4z"/></svg>
-          Download receipt (JSON)
+          Download JSON
         </button>
+        </div>
           </section>
         </section>
       </div>
@@ -175,6 +179,8 @@
         <p id="verify-status" data-state="checking" role="status" aria-atomic="true">Raw-source check not yet available.</p>
         <p>For the official question only, an independent evaluator compares patient membership from the original four files with normalized SQL on the approved snapshot.</p>
         <button id="refresh-status" class="text-button" type="button" aria-label="Refresh dataset status" disabled>Refresh verification status</button>
+        <h3 class="query-reference-heading">Query reference</h3>
+        <p>Diagnosis: SNOMED code (official 44054006), any date. Medication: generic ingredient (official metformin), optional age at earliest accepted start. Lab: LOINC code and unit (official HbA1c 4548-4, %), comparison &lt;, &le;, =, &ge;, &gt;, and any date or an earlier/later calendar day relative to first medication start. Selected criteria combine with AND. Unsupported criteria may be withheld.</p>
       </section>
       <section class="method-section" aria-labelledby="membership-heading">
         <h2 id="membership-heading">Every released query</h2>
@@ -202,6 +208,11 @@
     </section>
   </main>
   </div>
+  <dialog id="receipt-dialog" class="receipt-dialog" aria-labelledby="receipt-dialog-heading">
+    <header><h2 id="receipt-dialog-heading">Research receipt</h2><button id="close-receipt" class="dialog-close" type="button" aria-label="Close receipt" autofocus><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></button></header>
+    <pre id="receipt-json" tabindex="0" aria-label="Exact receipt JSON"></pre>
+    <footer><button id="copy-receipt" class="text-button receipt" type="button">Copy JSON</button><p id="receipt-feedback" role="status" aria-atomic="true"></p></footer>
+  </dialog>
   <p id="query-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
   <p id="action-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
   <div id="action-toast" class="action-toast" aria-hidden="true" hidden></div>

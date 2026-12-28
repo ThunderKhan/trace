@@ -209,6 +209,9 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page.locator("#scope")).to_be_visible()
         expect(self.receipt_button()).to_be_disabled()
         expect(self.page.locator("#query-verification")).to_be_empty()
+        expect(self.page.locator("#view-receipt")).not_to_be_visible()
+        expect(self.page.locator("#receipt-json")).to_be_empty()
+        expect(self.page.locator("#withheld-policy")).to_have_text("TRACE only releases supported, independently verified counts of 10 or more. Other results receive the same withheld response.")
         self.assertEqual(self.page.locator(".result-count").count(), 0)
         self.assertNotIn("PRIVATE_CANARY", self.page.content())
 
@@ -381,6 +384,89 @@ class BrowserChecks(unittest.TestCase):
         self.page.get_by_role("button", name="Reset to official preset").click()
         self.absent()
         self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
+
+    def test_receipt_view_is_exact_accessible_and_invalidated(self):
+        self.ready()
+        view = self.page.get_by_role("button", name="View research receipt")
+        dialog = self.page.get_by_role("dialog", name="Research receipt")
+        pre = self.page.locator("#receipt-json")
+        expect(view).not_to_be_visible()
+        expect(pre).to_be_empty()
+        self.run_query()
+        self.released()
+        view.focus()
+        self.page.keyboard.press("Enter")
+        expect(dialog).to_be_visible()
+        expect(self.page.get_by_role("button",name="Close receipt")).to_be_focused()
+        receipt = pre.text_content()
+        self.assertEqual(json.loads(receipt),self.fixture.last_receipt)
+        self.page.context.grant_permissions(["clipboard-read","clipboard-write"],origin=self.origin)
+        self.page.get_by_role("button",name="Copy JSON").click()
+        expect(self.page.locator("#receipt-feedback")).to_have_text("Receipt copied.")
+        self.assertEqual(self.page.evaluate("navigator.clipboard.readText()"),receipt)
+        self.page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+        expect(pre).to_be_empty()
+        expect(view).to_be_focused()
+        with self.page.expect_download() as pending:
+            self.receipt_button().click()
+        self.assertEqual(Path(pending.value.path()).read_text("utf-8"),receipt)
+        self.page.set_viewport_size({"width":390,"height":844})
+        view.click()
+        expect(dialog).to_be_visible()
+        self.assertTrue(self.page.evaluate("""() => {
+          const d=document.querySelector('#receipt-dialog'), p=document.querySelector('#receipt-json');
+          return d.getBoundingClientRect().width <= innerWidth && p.scrollWidth <= p.clientWidth;
+        }"""))
+        self.page.get_by_role("button",name="Close receipt").click()
+        expect(view).to_be_focused()
+        self.open_verification()
+        self.open_research()
+        view.click()
+        self.page.go_back()
+        expect(self.page.locator("#verification")).to_be_visible()
+        expect(dialog).not_to_be_visible()
+        expect(pre).to_be_empty()
+        self.open_research()
+        view.click()
+        self.page.locator("#lab-threshold").evaluate("el=>{el.value='6.25';el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        expect(dialog).not_to_be_visible()
+        expect(pre).to_be_empty()
+        expect(view).not_to_be_visible()
+        self.fixture.query_response = {"status":"withheld","count":3,"reason":"PRIVATE_CANARY"}
+        self.run_query()
+        self.withheld()
+        expect(view).not_to_be_visible()
+        expect(pre).to_be_empty()
+        expect(self.page.locator("#withheld-policy")).to_have_text("TRACE only releases supported, independently verified counts of 10 or more. Other results receive the same withheld response.")
+        self.assertNotIn("PRIVATE_CANARY",self.page.content())
+
+    def test_active_navigation_picker_glides_and_respects_reduced_motion(self):
+        self.page.set_viewport_size({"width":1440,"height":900})
+        self.ready()
+        motion = self.page.evaluate("""async () => {
+          const nav=document.querySelector('#navigation');
+          const pos=()=>new DOMMatrixReadOnly(getComputedStyle(nav,'::before').transform).m42;
+          const values=[pos()];
+          nav.querySelector('a[href="#verification"]').click();
+          for(let i=0;i<14;i++){await new Promise(r=>requestAnimationFrame(r));values.push(pos());}
+          return {values,duration:getComputedStyle(nav,'::before').transitionDuration};
+        }""")
+        self.assertEqual(motion['duration'],'0.2s')
+        self.assertTrue(any(0.5 < y < 43.5 for y in motion['values']),motion['values'])
+        expect(self.page.get_by_role("link",name="Docs",exact=True)).to_have_attribute("aria-current","page")
+        self.page.wait_for_timeout(240)
+        self.assertAlmostEqual(self.page.locator('#navigation').evaluate("el=>new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m42"),44,delta=.5)
+        self.page.set_viewport_size({"width":390,"height":844})
+        self.page.emulate_media(reduced_motion="reduce")
+        self.open_research()
+        expect(self.page.get_by_role("link",name="Research",exact=True)).to_have_attribute("aria-current","page")
+        self.assertEqual(self.page.locator('#navigation').evaluate("el=>getComputedStyle(el,'::before').transitionDuration"),'0s')
+        self.open_verification()
+        position=self.page.locator('#navigation').evaluate("el=>{const r=el.getBoundingClientRect();return [new DOMMatrixReadOnly(getComputedStyle(el,'::before').transform).m41,r.width/2]}")
+        self.assertAlmostEqual(*position,delta=.5)
+        self.page.emulate_media(forced_colors="active")
+        self.assertEqual(self.page.locator('#navigation').evaluate("el=>getComputedStyle(el,'::before').display"),'none')
 
     def test_malformed_or_mismatched_receipt_is_fail_closed(self):
         self.ready()
