@@ -8,11 +8,7 @@ A local, privacy-gated clinical data pipeline for Dumroo Hackathon 2026, Problem
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.12. The committed `uv.lock` pins the dependency resolution.
 
-Clone this repository and run from its root:
-
-```bash
-uv sync --locked
-```
+Clone this repository and run from its root. `uv run --locked` automatically installs the locked environment and project when needed; no separate dependency installation command is required.
 
 Extract **only the organizer-supplied dataset** into a folder containing exactly these source files:
 
@@ -30,18 +26,30 @@ Choose a separate, owner-private **state directory outside Git and outside the i
 ### Windows (PowerShell)
 
 ```powershell
-uv run --locked trace ingest --data-dir "D:\Dataset CSV" --state-dir "$env:LOCALAPPDATA\TRACE-private"
-uv run --locked trace serve --state-dir "$env:LOCALAPPDATA\TRACE-private"
+uv run --locked trace start --data-dir "D:\Dataset CSV" --state-dir "$env:LOCALAPPDATA\TRACE-private"
 ```
 
 ### Linux (POSIX shell syntax)
 
 ```bash
-uv run --locked trace ingest --data-dir "$HOME/trace-input" --state-dir "$HOME/.local/share/trace-private"
-uv run --locked trace serve --state-dir "$HOME/.local/share/trace-private"
+uv run --locked trace start --data-dir "$HOME/trace-input" --state-dir "$HOME/.local/share/trace-private"
 ```
 
-The ingest command performs the complete pipeline once, including private verification and atomic publication. Re-ingest the original or alternate compatible input before serving/reporting after any rules-version change (current `trace-v2`): stop the server first and build using the current installed code. A previous-version snapshot is not evidence that the current rules ran. The server binds to loopback only. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser, run the official preset or select custom research criteria. Stop the server before rebuilding. A failed rebuild does not replace the previous approved snapshot. If you need another local port, use `trace serve --state-dir ... --port 8001`.
+The single `start` command performs a fresh complete ingest (including independent private verification and atomic publication), then serves that newly approved snapshot. It holds the same private state lock through publication and server shutdown, so a concurrent command cannot replace the input between the two steps. A failed rebuild stops without serving a previous snapshot. The full supplied dataset can take several minutes to ingest; the terminal prints the local URL when the build succeeds. Open [http://127.0.0.1:8000](http://127.0.0.1:8000/) for the research workbench. Stop with Ctrl+C. Use `--port 8001` if the default port is busy. The server binds to loopback only.
+
+For operator workflows, the separate commands remain available: `trace ingest --data-dir <input-folder> --state-dir <private-state>` and `trace serve --state-dir <private-state>` using the same `uv run --locked` prefix. Run an audit after ingest and before starting the server. Re-ingest under any new normalization rules version or verification-scope version before serving or reporting. T020 extends the private publication check while preserving public `trace-v2` normalization semantics and receipt method: old v2 snapshots lack the required private `source_verification_scope=four-fixed-protocols-v1` marker. Rebuild with `trace start` or `trace ingest` using the same owner-private state directory and linkage key; do not delete the key or reuse a stale proof. A failed rebuild preserves the previous approved snapshot but does not automatically serve it.
+
+### Optional dashboard shortcut
+
+After the first successful fresh setup using the default Windows or Linux state directory above, stop TRACE with Ctrl+C. On subsequent runs, from the repository root:
+
+```sh
+npm run dev
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000/). This optional shortcut runs `uv run --locked trace dev` and serves the already approved local snapshot; it never locates input data, ingests it again, or bypasses verification. Node/npm are optional here: no `npm install` or JavaScript dependencies are needed. The direct equivalent is `uv run --locked trace dev`. Use `npm run dev -- --port 3001` if port 3000 is busy.
+
+The shortcut uses the fixed default private state directory (`$env:LOCALAPPDATA\TRACE-private` on Windows or `$HOME/.local/share/trace-private` on Linux). If using another state directory, run `uv run --locked trace serve --state-dir <private-state>` explicitly. A missing, stale or unapproved store refuses startup; rebuild using the explicit `trace start` command and your actual dataset path above whenever the input, normalization rules or verification scope changes. All startup paths bind only to loopback.
 
 For a previously downloaded locked environment, add `--offline` to `uv sync --locked` / `uv run --locked`. With standard pip you may install `python -m pip install -e .` and run `python -m trace_clinical ...`; the direct dependencies are pinned, but uv is the recommended reproducible transitive lock path.
 
@@ -50,12 +58,22 @@ For a previously downloaded locked environment, add `--offline` to `uv sync --lo
 1. Read exact CSV records; account for every accepted, rejected or exact duplicate row.
 2. Validate identifiers, dates, diagnosis/drug evidence and numeric units. Keep distinct same-day measurements. Convert only documented, equivalent units.
 3. Replace source patient IDs with stable, keyed HMAC pseudonyms and discard identifying demographics unnecessary for research. Retain an operator-private audit of rejected/removed row ordinals and safe reasons. T014 also replaces categorical free text with a fixed redacted marker while retaining safe event metadata and counting affected rows.
-4. Build a new embedded DuckDB snapshot in protected private staging. Independently verify cohort membership and publish the candidate atomically only when checks pass.
+4. Build a new embedded DuckDB snapshot in protected private staging. Independently compare four fixed protocol memberships with raw-source reference evaluation and publish the candidate atomically only when the private checks agree (T020 verified on the complete supplied input).
 5. Serve read-only aggregate research queries. Independently compare exact accepted-snapshot membership for every supported query before release; unsupported, blocked, disagreeing, or counts under ten use the same count-free withheld response.
 
 **Official cohort:** count distinct patients with diabetes diagnosis code `44054006` at any date, at least 18 years old at their first accepted metformin start, and an HbA1c observation `4548-4` strictly greater than `5.7%` on a strictly later calendar day. The earliest medication date is determined before the age filter; the lab's value, unit and date must refer to one event. No fixed count is embedded in the query.
 
 See the [architecture decision](docs/10_ARCHITECTURE_DECISION.md), [exact contract](docs/contract.md) and [verification plan](docs/06_VERIFICATION.md).
+
+The browser workbench uses the owner-supplied Ingot UI Vigil shell/control details and Axon request loader in a question-first researcher dashboard with selected criteria, exact aggregate and proof visible together and a dedicated native editor. Prior design iterations adapted MIT-licensed [Loopo (Ingot UI)](https://github.com/jubayer910/Loopo/tree/3821c708624462a2db61a8928272bde31769a5ef) design primitives and [Dot Tiles (Louis Studios)](https://dev.21st.dev/@louisstudios/components/dot-tiles) digit glyphs (current results use exact plain digits with a short accessible reel entrance); see the [packaged design notices and attribution](src/trace_clinical/DESIGN-NOTICES.txt). The self-hosted [Public Sans variable font](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/publicsans) includes its original [OFL-1.1 license](src/trace_clinical/static/public-sans-OFL.txt); [Tabler outline icon paths](https://github.com/tabler/tabler-icons/tree/169bd1f5f60ebfd2db9c9f74b8eb0f10fd860621/icons/outline) retain the original [MIT notice](src/trace_clinical/static/tabler-MIT.txt). Only actual verified aggregate results are rendered.
+
+## Research workspace (T019 candidate)
+
+Research runs a deliberately submitted query against the currently approved snapshot. Library offers four fixed, editable definitions: the official cohort, diabetes diagnosis (any date), metformin exposure (no age filter), and HbA1c above 5.7% (any date). “Use question” prepares the builder; it does not execute a query or prefill a count. A bounded current-page-session list retains the last five validated, completed submitted definitions only. Reopen a definition to edit and explicitly run it again, or clear the list. It is not a record of results: no counts, release/withheld states, proof, timing, receipts, patient identifiers or persistent/browser storage are retained in Library.
+
+Data describes the four fixed input sources, their linkage and normalization policies, and the last actual readiness check. A healthy approved snapshot means row reconciliation completed during ingestion; Data does not run a fresh operator audit or expose its exact counts or reasons. Offline/unavailable state cannot present current approval as proof. Docs explains the two verification scopes, private operator report and actual generated corruption command. The existing receipt view/copy/download always uses one validated captured released response, not a retained result from Library.
+
+The approved T019 workflow passed independent native Chromium and privacy checks; see [its acceptance ticket](docs/tickets/T019_RESEARCH_LIBRARY_DATA.md).
 
 ## Local operator audit (T014)
 
@@ -91,7 +109,7 @@ An independently verified supported query with at least ten members returns `{"s
 
 ## Verification and limits
 
-TRACE has two different verification boundaries. The official preset's ingestion-time independent raw-source evaluator compares exact private membership with SQL and binds its result to the approved snapshot. All supported research queries also compare SQL and independent Python membership on the **same accepted snapshot** before release; that verifies query equivalence, not completeness of source histories or terminology.
+TRACE has two different verification boundaries. The T020 publication gate extends independent raw-source comparison beyond the official preset to the three fixed Library protocols (diabetes only, metformin only, HbA1c >5.7% any date). It compares exact private memberships and per-protocol unavailable states with normalized SQL before the release threshold; a mismatch refuses publication and leaves the previous approved file intact. The existing public official-preset proof remains the only raw-source proof status exposed. All supported research queries independently compare SQL and Python membership on the **same accepted snapshot** before release. The receipt proves that accepted-snapshot query agreement, not arbitrary raw-source checks or completeness of source histories or terminology. See [T020](docs/tickets/T020_RAW_PROTOCOL_VERIFICATION.md) for the exact acceptance gate; the fresh integrated evidence is recorded in [release evidence](docs/RELEASE_EVIDENCE.md#t020-four-protocol-publication-gate).
 
 Run the real, generated-data-only corruption demonstration:
 
@@ -103,9 +121,9 @@ It runs eight checks through actual ingestion and independent verification: inva
 
 `uv sync --locked --extra test` installs the test environment. Run `uv run --locked --extra test python -m pytest -q`. The tests use hand-labeled generated cases, not included patient files. `uv build --wheel` builds the native package, and `uv run --locked python tests/release/check_wheel.py dist` checks the application resources.
 
-The T014 clean, installed-wheel `trace-v2` candidate released **66** distinct patients from the organizer's supplied data, with raw-source Verify passed and independent accepted-snapshot membership agreement. All **1,891,032** logical input rows reconciled; the source fingerprint was unchanged. The local operator audit verified every source total and reason subtotal, exposed named rule-hit counts privately, and confirmed the categorical-redaction count matches accepted text rows. The full native Linux ingest took 325.35 s (1,234,736 KiB peak RSS); seven actual receipt-bearing HTTP query shapes had median/max latency 230.04/482.46 ms. These are measured results, not acceptance constants or performance guarantees.
+The T014 clean, installed-wheel `trace-v2` candidate released **66** distinct patients from the organizer's supplied data, with raw-source Verify passed and independent accepted-snapshot membership agreement. All **1,891,032** logical input rows reconciled; the source fingerprint was unchanged. The local operator audit verified every source total and reason subtotal, exposed named rule-hit counts privately, and confirmed the categorical-redaction count matches accepted text rows. The full native Linux ingest took 325.35 s (1,234,736 KiB peak RSS); seven actual receipt-bearing HTTP query shapes had median/max latency 230.04/482.46 ms. These are measured T014 historical results, not acceptance constants or performance guarantees. The fresh T020 build reproduced **66** from **1,891,032** reconciled source rows, all four fixed private exact memberships agreed, and the linkage key/source bytes were unchanged. Measured full ingest: **290.75 s** and 1,221,396 KiB peak RSS (~1.16 GiB); seven actual receipt-bearing query shapes median/max 246.33/453.88 ms. These separately observed timings are not a controlled speed comparison.
 
-Exact code check: **352 Linux tests passed, 1 platform-specific skip; 349 hosted Windows tests passed, 4 platform-specific skips** (one upstream dependency deprecation warning). Actual installed Chromium receipt/browser workflow, 11 Chromium fixture cases, eight generated corruption cases and an alternate compatible input's withholding all passed. The [T014 candidate](https://github.com/ThunderKhan/trace/commit/347a904e85a5a7c00b045de14add2dc0d68fa8fa) and [two-platform CI](https://github.com/ThunderKhan/trace/actions/runs/52234689038) record the evidence; the final documentation-only update does not change runtime or tests. See [release evidence](docs/RELEASE_EVIDENCE.md), [one-page proposal](docs/PROPOSAL.md) and [demo runbook](docs/DEMO_RUNBOOK.md). Dashboard visual approval/merge and video/submission remain separate.
+Exact code check: **352 Linux tests passed, 1 platform-specific skip; 349 hosted Windows tests passed, 4 platform-specific skips** (one upstream dependency deprecation warning). Actual installed Chromium receipt/browser workflow, 11 Chromium fixture cases, eight generated corruption cases and an alternate compatible input's withholding all passed. The [T014 candidate](https://github.com/ThunderKhan/trace/commit/347a904e85a5a7c00b045de14add2dc0d68fa8fa) and [two-platform CI](https://github.com/ThunderKhan/trace/actions/runs/52234689038) record the evidence; the final documentation-only update does not change runtime or tests. See [release evidence](docs/RELEASE_EVIDENCE.md), [one-page proposal](docs/PROPOSAL.md) and [demo runbook](docs/DEMO_RUNBOOK.md). The exact T020 code/launcher candidate [`c520da3`](https://github.com/ThunderKhan/trace/commit/c520da3586092d8f69e05d2c18b5acaad02685cb) passed hosted [Ubuntu 399 / Windows 397 tests](https://github.com/ThunderKhan/trace/actions/runs/52270104686) (2/4 platform skips, one upstream test dependency warning); 32 browser tests, installed actual receipt/Library/Data, optional npm launch and 8/8 generated corruption cases also passed. A separate deterministic [5-million-row generated stress test](docs/evidence/scale_stress_t020.md) also passed; this is row-volume feasibility, not a production benchmark. Owner approval/merge and video/submission remain separate.
 
 The result describes **accepted, normalized records**, not a complete clinical history. Unresolved medicine identity or incompatible numeric units are excluded; credible target-linked ambiguity blocks affected comparisons. No external terminology dataset is bundled or queried; the 833036/captopril rejection rule is explicitly informed by public NLM/DailyMed validation, not an imported remapping. A stable pseudonym is not anonymization; a small-count threshold does not prevent differencing across repeated queries. See [future disclosure controls](docs/06_VERIFICATION.md#differencing). TRACE is a local synthetic-data research demonstration, not a clinical decision system or a production multiuser service. Larger incompatible inputs and full-data Windows performance have not been established.
 

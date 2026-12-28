@@ -70,3 +70,28 @@ Exact integrated code candidate [`347a904e85a5a7c00b045de14add2dc0d68fa8fa`](htt
 | Compatible alternate fixture and deliberate corruptions | Clean installed build withheld a below-threshold fixture; audit reconciled; all 8/8 generated corruption outcomes passed |
 
 Reproduce with the README's native commands after re-ingestion. Supplied-data detailed audit counts, raw source data, linkage key, private paths and membership never leave owner-private state. The browser shell in this candidate is the verified functional design; separate dashboard PR #17 stays under owner review. These engineering checks do not imply video recording, deployment or submission.
+
+
+## T020 four-protocol publication gate
+
+The exact tested code/launcher candidate [`c520da3586092d8f69e05d2c18b5acaad02685cb`](https://github.com/ThunderKhan/trace/commit/c520da3586092d8f69e05d2c18b5acaad02685cb), tree `874c84e7ea62c79bb09dea42d00ae778226d60fd`, is in [stacked draft PR #23](https://github.com/ThunderKhan/trace/pull/23). The actual full-source build used the preceding core code [`5e2162c`](https://github.com/ThunderKhan/trace/commit/5e2162c41d9348f0a83abe84f59affbd80964070), tree `18b5f14bb783f6d3db28831ceafa28f621c7af1f`. The only subsequent runtime file change was the optional native CLI launcher; the installed final wheel bytes matched all 32 runtime resources, and the actual native API/browser was retested against the freshly approved snapshot. Documentation-only evidence does not change these files or tests. The separately verified T019 fallback [PR #22](https://github.com/ThunderKhan/trace/pull/22) remains unchanged.
+
+| Check | Measured result |
+|---|---|
+| Source and compatibility | Previously verified original four-file source bytes unchanged; native old-scope `trace-v2` serve and audit refused; isolated fresh rebuild preserved legitimate linkage key and exact prior normalized memberships |
+| Four raw-source gates | Independent exact raw vs normalized SQL membership agreement for all four supported fixed protocols before suppression; private marker bound to published snapshot; still only official raw status exposed publicly |
+| Actual source rows and result | **1,891,032** logical rows reconciled; all source dispositions and private operator report matched; categorical text redaction checked; official **66** distinct accepted-record patients independently verified |
+| Full installed native ingestion | 290.75 s elapsed, 1,221,396 KiB peak child RSS (~1.16 GiB), measured with concurrent local checks, not a controlled comparison to the historical T014 run |
+| Seven native HTTP query shapes | Median 246.33 ms, max 453.88 ms; installed real receipt/download, alternate, uniform withholding, stale/offline and privacy passed |
+| Independent generated regression | 56 raw reference tests (14 new), 9 composition, 36 marker/API/receipt focused, and 11 adversarial/metamorphic cases passed. Same-count standalone membership corruption outside the official intersection blocked publication and preserved old snapshot/key bytes; supported empty vs unavailable and below-ten sets checked privately |
+| Local locked regression | 395 passed/1 platform skip on the publication candidate (238.09 s); subsequent optional launcher-focused 4 passed/1 platform skip, one upstream dependency warning on each |
+| [Exact hosted code/launcher CI](https://github.com/ThunderKhan/trace/actions/runs/52270104686) | Ubuntu 399 passed/2 platform skips; Windows 397 passed/4 platform skips; one upstream test dependency warning each; lock, native command and wheel resource checks passed |
+| Real browser and workspace | 32/32 fixture Chromium regressions (96.78 s); actual installed Library official editable draft, explicit Run, 66 exact receipt, definition-only recent and reopen invalidation, Data approval and no storage/external leakage passed |
+| Installed alternate and corruption demo | Generated alternate folder both API routes returned exact count-free withheld; all 8/8 generated corruption cases passed |
+| Local dev convenience | Actual generated native `npm run dev` served approved default owner-private state on loopback 3000, released verified receipt, retained identical snapshot bytes. No npm dependencies; requires a prior explicit successful current-scope ingest. |
+
+The supplied-data detailed row audit, member sets, identifiers, keys and filesystem paths remain private. These measured results are not constants and do not prove clinical completeness, arbitrary raw-source query equivalence, prevention of repeated-query differencing, or a speedup benchmark. Owner final freeze approval, actual demo recording and submission remain separate.
+
+### Separate generated row-volume stress check
+
+The exact final T020 native package also passed a deterministic **5,000,000 generated-row** stress run (10,000 invented patients), with all four hand-labelled membership sets agreeing across raw-source, SQL and accepted-snapshot verification. All generated dispositions reconciled: 4,999,200 accepted, 500 rejected and 300 duplicates. Native ingest including publication checks took 562.13 s, peak child RSS 2.50 GiB; 12 sequential verified receipt requests across four shapes had maximum observed latency 793 ms. This is a one-run generated workload, not production capacity or a controlled speed comparison. The [measured stress report and reproduction command](evidence/scale_stress_t020.md), [safe generated aggregate JSON](evidence/scale_stress_t020.json) and [exact runner](../scripts/scale_stress.py) are retained separately from the verified organizer-data 66 result. No production runtime or data files added.

@@ -9,6 +9,7 @@ from trace_clinical.api import create_app
 from trace_clinical.compose import RULES_VERSION
 from trace_clinical.contracts import PRESET, PRESET_ID, SCOPE, SNAPSHOT_FILE
 from trace_clinical.receipt import ResearchReceipt
+from trace_clinical.snapshot import SOURCE_VERIFICATION_SCOPE
 from tests.support.fixture_contract import build_fixture
 from tests.test_query import seed
 
@@ -25,6 +26,7 @@ def make_snapshot(directory, *, count=10, blocked=False, snapshot_ref=SNAPSHOT,
             ("snapshot_id", snapshot_ref), ("approved", "1"),
             ("verification", "passed"), ("verification_preset", PRESET_ID),
             ("verification_snapshot", snapshot_ref),
+            ("source_verification_scope", SOURCE_VERIFICATION_SCOPE),
         ])
         if blocked:
             db.execute("UPDATE capabilities SET blocked=true WHERE kind='ingredient' AND target='metformin'")

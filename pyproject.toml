@@ -21,7 +21,7 @@ test = ["pytest==9.2.0", "httpx==0.28.1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-trace_clinical = ["schema.sql", "medication_vocabulary.json", "static/*.html", "static/*.css", "static/*.js"]
+trace_clinical = ["DESIGN-NOTICES.txt", "schema.sql", "medication_vocabulary.json", "static/*.html", "static/*.css", "static/*.js", "static/*.ttf", "static/*.svg", "static/*-OFL.txt", "static/tabler-MIT.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
