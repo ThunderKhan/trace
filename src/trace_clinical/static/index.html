@@ -13,7 +13,7 @@
   <div class="workspace-shell">
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#research" aria-label="TRACE, research"><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M7 8h8l9 10h5M7 28h8l9-10M7 8v20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="8" r="2.8" fill="currentColor"/><circle cx="7" cy="28" r="2.8" fill="currentColor"/><circle cx="29" cy="18" r="2.8" fill="currentColor"/></svg>TRACE</a>
+      <a class="wordmark" href="#research" aria-label="TRACE, research"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h6l8 7h5M3 19h6l8-7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>TRACE</a>
       <nav id="navigation" aria-label="Workspace" hidden>
         <a href="#research" aria-current="page">Research</a>
         <a href="#verification">Verification</a>
@@ -55,13 +55,12 @@
         <fieldset class="criterion" id="diagnosis-criterion">
           <legend class="visually-hidden">Diagnosis</legend>
           <div class="criterion-row">
-            <label class="check"><input id="include-diagnosis" type="checkbox" checked> <span class="visually-hidden">Include </span>Diagnosis</label>
+            <label class="check"><input id="include-diagnosis" type="checkbox" checked><span class="checkbox-mark" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1 4.2L4 7L11 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="visually-hidden">Include </span>Diagnosis</label>
             <div class="fields">
               <div class="field">
-                <label for="diagnosis-code">SNOMED diagnosis code</label>
+                <label for="diagnosis-code">SNOMED diagnosis code <span class="optional">(any date)</span></label>
                 <input id="diagnosis-code" name="diagnosisCode" value="44054006" maxlength="40" spellcheck="false">
               </div>
-              <p class="field-help">Diagnosis may occur on any date.</p>
             </div>
           </div>
         </fieldset>
@@ -69,7 +68,7 @@
         <fieldset class="criterion" id="medication-criterion">
           <legend class="visually-hidden">Medication</legend>
           <div class="criterion-row">
-            <label class="check"><input id="include-medication" type="checkbox" checked> <span class="visually-hidden">Include </span>Medication</label>
+            <label class="check"><input id="include-medication" type="checkbox" checked><span class="checkbox-mark" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1 4.2L4 7L11 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="visually-hidden">Include </span>Medication</label>
             <div class="fields">
               <div class="field-grid">
                 <div class="field">
@@ -77,11 +76,11 @@
                   <input id="ingredient" name="ingredient" value="metformin" maxlength="96" spellcheck="false">
                 </div>
                 <div class="field">
-                  <label for="min-age">Minimum age at first medication <span class="optional">(optional)</span></label>
+                  <label for="min-age">Minimum age at first medication start <span class="optional">(optional)</span></label>
                   <input id="min-age" name="minAgeAtFirstUse" type="number" inputmode="numeric" min="0" max="150" step="1" value="18">
                 </div>
               </div>
-              <p class="field-help">Age is calculated at the earliest accepted start.</p>
+              <p class="field-help">Earliest accepted start.</p>
             </div>
           </div>
         </fieldset>
@@ -89,7 +88,7 @@
         <fieldset class="criterion" id="lab-criterion">
           <legend class="visually-hidden">Laboratory result</legend>
           <div class="criterion-row">
-            <label class="check"><input id="include-lab" type="checkbox" checked> <span class="visually-hidden">Include </span>Laboratory result</label>
+            <label class="check"><input id="include-lab" type="checkbox" checked><span class="checkbox-mark" aria-hidden="true"><svg viewBox="0 0 12 8" focusable="false"><path d="M1 4.2L4 7L11 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="visually-hidden">Include </span>Laboratory result</label>
             <div class="fields">
               <div class="lab-grid">
                 <div class="field lab-code-field">
@@ -115,7 +114,7 @@
                   <input id="lab-unit" name="labUnit" value="%" maxlength="64" spellcheck="false">
                 </div>
                 <div class="field timing-field">
-                  <label for="lab-timing">Lab timing relative to first use</label>
+                  <label for="lab-timing">Lab timing from first start</label>
                   <select id="lab-timing" name="labTiming">
                     <option value="any">Any date</option>
                     <option value="before">Earlier calendar day</option>
@@ -123,7 +122,7 @@
                   </select>
                 </div>
               </div>
-              <p class="field-help">Relative timing uses strict calendar days from first medication start. One lab event must meet all lab conditions.</p>
+              <p class="field-help">One lab event must meet all lab criteria.</p>
             </div>
           </div>
         </fieldset>
