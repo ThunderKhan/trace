@@ -31,7 +31,8 @@ Reason = Literal["exact_duplicate", "blank_row", "bad_width", "invalid_id", "con
                  "invalid_numeric", "unsupported_type", "unsupported_unit", "unknown_ingredient",
                  "drug_conflict", "partial_ingredient", "invalid_interval"]
 Rule = Literal["stop_cleared", "unit_converted", "ingredient_normalized", "case_normalized",
-               "date_normalized", "unit_normalized", "missing_optional", "value_normalized"]
+               "date_normalized", "unit_normalized", "missing_optional", "value_normalized",
+               "text_value_redacted"]
 EvidenceTier = Literal["explicit", "partial", "opaque", "conflict"]
 Target = Literal["diagnosis", "ingredient", "lab"]
 Verification = Literal["passed", "failed", "not_run", "withheld"]
